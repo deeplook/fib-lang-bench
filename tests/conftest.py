@@ -1,0 +1,192 @@
+"""Isolated, session-shared executables for the cross-runtime CLI contracts."""
+from dataclasses import dataclass
+import importlib.util
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+from benchmark import default_pypy, executable_available
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIMES = ('asm', 'asm-x86_64', 'c', 'rust', 'go', 'swift', 'objc',
+            'python', 'node', 'java', 'cython', 'wasm', 'pypy', 'numba')
+OBJC_FLAGS = ('-O3', '-fobjc-arc', '-std=gnu11', '-Wall', '-Wextra', '-Werror',
+              '-framework', 'Foundation')
+
+
+@dataclass
+class CliProgram:
+    name: str
+    command: tuple[str, ...]
+    directory: Path
+    architecture: str | None = None
+    environment: dict[str, str] | None = None
+
+    def run(self, *arguments):
+        return subprocess.run([*self.command, *map(str, arguments)], cwd=ROOT,
+                              env=self.environment, text=True, capture_output=True, timeout=60)
+
+
+def build(command):
+    result = subprocess.run(list(map(str, command)), cwd=ROOT,
+                            text=True, capture_output=True, timeout=120)
+    assert result.returncode == 0, (
+        f"Build failed: {' '.join(map(str, command))}\n{result.stdout}{result.stderr}"
+    )
+
+
+@pytest.fixture(scope='session')
+def program_factory(tmp_path_factory):
+    """Keep all runtime builds alive until session end, independent of test order."""
+    base = tmp_path_factory.mktemp('cli-programs')
+    programs = {}
+
+    def obtain(name):
+        if name in programs:
+            return programs[name]
+        directory = base / name
+        directory.mkdir()
+        binary = directory / 'fib'
+        architecture = None
+        environment = None
+        if name in ('asm', 'asm-x86_64'):
+            if sys.platform != 'darwin':
+                pytest.skip('hand-written assembly CLI tests require macOS')
+            architecture = 'arm64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x86_64'
+            if name == 'asm-x86_64':
+                if architecture != 'arm64':
+                    pytest.skip('the native assembly case already covers Intel hosts')
+                probe = subprocess.run(['arch', '-x86_64', '/usr/bin/true'], capture_output=True)
+                if probe.returncode:
+                    pytest.skip('x86-64 execution requires Rosetta on Apple Silicon')
+                architecture = 'x86_64'
+            source = 'fib.s' if architecture == 'arm64' else 'fib_x86_64.s'
+            build(['clang', '-arch', architecture, '-o', binary, ROOT/source])
+            command = (str(binary),)
+        elif name == 'c':
+            build(['clang', '-O3', '-std=c11', '-Wall', '-Wextra', '-Werror', '-o', binary, ROOT/'fib.c'])
+            command = (str(binary),)
+        elif name == 'rust':
+            build(['rustc', '--edition=2021', '-O', '-D', 'warnings', '-o', binary, ROOT/'fib.rs'])
+            command = (str(binary),)
+        elif name == 'go':
+            build(['go', 'build', '-o', binary, ROOT/'fib.go'])
+            command = (str(binary),)
+        elif name == 'swift':
+            build(['swiftc', '-parse-as-library', '-O', '-warnings-as-errors', ROOT/'fib.swift', '-o', binary])
+            command = (str(binary),)
+        elif name == 'objc':
+            build(['clang', *OBJC_FLAGS, ROOT/'fib_objc.m', '-o', binary])
+            command = (str(binary),)
+        elif name == 'java':
+            build(['javac', '-Xlint:all', '-Werror', '-d', directory,
+                   ROOT/'Fib.java', ROOT/'tests/JavaContract.java'])
+            command = ('java', '-cp', str(directory), 'Fib')
+        elif name in ('python', 'cython', 'numba'):
+            if name == 'numba':
+                if importlib.util.find_spec('numba') is None:
+                    pytest.skip('optional Numba dependencies are not installed')
+                environment = dict(os.environ, FIB_NUMBA_CACHE='1', NUMBA_DISABLE_JIT='0',
+                                   NUMBA_BOUNDSCHECK='1', NUMBA_CACHE_DIR=str(directory/'numba-cache'))
+            script = {'python': 'fib.py', 'cython': 'fib_cython.py', 'numba': 'fib_numba.py'}[name]
+            command = (sys.executable, str(ROOT/script))
+        elif name == 'pypy':
+            interpreter = default_pypy()
+            if not executable_available([str(interpreter)]):
+                pytest.skip('optional PyPy interpreter is not installed')
+            command = (str(interpreter), str(ROOT/'fib.py'))
+        elif name in ('node', 'wasm'):
+            script = 'fib.js' if name == 'node' else 'fib_wasm.js'
+            command = ('node', str(ROOT/script))
+        else:
+            raise ValueError('unknown runtime: '+name)
+        programs[name] = CliProgram(name, command, directory, architecture, environment)
+        return programs[name]
+
+    return obtain
+
+
+@pytest.fixture(scope='session', params=RUNTIMES)
+def cli(request, program_factory):
+    return program_factory(request.param)
+
+
+@pytest.fixture(scope='session', params=('asm', 'asm-x86_64', 'c'))
+def fault_cli(request, program_factory):
+    program = program_factory(request.param)
+    binary = program.directory/'fault_fib'
+    if program.name == 'c':
+        wrapped = program.directory/'fault_fib.o'
+        build(['clang', '-O3', '-std=c11', '-Wall', '-Wextra', '-Werror',
+               '-Dmalloc=test_malloc', '-Drealloc=test_realloc', '-Dfree=test_free',
+               '-Dwrite=test_write', '-c', ROOT/'fib.c', '-o', wrapped])
+        link_flags = []
+    else:
+        source_name = 'fib.s' if program.architecture == 'arm64' else 'fib_x86_64.s'
+        source = (ROOT/source_name).read_text()
+        instruction = 'bl' if program.architecture == 'arm64' else 'callq'
+        for symbol in ('malloc', 'realloc', 'free', 'write'):
+            source = source.replace(f'{instruction} _{symbol}\n', f'{instruction} _test_{symbol}\n')
+        wrapped = program.directory/'fault_fib.s'
+        wrapped.write_text(source)
+        link_flags = ['-arch', program.architecture]
+    build(['clang', *link_flags, '-Wall', '-Wextra', '-Werror', '-o', binary,
+           wrapped, ROOT/'tests/fault_io.c'])
+
+    def invoke(index, **settings):
+        environment = {key: value for key, value in os.environ.items() if not key.startswith('TEST_')}
+        environment.update(settings)
+        return subprocess.run([str(binary), str(index)], text=True, capture_output=True,
+                              env=environment, timeout=30)
+
+    return invoke
+
+
+@pytest.fixture(scope='session')
+def native_contract_factory(program_factory):
+    commands = {}
+
+    def obtain(name):
+        if name in commands:
+            return commands[name]
+        runtime = 'wasm' if name.startswith('wasm-') else name
+        program = program_factory(runtime)
+        binary = program.directory/'native_contract'
+        if name == 'rust':
+            build(['rustc', '--edition=2021', '--test', '-O', '-D', 'warnings',
+                   ROOT/'tests/rust_contract.rs', '-o', binary])
+            command = (str(binary),)
+        elif name == 'go':
+            source = program.directory/'fib.go'
+            tests = program.directory/'go_contract_test.go'
+            shutil.copy2(ROOT/'fib.go', source)
+            shutil.copy2(ROOT/'tests/go_contract_test.go', tests)
+            command = ('go', 'test', '-v', str(source), str(tests))
+        elif name == 'swift':
+            build(['swiftc', '-parse-as-library', '-O', '-warnings-as-errors', '-D', 'FIB_TESTING',
+                   ROOT/'fib.swift', ROOT/'tests/swift_contract.swift', '-o', binary])
+            command = (str(binary),)
+        elif name == 'objc':
+            build(['clang', *OBJC_FLAGS, '-DFIB_TESTING=1', ROOT/'tests/objc_contract.m', '-o', binary])
+            command = (str(binary),)
+        elif name == 'java':
+            command = ('java', '-cp', str(program.directory), 'JavaContract')
+        elif name == 'node':
+            command = ('node', '--test', str(ROOT/'tests/node_contract.test.js'))
+        elif name == 'wasm-native':
+            build(['rustc', '--edition=2021', '--test', '-O', '-D', 'warnings',
+                   ROOT/'tests/wasm_contract.rs', '-o', binary])
+            command = (str(binary),)
+        elif name == 'wasm-host':
+            command = ('node', '--test', str(ROOT/'tests/wasm_contract.test.js'))
+        else:
+            raise ValueError('unknown native contract: '+name)
+        commands[name] = command
+        return command
+
+    return obtain

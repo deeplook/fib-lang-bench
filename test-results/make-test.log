@@ -1,0 +1,243 @@
+Toolchain preflight passed (runtime).
+Toolchain preflight passed (build).
+/Applications/Xcode.app/Contents/Developer/usr/bin/make --no-print-directory all-products
+Toolchain preflight passed (universal).
+Assembly target supported: macos-arm64 (universal macOS binary)
+/Applications/Xcode.app/Contents/Developer/usr/bin/make --no-print-directory fib-arm64 fib-x86_64
+Toolchain preflight passed (asm).
+Assembly target supported: macos-arm64 (universal macOS binary)
+make[2]: `fib-x86_64' is up to date.
+lipo -create -output fib fib-arm64 fib-x86_64
+Toolchain preflight passed (c).
+Toolchain preflight passed (rust).
+Toolchain preflight passed (go).
+Toolchain preflight passed (swift).
+Toolchain preflight passed (objc).
+Toolchain preflight passed (java).
+Toolchain preflight passed (cython).
+/Users/dinugherman/dev/asm/.venv/bin/python setup_cython.py build_ext --inplace >&2
+running build_ext
+copying build/lib.macosx-11.0-arm64-cpython-315/_fib_cython.cpython-315-darwin.so -> 
+Toolchain preflight passed (wasm).
+/Users/dinugherman/dev/asm/.venv/bin/python -m unittest discover -s tests -v
+test_atomic_separate_output_and_no_accidental_overwrite (test_arithmetic_benchmark.ArithmeticDriverIntegrationTests.test_atomic_separate_output_and_no_accidental_overwrite) ... ok
+test_missing_selected_runtime_is_reported_before_worker_launch (test_arithmetic_benchmark.ArithmeticDriverIntegrationTests.test_missing_selected_runtime_is_reported_before_worker_launch) ... ok
+test_real_all_runtime_kernel_workers (test_arithmetic_benchmark.ArithmeticDriverIntegrationTests.test_real_all_runtime_kernel_workers) ... ok
+test_rejects_invalid_options (test_arithmetic_benchmark.ArithmeticDriverIntegrationTests.test_rejects_invalid_options) ... ok
+test_timer_excludes_process_startup_with_a_real_kernel (test_arithmetic_benchmark.ArithmeticDriverIntegrationTests.test_timer_excludes_process_startup_with_a_real_kernel) ... ok
+test_worker_failure_produces_no_result (test_arithmetic_benchmark.ArithmeticDriverIntegrationTests.test_worker_failure_produces_no_result) ... ok
+test_independent_oracle_and_capacity (test_arithmetic_benchmark.ArithmeticValidationTests.test_independent_oracle_and_capacity) ... ok
+test_rejects_incorrect_or_unverified_results (test_arithmetic_benchmark.ArithmeticValidationTests.test_rejects_incorrect_or_unverified_results) ... ok
+test_rejects_invalid_raw_samples (test_arithmetic_benchmark.ArithmeticValidationTests.test_rejects_invalid_raw_samples) ... ok
+test_validates_and_summarizes_worker_samples (test_arithmetic_benchmark.ArithmeticValidationTests.test_validates_and_summarizes_worker_samples) ... ok
+test_python_and_cython_preallocated_reuse (test_arithmetic_interpreted.SharedStateTests.test_python_and_cython_preallocated_reuse) ... ok
+test_real_workers (test_arithmetic_interpreted.SharedStateTests.test_real_workers) ... ok
+test_assembly_backend_registry_names_current_macos_sources (test_asm_targets.AssemblyTargetTests.test_assembly_backend_registry_names_current_macos_sources) ... ok
+test_current_assembly_host_guard_accepts_only_supported_macos_hosts (test_asm_targets.AssemblyTargetTests.test_current_assembly_host_guard_accepts_only_supported_macos_hosts) ... ok
+test_detects_six_supported_os_and_architecture_pairs (test_asm_targets.AssemblyTargetTests.test_detects_six_supported_os_and_architecture_pairs) ... ok
+test_failed_program_is_not_reported_as_a_timing (test_benchmark.BenchmarkTests.test_failed_program_is_not_reported_as_a_timing) ... ok
+test_failed_wasm_module_is_not_reported_as_a_timing (test_benchmark.BenchmarkTests.test_failed_wasm_module_is_not_reported_as_a_timing) ... ok
+test_missing_selected_runtime_is_reported_before_process_launch (test_benchmark.BenchmarkTests.test_missing_selected_runtime_is_reported_before_process_launch) ... ok
+test_native_subset_ignores_missing_interpreters (test_benchmark.BenchmarkTests.test_native_subset_ignores_missing_interpreters) ... ok
+test_refuses_mismatched_cython_output (test_benchmark.BenchmarkTests.test_refuses_mismatched_cython_output) ... ok
+test_refuses_mismatched_java_output (test_benchmark.BenchmarkTests.test_refuses_mismatched_java_output) ... ok
+test_refuses_mismatched_node_output (test_benchmark.BenchmarkTests.test_refuses_mismatched_node_output) ... ok
+test_refuses_mismatched_python_output (test_benchmark.BenchmarkTests.test_refuses_mismatched_python_output) ... ok
+test_refuses_mismatched_results_before_benchmarking (test_benchmark.BenchmarkTests.test_refuses_mismatched_results_before_benchmarking) ... ok
+test_refuses_mismatched_wasm_output (test_benchmark.BenchmarkTests.test_refuses_mismatched_wasm_output) ... ok
+test_rejects_invalid_counts_and_indices (test_benchmark.BenchmarkTests.test_rejects_invalid_counts_and_indices) ... ok
+test_removed_bigint_variant_is_unavailable (test_benchmark.BenchmarkTests.test_removed_bigint_variant_is_unavailable) ... ok
+test_runs_real_binaries_and_emits_machine_readable_samples (test_benchmark.BenchmarkTests.test_runs_real_binaries_and_emits_machine_readable_samples) ... ok
+test_selected_implementations_do_not_require_unselected_artifacts (test_benchmark.BenchmarkTests.test_selected_implementations_do_not_require_unselected_artifacts) ... ok
+test_default_arguments (test_cython_contract.CythonContractTests.test_default_arguments) ... ok
+test_error_reporting_failure_is_ignored (test_cython_contract.CythonContractTests.test_error_reporting_failure_is_ignored) ... ok
+test_main_success (test_cython_contract.CythonContractTests.test_main_success) ... ok
+test_max_uint64_is_parsed_without_loss_before_compute (test_cython_contract.CythonContractTests.test_max_uint64_is_parsed_without_loss_before_compute) ... ok
+test_native_unsigned_index_boundaries (test_cython_contract.CythonContractTests.test_native_unsigned_index_boundaries) ... ok
+test_output_failure_reports_error (test_cython_contract.CythonContractTests.test_output_failure_reports_error) ... ok
+test_real_cli (test_cython_contract.CythonContractTests.test_real_cli) ... ok
+test_recoverable_compute_allocation_failures (test_cython_contract.CythonContractTests.test_recoverable_compute_allocation_failures) ... ok
+test_results_and_repeated_buffer_growth (test_cython_contract.CythonContractTests.test_results_and_repeated_buffer_growth) ... ok
+test_usage_and_invalid_indices (test_cython_contract.CythonContractTests.test_usage_and_invalid_indices) ... ok
+test_wrapper_exports_native_function (test_cython_contract.CythonContractTests.test_wrapper_exports_native_function) ... ok
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibCWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... ok
+test_allocation_failure_cleanup (test_fib_cli.FibCWithSameContractTests.test_allocation_failure_cleanup) ... ok
+test_deterministic_random_indices (test_fib_cli.FibCWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibCWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibCWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibCWithSameContractTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibCWithSameContractTests.test_partial_and_interrupted_writes) ... ok
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibCWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibCWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibCWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibCWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibCWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... ok
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibCliTests.test_accepts_full_unsigned_index_range_before_allocation) ... ok
+test_allocation_failure_cleanup (test_fib_cli.FibCliTests.test_allocation_failure_cleanup) ... ok
+test_deterministic_random_indices (test_fib_cli.FibCliTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibCliTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibCliTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibCliTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibCliTests.test_partial_and_interrupted_writes) ... ok
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibCliTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibCliTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibCliTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibCliTests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibCliTests.test_zero_length_write_does_not_loop_forever) ... ok
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibCythonWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_allocation_failure_cleanup (test_fib_cli.FibCythonWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_deterministic_random_indices (test_fib_cli.FibCythonWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibCythonWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibCythonWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibCythonWithSameContractTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibCythonWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibCythonWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibCythonWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibCythonWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibCythonWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibCythonWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibGoWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc adapters are ASM/C-only; Go has native unit tests'
+test_allocation_failure_cleanup (test_fib_cli.FibGoWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc adapters are ASM/C-only; Go has native unit tests'
+test_deterministic_random_indices (test_fib_cli.FibGoWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibGoWithSameContractTests.test_fibonacci_values) ... ok
+test_go_internal_contracts (test_fib_cli.FibGoWithSameContractTests.test_go_internal_contracts) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibGoWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibGoWithSameContractTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibGoWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc adapters are ASM/C-only; Go has native unit tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibGoWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibGoWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibGoWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibGoWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibGoWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc adapters are ASM/C-only; Go has native unit tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibJavaWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc adapters are ASM/C-only; Java has native unit tests'
+test_allocation_failure_cleanup (test_fib_cli.FibJavaWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc adapters are ASM/C-only; Java has native unit tests'
+test_deterministic_random_indices (test_fib_cli.FibJavaWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibJavaWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibJavaWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_java_internal_contracts (test_fib_cli.FibJavaWithSameContractTests.test_java_internal_contracts) ... ok
+test_leading_zeroes (test_fib_cli.FibJavaWithSameContractTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibJavaWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc adapters are ASM/C-only; Java has native unit tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibJavaWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibJavaWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibJavaWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibJavaWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibJavaWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc adapters are ASM/C-only; Java has native unit tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibNodeWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc adapters are ASM/C-only; Node has native unit tests'
+test_allocation_failure_cleanup (test_fib_cli.FibNodeWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc adapters are ASM/C-only; Node has native unit tests'
+test_deterministic_random_indices (test_fib_cli.FibNodeWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibNodeWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibNodeWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibNodeWithSameContractTests.test_leading_zeroes) ... ok
+test_node_internal_contracts (test_fib_cli.FibNodeWithSameContractTests.test_node_internal_contracts) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibNodeWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc adapters are ASM/C-only; Node has native unit tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibNodeWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibNodeWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibNodeWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibNodeWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibNodeWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc adapters are ASM/C-only; Node has native unit tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibObjCWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_allocation_failure_cleanup (test_fib_cli.FibObjCWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_deterministic_random_indices (test_fib_cli.FibObjCWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibObjCWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibObjCWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibObjCWithSameContractTests.test_leading_zeroes) ... ok
+test_objc_internal_contracts (test_fib_cli.FibObjCWithSameContractTests.test_objc_internal_contracts) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibObjCWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibObjCWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibObjCWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibObjCWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibObjCWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibObjCWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibPythonWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_allocation_failure_cleanup (test_fib_cli.FibPythonWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_deterministic_random_indices (test_fib_cli.FibPythonWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibPythonWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibPythonWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibPythonWithSameContractTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibPythonWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibPythonWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibPythonWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibPythonWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibPythonWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibPythonWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibRustWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc fault adapters are ASM/C-only; Rust has Vec/Write unit tests'
+test_allocation_failure_cleanup (test_fib_cli.FibRustWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc fault adapters are ASM/C-only; Rust has Vec/Write unit tests'
+test_deterministic_random_indices (test_fib_cli.FibRustWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibRustWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibRustWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibRustWithSameContractTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibRustWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc fault adapters are ASM/C-only; Rust has Vec/Write unit tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibRustWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibRustWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibRustWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibRustWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_rust_internal_contracts (test_fib_cli.FibRustWithSameContractTests.test_rust_internal_contracts) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibRustWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc fault adapters are ASM/C-only; Rust has Vec/Write unit tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibSwiftWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_allocation_failure_cleanup (test_fib_cli.FibSwiftWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_deterministic_random_indices (test_fib_cli.FibSwiftWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibSwiftWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibSwiftWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibSwiftWithSameContractTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibSwiftWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibSwiftWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibSwiftWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibSwiftWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibSwiftWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_swift_internal_contracts (test_fib_cli.FibSwiftWithSameContractTests.test_swift_internal_contracts) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibSwiftWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc adapters are ASM/C-only; this runtime has separate unit tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibWasmWithSameContractTests.test_accepts_full_unsigned_index_range_before_allocation) ... skipped 'libc adapters are ASM/C-only; Wasm has native and host tests'
+test_allocation_failure_cleanup (test_fib_cli.FibWasmWithSameContractTests.test_allocation_failure_cleanup) ... skipped 'libc adapters are ASM/C-only; Wasm has native and host tests'
+test_deterministic_random_indices (test_fib_cli.FibWasmWithSameContractTests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibWasmWithSameContractTests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibWasmWithSameContractTests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibWasmWithSameContractTests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibWasmWithSameContractTests.test_partial_and_interrupted_writes) ... skipped 'libc adapters are ASM/C-only; Wasm has native and host tests'
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibWasmWithSameContractTests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibWasmWithSameContractTests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibWasmWithSameContractTests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibWasmWithSameContractTests.test_requires_exactly_one_argument) ... ok
+test_wasm_host_contracts (test_fib_cli.FibWasmWithSameContractTests.test_wasm_host_contracts) ... ok
+test_wasm_native_contracts (test_fib_cli.FibWasmWithSameContractTests.test_wasm_native_contracts) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibWasmWithSameContractTests.test_zero_length_write_does_not_loop_forever) ... skipped 'libc adapters are ASM/C-only; Wasm has native and host tests'
+test_accepts_full_unsigned_index_range_before_allocation (test_fib_cli.FibX86_64OnArm64Tests.test_accepts_full_unsigned_index_range_before_allocation) ... ok
+test_allocation_failure_cleanup (test_fib_cli.FibX86_64OnArm64Tests.test_allocation_failure_cleanup) ... ok
+test_deterministic_random_indices (test_fib_cli.FibX86_64OnArm64Tests.test_deterministic_random_indices) ... ok
+test_fibonacci_values (test_fib_cli.FibX86_64OnArm64Tests.test_fibonacci_values) ... ok
+test_grows_beyond_old_fixed_buffers (test_fib_cli.FibX86_64OnArm64Tests.test_grows_beyond_old_fixed_buffers) ... ok
+test_leading_zeroes (test_fib_cli.FibX86_64OnArm64Tests.test_leading_zeroes) ... ok
+test_partial_and_interrupted_writes (test_fib_cli.FibX86_64OnArm64Tests.test_partial_and_interrupted_writes) ... ok
+test_rejects_invalid_negative_and_overflow_inputs (test_fib_cli.FibX86_64OnArm64Tests.test_rejects_invalid_negative_and_overflow_inputs) ... ok
+test_reports_output_failure (test_fib_cli.FibX86_64OnArm64Tests.test_reports_output_failure) ... skipped 'requires /dev/full'
+test_reports_unwritable_stdout (test_fib_cli.FibX86_64OnArm64Tests.test_reports_unwritable_stdout) ... ok
+test_requires_exactly_one_argument (test_fib_cli.FibX86_64OnArm64Tests.test_requires_exactly_one_argument) ... ok
+test_zero_length_write_does_not_loop_forever (test_fib_cli.FibX86_64OnArm64Tests.test_zero_length_write_does_not_loop_forever) ... ok
+test_worker_uses_native_x86_64_add_kernel (test_macos_asm_kernel.X8664AssemblyKernelTests.test_worker_uses_native_x86_64_add_kernel) ... ok
+Toolchain preflight passed (universal).
+Assembly target supported: macos-arm64 (universal macOS binary)
+/Applications/Xcode.app/Contents/Developer/usr/bin/make --no-print-directory fib-arm64 fib-x86_64
+Toolchain preflight passed (asm).
+Assembly target supported: macos-arm64 (universal macOS binary)
+make[2]: `fib-x86_64' is up to date.
+lipo -create -output fib fib-arm64 fib-x86_64
+test_binary_contains_both_supported_macos_architectures (test_macos_universal_asm.UniversalAssemblyTests.test_binary_contains_both_supported_macos_architectures) ... ok
+test_default_launch_uses_a_runnable_native_slice (test_macos_universal_asm.UniversalAssemblyTests.test_default_launch_uses_a_runnable_native_slice) ... ok
+test_each_executable_architecture_slice_returns_correct_fibonacci (test_macos_universal_asm.UniversalAssemblyTests.test_each_executable_architecture_slice_returns_correct_fibonacci) ... ok
+test_full_index_range (test_python_contract.PythonContracts.test_full_index_range) ... ok
+test_memory_error_is_reported_by_cli (test_python_contract.PythonContracts.test_memory_error_is_reported_by_cli) ... ok
+test_retries_short_and_interrupted_writes (test_python_contract.PythonContracts.test_retries_short_and_interrupted_writes) ... ok
+test_zero_length_write_fails (test_python_contract.PythonContracts.test_zero_length_write_fails) ... ok
+test_duplicate_versions_fail_before_environment_setup (test_python_versions_benchmark.PythonVersionBenchmarkTests.test_duplicate_versions_fail_before_environment_setup) ... ok
+test_existing_results_are_preserved (test_python_versions_benchmark.PythonVersionBenchmarkTests.test_existing_results_are_preserved) ... ok
+test_independent_oracle_has_exact_cli_format (test_python_versions_benchmark.PythonVersionBenchmarkTests.test_independent_oracle_has_exact_cli_format) ... ok
+test_individual_build_profile_only_checks_its_tool (test_toolchain.ToolchainPreflightTests.test_individual_build_profile_only_checks_its_tool) ... ok
+test_missing_build_compiler_fails_in_preflight_before_build (test_toolchain.ToolchainPreflightTests.test_missing_build_compiler_fails_in_preflight_before_build) ... ok
+test_missing_runtime_is_checked_only_for_runtime_profile (test_toolchain.ToolchainPreflightTests.test_missing_runtime_is_checked_only_for_runtime_profile) ... ok
+test_missing_universal_binary_tool_fails_before_architecture_builds (test_toolchain.ToolchainPreflightTests.test_missing_universal_binary_tool_fails_before_architecture_builds) ... ok
+test_make_setup_uses_locked_build_group_in_uv_project (test_uv_project.UvProjectSetupTests.test_make_setup_uses_locked_build_group_in_uv_project) ... ok
+test_project_dependencies_are_build_only_and_remain_pinned (test_uv_project.UvProjectSetupTests.test_project_dependencies_are_build_only_and_remain_pinned) ... ok
+
+----------------------------------------------------------------------
+Ran 209 tests in 82.647s
+
+OK (skipped=48)

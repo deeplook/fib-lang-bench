@@ -1,0 +1,33 @@
+[project]
+name = "fib-lang-bench"
+version = "0.1.0"
+description = "Cross-language arbitrary-precision Fibonacci implementations and assembly experiments"
+requires-python = ">=3.15"
+dependencies = []
+
+[dependency-groups]
+build = [
+    "Cython==3.3.2",
+    "setuptools==82.0.1",
+]
+accelerators = [
+    "numba==0.68.1",
+    "numpy==2.5.5",
+]
+test = [
+    "pytest==9.2.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+junit_family = "xunit2"
+markers = [
+    "cli: shared public CLI contracts across runtimes",
+    "fault: libc allocation and write fault adapters for ASM/C",
+    "native: language-specific contract suites",
+]

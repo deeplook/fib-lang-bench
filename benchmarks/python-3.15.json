@@ -1,0 +1,206 @@
+{
+  "timestamp_utc": "2026-11-30T13:03:40.798945+00:00",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M4"
+  },
+  "comparison_note": "All selected implementations use explicit decimal-digit buffers. Timings include fresh-process startup/JIT and, for Wasm, Node startup, module loading, compilation and instantiation.",
+  "build": {
+    "cc": null,
+    "cflags": null,
+    "rustc": null,
+    "rustflags": null,
+    "swiftc": null,
+    "swiftflags": null,
+    "objcflags": null,
+    "objcldflags": null,
+    "wasm_rustflags": null,
+    "go": null,
+    "goflags": null,
+    "python_version": "Python 3.15.2",
+    "node_version": null,
+    "java_version": null,
+    "javac": null,
+    "javacflags": null,
+    "cython_version": "3.3.2",
+    "cython_flags": "-O3; boundscheck=True; wraparound=False"
+  },
+  "runs": 11,
+  "warmups": 1,
+  "binaries": {
+    "python": {
+      "path": "/Users/dinugherman/dev/asm/fib.py",
+      "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93",
+      "command": [
+        "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "/Users/dinugherman/dev/asm/fib.py"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "sha256": "4e15a990f1c2d4536bf6692e3dea24a57318690ecfbad78d9086602fdbb96693"
+      }
+    },
+    "cython": {
+      "path": "/Users/dinugherman/dev/asm/fib_cython.py",
+      "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561",
+      "command": [
+        "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "/Users/dinugherman/dev/asm/fib_cython.py"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "sha256": "4e15a990f1c2d4536bf6692e3dea24a57318690ecfbad78d9086602fdbb96693"
+      },
+      "dependencies": [
+        {
+          "path": "/Users/dinugherman/dev/asm/fib.py",
+          "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+        }
+      ],
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/_fib_cython.cpython-315-darwin.so",
+        "sha256": "45f4a9e555531fd68d02161d1e19e29d4b6db58309e14bb6f1725a8b428161bc"
+      },
+      "sources": [
+        {
+          "path": "/Users/dinugherman/dev/asm/_fib_cython.pyx",
+          "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+        },
+        {
+          "path": "/Users/dinugherman/dev/asm/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "python": {
+        "median_ms": 36.936916,
+        "min_ms": 35.940084,
+        "max_ms": 44.99075,
+        "samples_ms": [
+          36.154291,
+          40.076,
+          44.99075,
+          36.936916,
+          37.550958,
+          36.513416,
+          37.009625,
+          36.44125,
+          38.622875,
+          35.940084,
+          36.1165
+        ]
+      },
+      "cython": {
+        "median_ms": 26.995417,
+        "min_ms": 24.724042,
+        "max_ms": 36.502791,
+        "samples_ms": [
+          29.465875,
+          36.502791,
+          31.455709,
+          34.943459,
+          26.744875,
+          24.724042,
+          25.598167,
+          24.896333,
+          26.995417,
+          25.388125,
+          28.19225
+        ]
+      },
+      "python_over_cython": 1.3682661764402453
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "python": {
+        "median_ms": 1347.559209,
+        "min_ms": 1308.419459,
+        "max_ms": 1408.4395,
+        "samples_ms": [
+          1308.419459,
+          1315.095417,
+          1354.263833,
+          1318.07675,
+          1350.526041,
+          1362.212416,
+          1317.694375,
+          1347.559209,
+          1408.4395,
+          1355.871833,
+          1345.028834
+        ]
+      },
+      "cython": {
+        "median_ms": 110.409541,
+        "min_ms": 102.328375,
+        "max_ms": 325.917208,
+        "samples_ms": [
+          102.935,
+          104.185792,
+          102.328375,
+          102.749958,
+          108.096792,
+          113.105167,
+          112.850333,
+          110.409541,
+          325.917208,
+          110.473917,
+          111.412166
+        ]
+      },
+      "python_over_cython": 12.20509746526344
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "python": {
+        "median_ms": 33149.937667,
+        "min_ms": 32562.026833,
+        "max_ms": 34043.718791,
+        "samples_ms": [
+          32952.023292,
+          32875.736875,
+          33221.043958,
+          33149.937667,
+          33201.19175,
+          32863.235834,
+          32562.026833,
+          32907.860625,
+          33152.796333,
+          33270.374792,
+          34043.718791
+        ]
+      },
+      "cython": {
+        "median_ms": 1945.029166,
+        "min_ms": 1924.418917,
+        "max_ms": 1966.767541,
+        "samples_ms": [
+          1966.767541,
+          1939.353583,
+          1954.179583,
+          1937.838541,
+          1948.91525,
+          1942.271,
+          1947.443334,
+          1924.418917,
+          1946.323042,
+          1937.950458,
+          1945.029166
+        ]
+      },
+      "python_over_cython": 17.043414179322387
+    }
+  ],
+  "toolchain_versions": {}
+}

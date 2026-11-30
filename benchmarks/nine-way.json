@@ -1,0 +1,714 @@
+{
+  "timestamp_utc": "2026-11-29T21:45:49.306906+00:00",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu": "Apple M4"
+  },
+  "comparison_note": "python_bigint uses runtime-native bigint arithmetic; all others use explicit decimal-digit buffers. These are end-to-end CLI timings, including JVM/interpreter startup and in-process JIT warmup.",
+  "build": {
+    "cc": "clang",
+    "cflags": "-O3 -std=c11 -Wall -Wextra -Werror",
+    "rustc": "rustc",
+    "rustflags": "--edition=2021 -O -D warnings",
+    "go": "go",
+    "goflags": "-trimpath",
+    "python_version": "Python 3.9.6",
+    "node_version": "v26.13.1",
+    "java_version": "openjdk 21.0.12.1 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+    "javac": "javac",
+    "javacflags": "-Xlint:all -Werror",
+    "cython_version": "3.3.2",
+    "cython_flags": "-O3; boundscheck=True; wraparound=False"
+  },
+  "runs": 9,
+  "warmups": 1,
+  "binaries": {
+    "asm": {
+      "path": "/Users/dinugherman/dev/asm/fib",
+      "sha256": "eaaf1325601ebc613f996bd49e1488649c5f62e36a6820fd087448e2d5a664f2",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "c": {
+      "path": "/Users/dinugherman/dev/asm/fib_c",
+      "sha256": "f3cdc1f6d54d891a979f1a3547181a0b8050769fdf23d3a8c5b5fda9db251da1",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_c"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "rust": {
+      "path": "/Users/dinugherman/dev/asm/fib_rust",
+      "sha256": "d7b5f9f2a114889e57c559fc28c4896e0391fcc7e257c84d8574da5474d6c6bb",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_rust"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "go": {
+      "path": "/Users/dinugherman/dev/asm/fib_go",
+      "sha256": "4a62cea94d4a266c1d5c8f8a572ad2044500424813b2dc7a3aa4fc17bde76f61",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_go"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "python": {
+      "path": "/Users/dinugherman/dev/asm/fib.py",
+      "sha256": "ee155dddce0e743e8173460b9ef64b6bb8291903c8a8644fac4aa8cef3c71773",
+      "command": [
+        "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "/Users/dinugherman/dev/asm/fib.py"
+      ],
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "sha256": "b971331ab9beb1dac075006955f035a97332eca21187c4de615ae58346713e2f"
+      },
+      "representation": "decimal-digit-buffers"
+    },
+    "node": {
+      "path": "/Users/dinugherman/dev/asm/fib.js",
+      "sha256": "0dd7e2dce0582b67cb9e2f453c34c52a3cefff9f354ad61d33f2e7ba61efb467",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "/Users/dinugherman/dev/asm/fib.js"
+      ],
+      "interpreter": {
+        "path": "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "sha256": "baf711fcb4123b962f3bc68558ff3f757fdc1186964911d31f31f794a56df1c9"
+      },
+      "representation": "decimal-digit-buffers"
+    },
+    "java": {
+      "path": "/Users/dinugherman/dev/asm/Fib.class",
+      "sha256": "4cd05e16121cab34a92175ab6fdef02b63bba1ea985cffa9b38e211032d1dad8",
+      "command": [
+        "/usr/bin/java",
+        "-cp",
+        "/Users/dinugherman/dev/asm",
+        "Fib"
+      ],
+      "interpreter": {
+        "path": "/usr/bin/java",
+        "sha256": "51ec0764f7225b40d5b286b01401aa6b3990d0d171b446d7dc81ca7542b45552"
+      },
+      "representation": "decimal-digit-buffers"
+    },
+    "python_bigint": {
+      "path": "/Users/dinugherman/dev/asm/fib_bigint.py",
+      "sha256": "c6505cb4d67beddd287967e260523ce20925275abbb2a9f1ef7e8753d220e580",
+      "command": [
+        "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "/Users/dinugherman/dev/asm/fib_bigint.py"
+      ],
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "sha256": "b971331ab9beb1dac075006955f035a97332eca21187c4de615ae58346713e2f"
+      },
+      "representation": "python-native-int",
+      "dependencies": [
+        {
+          "path": "/Users/dinugherman/dev/asm/fib.py",
+          "sha256": "ee155dddce0e743e8173460b9ef64b6bb8291903c8a8644fac4aa8cef3c71773"
+        }
+      ]
+    },
+    "cython": {
+      "path": "/Users/dinugherman/dev/asm/fib_cython.py",
+      "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561",
+      "command": [
+        "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "/Users/dinugherman/dev/asm/fib_cython.py"
+      ],
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "sha256": "b971331ab9beb1dac075006955f035a97332eca21187c4de615ae58346713e2f"
+      },
+      "representation": "decimal-digit-buffers",
+      "dependencies": [
+        {
+          "path": "/Users/dinugherman/dev/asm/fib.py",
+          "sha256": "ee155dddce0e743e8173460b9ef64b6bb8291903c8a8644fac4aa8cef3c71773"
+        }
+      ],
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/_fib_cython.cpython-39-darwin.so",
+        "sha256": "99e9b049ab39cc0159f4f07c5a4125df2006833a129c9ae73a6c2a7527a4b377"
+      },
+      "sources": [
+        {
+          "path": "/Users/dinugherman/dev/asm/_fib_cython.pyx",
+          "sha256": "f18aa8f87222624a435f6fa3e27939703e5f8a7235d7795785f475f8f5c8935a"
+        },
+        {
+          "path": "/Users/dinugherman/dev/asm/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "asm": {
+        "median_ms": 4.936125,
+        "min_ms": 4.766333,
+        "max_ms": 5.4905,
+        "samples_ms": [
+          5.4905,
+          5.246375,
+          5.051875,
+          4.878458,
+          4.907959,
+          5.181666,
+          4.936083,
+          4.936125,
+          4.766333
+        ]
+      },
+      "c": {
+        "median_ms": 4.423416,
+        "min_ms": 4.241125,
+        "max_ms": 5.956375,
+        "samples_ms": [
+          4.466917,
+          5.956375,
+          4.356416,
+          4.461625,
+          4.423416,
+          4.241125,
+          4.59875,
+          4.318625,
+          4.299583
+        ]
+      },
+      "rust": {
+        "median_ms": 4.768791,
+        "min_ms": 4.543916,
+        "max_ms": 5.416833,
+        "samples_ms": [
+          4.752667,
+          5.416833,
+          4.989416,
+          4.68725,
+          4.917583,
+          4.768791,
+          5.063459,
+          4.685959,
+          4.543916
+        ]
+      },
+      "go": {
+        "median_ms": 5.664292,
+        "min_ms": 5.374042,
+        "max_ms": 6.325459,
+        "samples_ms": [
+          6.325459,
+          5.729666,
+          5.670958,
+          5.6985,
+          5.589916,
+          5.520708,
+          5.664292,
+          5.621416,
+          5.374042
+        ]
+      },
+      "python": {
+        "median_ms": 48.125667,
+        "min_ms": 47.385458,
+        "max_ms": 50.988458,
+        "samples_ms": [
+          50.988458,
+          48.125667,
+          48.371833,
+          48.072833,
+          47.385458,
+          48.473458,
+          47.387792,
+          48.453208,
+          48.075042
+        ]
+      },
+      "node": {
+        "median_ms": 162.950834,
+        "min_ms": 158.898625,
+        "max_ms": 172.078875,
+        "samples_ms": [
+          172.078875,
+          161.049041,
+          160.956833,
+          160.013084,
+          164.437875,
+          158.898625,
+          162.950834,
+          163.665541,
+          171.735375
+        ]
+      },
+      "java": {
+        "median_ms": 78.461584,
+        "min_ms": 73.849458,
+        "max_ms": 82.405584,
+        "samples_ms": [
+          75.10575,
+          81.043417,
+          73.849458,
+          78.986875,
+          73.85525,
+          78.461584,
+          75.092208,
+          80.293417,
+          82.405584
+        ]
+      },
+      "python_bigint": {
+        "median_ms": 32.617917,
+        "min_ms": 31.571917,
+        "max_ms": 33.242125,
+        "samples_ms": [
+          32.629125,
+          32.617917,
+          32.807709,
+          31.571917,
+          32.463875,
+          33.120792,
+          32.5085,
+          31.740292,
+          33.242125
+        ]
+      },
+      "cython": {
+        "median_ms": 31.547,
+        "min_ms": 31.089166,
+        "max_ms": 42.683959,
+        "samples_ms": [
+          42.683959,
+          31.547,
+          31.527167,
+          31.378791,
+          31.963334,
+          31.089166,
+          31.791458,
+          31.272042,
+          33.977708
+        ]
+      },
+      "asm_over_c": 1.115907931788464,
+      "asm_over_rust": 1.035089396872289,
+      "asm_over_go": 0.8714460695176025,
+      "asm_over_python": 0.10256740961117483,
+      "asm_over_node": 0.030292112527635178,
+      "asm_over_java": 0.06291136054556329,
+      "asm_over_python_bigint": 0.15133170520974715,
+      "asm_over_cython": 0.1564689193901163,
+      "c_over_rust": 0.9275759830950863,
+      "c_over_go": 0.7809300791696473,
+      "c_over_python": 0.09191386376005967,
+      "c_over_node": 0.027145709484371217,
+      "c_over_java": 0.05637683786756076,
+      "c_over_python_bigint": 0.135613074249959,
+      "c_over_cython": 0.14021669255396707,
+      "rust_over_go": 0.8419041603081198,
+      "rust_over_python": 0.09909038767192567,
+      "rust_over_node": 0.029265213825171343,
+      "rust_over_java": 0.06077867354806398,
+      "rust_over_python_bigint": 0.1462015799476098,
+      "rust_over_cython": 0.15116464323073509,
+      "go_over_python": 0.11769794276305821,
+      "go_over_node": 0.034760742617616795,
+      "go_over_java": 0.07219191496312385,
+      "go_over_python_bigint": 0.17365584687704,
+      "go_over_cython": 0.17955089231939644,
+      "python_over_node": 0.2953385743334091,
+      "python_over_java": 0.6133659881248382,
+      "python_over_python_bigint": 1.4754365522482629,
+      "python_over_cython": 1.525522775541256,
+      "node_over_java": 2.0768231495300933,
+      "node_over_python_bigint": 4.995746172264771,
+      "node_over_cython": 5.1653353409198965,
+      "java_over_python_bigint": 2.4054750032014613,
+      "java_over_cython": 2.48713297619425,
+      "python_bigint_over_cython": 1.0339467144260943
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "asm": {
+        "median_ms": 27.080084,
+        "min_ms": 25.500708,
+        "max_ms": 29.593042,
+        "samples_ms": [
+          29.593042,
+          27.080084,
+          28.51875,
+          27.938125,
+          25.500708,
+          25.605458,
+          25.913875,
+          27.455958,
+          25.95725
+        ]
+      },
+      "c": {
+        "median_ms": 26.990083,
+        "min_ms": 25.265291,
+        "max_ms": 34.387667,
+        "samples_ms": [
+          34.387667,
+          26.990083,
+          29.163083,
+          28.123542,
+          25.265291,
+          25.526,
+          25.494125,
+          27.904875,
+          25.515542
+        ]
+      },
+      "rust": {
+        "median_ms": 31.686209,
+        "min_ms": 30.800333,
+        "max_ms": 38.296166,
+        "samples_ms": [
+          32.833708,
+          31.686209,
+          32.554041,
+          33.214458,
+          31.011458,
+          30.800333,
+          30.895333,
+          38.296166,
+          30.927667
+        ]
+      },
+      "go": {
+        "median_ms": 33.490917,
+        "min_ms": 31.912209,
+        "max_ms": 39.795084,
+        "samples_ms": [
+          33.490917,
+          32.171083,
+          33.912166,
+          39.795084,
+          32.036333,
+          34.281125,
+          31.912209,
+          34.964167,
+          32.065875
+        ]
+      },
+      "python": {
+        "median_ms": 1860.990375,
+        "min_ms": 1834.766333,
+        "max_ms": 1896.720417,
+        "samples_ms": [
+          1850.675333,
+          1834.766333,
+          1896.720417,
+          1887.046584,
+          1848.607083,
+          1870.814125,
+          1859.161833,
+          1860.990375,
+          1866.889584
+        ]
+      },
+      "node": {
+        "median_ms": 262.093375,
+        "min_ms": 250.157542,
+        "max_ms": 298.305917,
+        "samples_ms": [
+          260.3355,
+          262.093375,
+          298.305917,
+          267.871958,
+          267.144375,
+          255.622625,
+          280.01975,
+          252.721916,
+          250.157542
+        ]
+      },
+      "java": {
+        "median_ms": 157.06825,
+        "min_ms": 147.532375,
+        "max_ms": 170.605584,
+        "samples_ms": [
+          153.273125,
+          165.938792,
+          170.605584,
+          161.076792,
+          147.532375,
+          151.703292,
+          149.87575,
+          161.634,
+          157.06825
+        ]
+      },
+      "python_bigint": {
+        "median_ms": 34.476666,
+        "min_ms": 31.518875,
+        "max_ms": 46.195083,
+        "samples_ms": [
+          31.518875,
+          42.197667,
+          46.195083,
+          38.887916,
+          34.476666,
+          33.632375,
+          32.304458,
+          41.410792,
+          33.616042
+        ]
+      },
+      "cython": {
+        "median_ms": 95.534083,
+        "min_ms": 91.457583,
+        "max_ms": 106.458791,
+        "samples_ms": [
+          92.961959,
+          103.636208,
+          105.902,
+          98.291958,
+          94.614916,
+          94.378916,
+          91.457583,
+          106.458791,
+          95.534083
+        ]
+      },
+      "asm_over_c": 1.0033345951548205,
+      "asm_over_rust": 0.8546331307730753,
+      "asm_over_go": 0.8085799501996317,
+      "asm_over_python": 0.014551436892842606,
+      "asm_over_node": 0.10332227588736266,
+      "asm_over_java": 0.1724096626784853,
+      "asm_over_python_bigint": 0.7854612160004102,
+      "asm_over_cython": 0.28345992497776945,
+      "c_over_rust": 0.8517927468066627,
+      "c_over_go": 0.8058926245584734,
+      "c_over_python": 0.014503075009186975,
+      "c_over_node": 0.10297888300305187,
+      "c_over_java": 0.1718366569946504,
+      "c_over_python_bigint": 0.7828507257633321,
+      "c_over_cython": 0.28251784234952043,
+      "rust_over_go": 0.9461135089254199,
+      "rust_over_python": 0.017026530295730303,
+      "rust_over_node": 0.12089664227491444,
+      "rust_over_java": 0.20173529023211248,
+      "rust_over_python_bigint": 0.9190624464674165,
+      "rust_over_cython": 0.3316743931063849,
+      "go_over_python": 0.017996287057637256,
+      "go_over_node": 0.12778238671618466,
+      "go_over_java": 0.21322525080657614,
+      "go_over_python_bigint": 0.9714082272340371,
+      "go_over_cython": 0.35056511716347355,
+      "python_over_node": 7.100486133997093,
+      "python_over_java": 11.84829126828624,
+      "python_over_python_bigint": 53.97825807750668,
+      "python_over_cython": 19.479858041867637,
+      "node_over_java": 1.6686591656811607,
+      "node_over_python_bigint": 7.602051050991995,
+      "node_over_cython": 2.7434541345835703,
+      "java_over_python_bigint": 4.555784193285975,
+      "java_over_cython": 1.6441069518613582,
+      "python_bigint_over_cython": 0.36088341372366556
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "asm": {
+        "median_ms": 525.058209,
+        "min_ms": 521.379459,
+        "max_ms": 575.892083,
+        "samples_ms": [
+          523.620708,
+          531.139208,
+          575.892083,
+          524.547625,
+          527.632084,
+          521.379459,
+          523.917416,
+          525.058209,
+          532.978625
+        ]
+      },
+      "c": {
+        "median_ms": 540.273917,
+        "min_ms": 535.811291,
+        "max_ms": 569.564791,
+        "samples_ms": [
+          540.273917,
+          542.358166,
+          569.564791,
+          543.480209,
+          539.514458,
+          535.811291,
+          541.423542,
+          538.4045,
+          539.459583
+        ]
+      },
+      "rust": {
+        "median_ms": 669.849667,
+        "min_ms": 661.201542,
+        "max_ms": 680.483333,
+        "samples_ms": [
+          665.774292,
+          663.976542,
+          680.483333,
+          675.646708,
+          678.406709,
+          661.201542,
+          669.849667,
+          670.621208,
+          668.629959
+        ]
+      },
+      "go": {
+        "median_ms": 682.074458,
+        "min_ms": 673.079625,
+        "max_ms": 695.730125,
+        "samples_ms": [
+          682.074458,
+          674.952666,
+          695.730125,
+          682.90225,
+          688.415209,
+          673.079625,
+          679.458917,
+          682.532667,
+          678.120583
+        ]
+      },
+      "python": {
+        "median_ms": 44608.570792,
+        "min_ms": 44276.312292,
+        "max_ms": 45187.889333,
+        "samples_ms": [
+          45045.338958,
+          45187.889333,
+          44556.82275,
+          44799.533667,
+          44276.312292,
+          44331.496292,
+          44700.904083,
+          44440.535875,
+          44608.570792
+        ]
+      },
+      "node": {
+        "median_ms": 2339.151625,
+        "min_ms": 2315.159292,
+        "max_ms": 2422.78075,
+        "samples_ms": [
+          2335.553542,
+          2422.78075,
+          2326.671916,
+          2321.709041,
+          2315.159292,
+          2359.92075,
+          2341.148833,
+          2339.151625,
+          2340.2905
+        ]
+      },
+      "java": {
+        "median_ms": 2136.846334,
+        "min_ms": 1915.447459,
+        "max_ms": 2276.555875,
+        "samples_ms": [
+          2136.846334,
+          2276.555875,
+          2098.610083,
+          2091.2135,
+          2152.0975,
+          1915.447459,
+          2166.541625,
+          2112.049583,
+          2222.100666
+        ]
+      },
+      "python_bigint": {
+        "median_ms": 97.012541,
+        "min_ms": 87.641,
+        "max_ms": 120.1285,
+        "samples_ms": [
+          97.578791,
+          120.1285,
+          87.641,
+          89.533458,
+          88.906333,
+          97.012541,
+          98.605083,
+          94.765458,
+          109.02675
+        ]
+      },
+      "cython": {
+        "median_ms": 1582.411917,
+        "min_ms": 1572.034,
+        "max_ms": 1605.919792,
+        "samples_ms": [
+          1579.115208,
+          1605.919792,
+          1584.480333,
+          1572.034,
+          1579.886417,
+          1582.411917,
+          1573.697583,
+          1588.992625,
+          1599.119458
+        ]
+      },
+      "asm_over_c": 0.9718370487243049,
+      "asm_over_rust": 0.7838448458913694,
+      "asm_over_go": 0.7697960286324048,
+      "asm_over_python": 0.01177034367337684,
+      "asm_over_node": 0.22446523063676987,
+      "asm_over_java": 0.2457164095731369,
+      "asm_over_python_bigint": 5.412271481477844,
+      "asm_over_cython": 0.33180880613906555,
+      "c_over_rust": 0.8065599545935134,
+      "c_over_go": 0.7921040154240755,
+      "c_over_python": 0.012111437497497487,
+      "c_over_node": 0.23097002828963684,
+      "c_over_java": 0.2528370470087345,
+      "c_over_python_bigint": 5.569114172568678,
+      "c_over_cython": 0.34142432270370726,
+      "rust_over_go": 0.9820770432661472,
+      "rust_over_python": 0.015016165169768884,
+      "rust_over_node": 0.2863643638321222,
+      "rust_over_java": 0.3134758247899355,
+      "rust_over_python_bigint": 6.904773961131479,
+      "rust_over_cython": 0.423309291217882,
+      "go_over_python": 0.015290210959242876,
+      "go_over_node": 0.2915905282540203,
+      "go_over_java": 0.31919677477379155,
+      "go_over_python_bigint": 7.030786442342543,
+      "go_over_cython": 0.43103470763358775,
+      "python_over_node": 19.070405832285456,
+      "python_over_java": 20.87589083137131,
+      "python_over_python_bigint": 459.8227232497704,
+      "python_over_cython": 28.190239414128477,
+      "node_over_java": 1.0946747025188757,
+      "node_over_python_bigint": 24.111847817696063,
+      "node_over_cython": 1.478219166495319,
+      "java_over_python_bigint": 22.026495873353117,
+      "java_over_cython": 1.3503730040475928,
+      "python_bigint_over_cython": 0.06130675581862419
+    }
+  ],
+  "toolchain_versions": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+    "rust": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "go": "go version go1.27.4 darwin/arm64",
+    "javac": "javac 21.0.12.1"
+  }
+}

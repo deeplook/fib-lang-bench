@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Build, test and verify local release archives without creating a GitHub release."""
+import argparse
+import hashlib
+import json
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import sysconfig
+import tarfile
+import tempfile
+import tomllib
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = "fib-lang-bench"
+NATIVE = ("fib", "fib_c", "fib_rust", "fib_go", "fib_swift", "fib_objc")
+
+
+def run(command, **kwargs):
+    return subprocess.run(command, cwd=ROOT, check=True, timeout=600, **kwargs)
+
+
+def probe(command):
+    result = run(command, text=True, capture_output=True)
+    return (result.stdout + result.stderr).strip()
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, indent=2) + "\n")
+
+
+def verify_archive(archive, work, basename, python):
+    extracted = work / "extracted"
+    extracted.mkdir()
+    with tarfile.open(archive, "r:gz") as bundle:
+        bundle.extractall(extracted, filter="data")
+    directory = extracted / basename
+    for line in (directory / "SHA256SUMS").read_text().splitlines():
+        expected, name = line.split("  ", 1)
+        if digest(directory / name) != expected:
+            raise ValueError("packaged checksum mismatch: " + name)
+    commands = {name: [str(directory / name)] for name in NATIVE}
+    commands.update({
+        "python": [str(python), str(directory / "fib.py")],
+        "node": [shutil.which("node"), str(directory / "fib.js")],
+        "java": [shutil.which("java"), "-cp", str(directory), "Fib"],
+        "cython": [str(python), str(directory / "fib_cython.py")],
+        "wasm": [shutil.which("node"), str(directory / "fib_wasm.js")],
+    })
+    checks = []
+    # Run outside the checkout so missing launcher dependencies cannot hide.
+    for name, command in commands.items():
+        for n in (0, 1, 10, 100, 1000, 10000):
+            a, b = 0, 1
+            for _ in range(n):
+                a, b = b, a + b
+            expected = (str(a) + "\n").encode("ascii")
+            result = subprocess.run(command + [str(n)], cwd=extracted, check=True,
+                                    capture_output=True, timeout=120)
+            if result.stdout != expected:
+                raise ValueError("packaged output mismatch: {} F({})".format(name, n))
+        invalid = subprocess.run(command + ["-1"], cwd=extracted, capture_output=True, timeout=120)
+        if invalid.returncode != 1 or invalid.stdout or not invalid.stderr:
+            raise ValueError("packaged invalid-input contract failed: " + name)
+        checks.append({"implementation": name, "indices": [0, 1, 10, 100, 1000, 10000],
+                       "outputs": "matched independent oracle", "invalid_input": "passed"})
+        print("Verified extracted " + name, flush=True)
+    return checks
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", default=tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"])
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
+    args = parser.parse_args()
+    if sys.platform != "darwin" or platform.machine() not in ("arm64", "x86_64"):
+        parser.error("native release builds require macOS ARM64 or x86-64")
+    if not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?", args.version):
+        parser.error("version must be a semantic version, for example 0.1.0")
+    name = PROJECT + "-" + args.version
+    target = "macos-" + platform.machine()
+    destination = args.output_dir.absolute() / name
+    if destination.exists():
+        parser.error("release directory already exists; choose a new version or output directory")
+    if subprocess.run(["git", "rev-parse", "--verify", "--quiet", "HEAD"], cwd=ROOT,
+                      capture_output=True).returncode:
+        parser.error("no commits yet; commit the sources first, the source archive uses HEAD")
+    if subprocess.run(["git", "diff", "--quiet", "HEAD"], cwd=ROOT).returncode:
+        parser.error("commit source changes first; the source archive uses HEAD")
+    if probe(["git", "ls-files", "--others", "--exclude-standard"]):
+        parser.error("commit relevant new files first; untracked files would be omitted")
+    commit = probe(["git", "rev-parse", "HEAD"])
+    python = Path(sys.executable).absolute()
+    started = datetime.now(timezone.utc).isoformat()
+    (ROOT / "build").mkdir(exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="release-", dir=ROOT / "build"))
+    print("Build workspace: " + str(work), flush=True)
+    with (work / "BUILD.log").open("w") as log:
+        print("Building all implementations from source", flush=True)
+        run(["make", "-B", "all"], stdout=log, stderr=subprocess.STDOUT)
+        run([str(python), "setup_cython.py", "build_ext", "--inplace", "--force"],
+            stdout=log, stderr=subprocess.STDOUT)
+    with (work / "TESTS.log").open("w") as log:
+        print("Running make test", flush=True)
+        run(["make", "test", "TEST_ARGS=", "TEST_REPORT=" + str(work / "TESTS.xml")],
+            stdout=log, stderr=subprocess.STDOUT)
+    # Preserve provenance if a source was edited during the build or tests.
+    if subprocess.run(["git", "diff", "--quiet", "HEAD"], cwd=ROOT).returncode or probe(["git", "rev-parse", "HEAD"]) != commit:
+        raise ValueError("sources or HEAD changed during the build; no release published")
+    basename = name + "-" + target
+    payload = work / basename
+    payload.mkdir()
+    extension = "_fib_cython" + sysconfig.get_config_var("EXT_SUFFIX")
+    for filename in (*NATIVE, "fib.py", "fib.js", "fib_cython.py", "fib_wasm.js", "fib_numba.py", "fib_numba_kernel.py",
+                     "fib.wasm", "Fib.class", extension, "README.md"):
+        shutil.copy2(ROOT / filename, payload / filename)
+    for directory in ("benchmarks", "test-results", "docs"):
+        shutil.copytree(ROOT / directory, payload / directory)
+    for filename in ("BUILD.log", "TESTS.log", "TESTS.xml"):
+        shutil.copy2(work / filename, payload / filename)
+    (payload / "RUNNING.md").write_text(f"""# {name}: prebuilt {target} programs
+
+Tested on macOS {platform.mac_ver()[0]} ({platform.machine()}). Native programs
+need no C, Rust, Go or Swift compiler. Only `fib` is a universal ARM64/x86-64
+executable; the other native programs target {platform.machine()}.
+
+From this directory, each example prints `55`:
+
+```sh
+./fib 10
+./fib_c 10
+./fib_rust 10
+./fib_go 10
+./fib_swift 10
+./fib_objc 10
+python3.15 fib.py 10
+python3.15 fib_cython.py 10
+node fib.js 10
+node fib_wasm.js 10
+java -cp . Fib 10
+```
+
+Python and Cython need ordinary GIL-enabled CPython 3.15, tested with
+{platform.python_version()}. The extension is specific to macOS {platform.machine()} and
+the CPython 3.15 ABI. Node.js and Java runtimes are still needed for their
+entries; Java needs JDK/JRE 21 or newer. Exact tested versions are recorded
+in `RELEASE.json`. Python virtual environments and compiler installations
+are not bundled. No Developer ID signing or notarization is performed.
+
+Optional variants: run `pypy3.11 fib.py 10` with a PyPy interpreter, or
+`python3.15 fib_numba.py 10` after installing Numba 0.68.1 and NumPy 2.5.5
+for CPython. These extra runtimes/dependencies are not bundled. Numba
+compiles locally on first use; it is not a precompiled release executable.
+
+Verify the extracted files with `shasum -a 256 -c SHA256SUMS`.
+`TESTS.log` is the fresh full-suite output from this release build;
+`TESTS.xml` is its JUnit report, including individual parametrized cases.
+`BUILD.log` records build commands. `test-results/` and `benchmarks/` retain
+their historical records. See the separate source archive to rebuild or run
+the development test suite. The sources are the Git commit recorded in
+`RELEASE.json` (`git_commit`).
+""")
+    metadata = {
+        "name": PROJECT, "version": args.version, "target": target,
+        "started_utc": started, "built_utc": datetime.now(timezone.utc).isoformat(),
+        "git_commit": commit, "source_archive": name + "-source.tar.gz",
+        "system": platform.platform(), "python": sys.version,
+        "toolchains": {label: probe(command) for label, command in {
+            "clang": ["clang", "--version"], "rust": ["rustc", "--version"],
+            "go": ["go", "version"], "swift": ["swiftc", "--version"],
+            "node": ["node", "--version"], "java": ["java", "--version"],
+            "cython": [str(python), "-c", "import Cython; print(Cython.__version__)"],
+        }.items()},
+        "full_test_suite": {"command": "make test", "exit_code": 0, "log": "TESTS.log", "junit": "TESTS.xml"},
+        "native_dependencies": {filename: probe(["otool", "-L", str(payload / filename)])
+                                for filename in (*NATIVE, extension)},
+        "files": {str(p.relative_to(payload)): digest(p) for p in sorted(payload.rglob("*")) if p.is_file()},
+    }
+    write_json(payload / "RELEASE.json", metadata)
+    checksums = [digest(p) + "  " + str(p.relative_to(payload))
+                 for p in sorted(payload.rglob("*")) if p.is_file()]
+    (payload / "SHA256SUMS").write_text("\n".join(checksums) + "\n")
+    publishing = work / "assets"
+    publishing.mkdir()
+    archive = publishing / (basename + ".tar.gz")
+    with tarfile.open(archive, "w:gz") as bundle:
+        bundle.add(payload, arcname=basename)
+    source = publishing / (name + "-source.tar.gz")
+    with source.open("wb") as stream:
+        run(["git", "archive", "--format=tar.gz", "--prefix=" + name + "/", commit], stdout=stream)
+    print("Checking the extracted release archive", flush=True)
+    checks = verify_archive(archive, work, basename, python)
+    write_json(publishing / "VERIFICATION.json", {
+        "completed_utc": datetime.now(timezone.utc).isoformat(), "status": "passed",
+        "archive": archive.name, "sha256": digest(archive), "git_commit": commit,
+        "full_test_suite": metadata["full_test_suite"], "checks": checks,
+    })
+    (publishing / "SHA256SUMS").write_text("".join(
+        digest(p) + "  " + p.name + "\n" for p in sorted(publishing.iterdir()) if p.is_file()))
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    publishing.rename(destination)
+    print("Verified local release: " + str(destination), flush=True)
+
+
+if __name__ == "__main__":
+    main()

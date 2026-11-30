@@ -1,0 +1,968 @@
+{
+  "timestamp_utc": "2026-11-29T22:31:30.059830+00:00",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu": "Apple M4"
+  },
+  "comparison_note": "All selected implementations use explicit decimal-digit buffers. Timings include fresh-process startup/JIT and, for Wasm, Node startup, module loading, compilation and instantiation.",
+  "build": {
+    "cc": "clang",
+    "cflags": "-O3 -std=c11 -Wall -Wextra -Werror",
+    "rustc": "rustc",
+    "rustflags": "--edition=2021 -O -D warnings",
+    "swiftc": "swiftc",
+    "swiftflags": "-parse-as-library -O -warnings-as-errors",
+    "objcflags": "-O3 -fobjc-arc -std=gnu11 -Wall -Wextra -Werror",
+    "objcldflags": "-framework Foundation",
+    "wasm_rustflags": "--edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -O -D warnings -C panic=abort",
+    "go": "go",
+    "goflags": "-trimpath",
+    "python_version": "Python 3.9.6",
+    "node_version": "v26.13.1",
+    "java_version": "openjdk 21.0.12.1 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+    "javac": "javac",
+    "javacflags": "-Xlint:all -Werror",
+    "cython_version": "3.3.2",
+    "cython_flags": "-O3; boundscheck=True; wraparound=False"
+  },
+  "runs": 11,
+  "warmups": 1,
+  "binaries": {
+    "asm": {
+      "path": "/Users/dinugherman/dev/asm/fib",
+      "sha256": "eaaf1325601ebc613f996bd49e1488649c5f62e36a6820fd087448e2d5a664f2",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "c": {
+      "path": "/Users/dinugherman/dev/asm/fib_c",
+      "sha256": "f3cdc1f6d54d891a979f1a3547181a0b8050769fdf23d3a8c5b5fda9db251da1",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_c"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "rust": {
+      "path": "/Users/dinugherman/dev/asm/fib_rust",
+      "sha256": "d7b5f9f2a114889e57c559fc28c4896e0391fcc7e257c84d8574da5474d6c6bb",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_rust"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "go": {
+      "path": "/Users/dinugherman/dev/asm/fib_go",
+      "sha256": "4a62cea94d4a266c1d5c8f8a572ad2044500424813b2dc7a3aa4fc17bde76f61",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_go"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "swift": {
+      "path": "/Users/dinugherman/dev/asm/fib_swift",
+      "sha256": "2a930a211eb5d9d22b751bf1a6363c691477ca9965b8ee433cd8f4d07a6bfaa8",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_swift"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "objc": {
+      "path": "/Users/dinugherman/dev/asm/fib_objc",
+      "sha256": "a301acc3cb91b9a1054ac19646c3f8d4c12abe6d391a104b349b1e8bf82c0fb0",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_objc"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "python": {
+      "path": "/Users/dinugherman/dev/asm/fib.py",
+      "sha256": "ee155dddce0e743e8173460b9ef64b6bb8291903c8a8644fac4aa8cef3c71773",
+      "command": [
+        "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "/Users/dinugherman/dev/asm/fib.py"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "sha256": "b971331ab9beb1dac075006955f035a97332eca21187c4de615ae58346713e2f"
+      }
+    },
+    "node": {
+      "path": "/Users/dinugherman/dev/asm/fib.js",
+      "sha256": "0dd7e2dce0582b67cb9e2f453c34c52a3cefff9f354ad61d33f2e7ba61efb467",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "/Users/dinugherman/dev/asm/fib.js"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "sha256": "baf711fcb4123b962f3bc68558ff3f757fdc1186964911d31f31f794a56df1c9"
+      }
+    },
+    "java": {
+      "path": "/Users/dinugherman/dev/asm/Fib.class",
+      "sha256": "4cd05e16121cab34a92175ab6fdef02b63bba1ea985cffa9b38e211032d1dad8",
+      "command": [
+        "/usr/bin/java",
+        "-cp",
+        "/Users/dinugherman/dev/asm",
+        "Fib"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/usr/bin/java",
+        "sha256": "51ec0764f7225b40d5b286b01401aa6b3990d0d171b446d7dc81ca7542b45552"
+      }
+    },
+    "cython": {
+      "path": "/Users/dinugherman/dev/asm/fib_cython.py",
+      "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561",
+      "command": [
+        "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "/Users/dinugherman/dev/asm/fib_cython.py"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/.venv/bin/python",
+        "sha256": "b971331ab9beb1dac075006955f035a97332eca21187c4de615ae58346713e2f"
+      },
+      "dependencies": [
+        {
+          "path": "/Users/dinugherman/dev/asm/fib.py",
+          "sha256": "ee155dddce0e743e8173460b9ef64b6bb8291903c8a8644fac4aa8cef3c71773"
+        }
+      ],
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/_fib_cython.cpython-39-darwin.so",
+        "sha256": "99e9b049ab39cc0159f4f07c5a4125df2006833a129c9ae73a6c2a7527a4b377"
+      },
+      "sources": [
+        {
+          "path": "/Users/dinugherman/dev/asm/_fib_cython.pyx",
+          "sha256": "f18aa8f87222624a435f6fa3e27939703e5f8a7235d7795785f475f8f5c8935a"
+        },
+        {
+          "path": "/Users/dinugherman/dev/asm/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      ]
+    },
+    "wasm": {
+      "path": "/Users/dinugherman/dev/asm/fib_wasm.js",
+      "sha256": "cd4eb556703f195f01e6f1bc599d5cb432321b6593b4b02fa4cbce14ad1ab290",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "/Users/dinugherman/dev/asm/fib_wasm.js"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "sha256": "baf711fcb4123b962f3bc68558ff3f757fdc1186964911d31f31f794a56df1c9"
+      },
+      "module": {
+        "path": "/Users/dinugherman/dev/asm/fib.wasm",
+        "sha256": "d793cea7ae69600836632d11351e447e3b6ea1ff178da596016e31dea7bac55b"
+      },
+      "sources": [
+        {
+          "path": "/Users/dinugherman/dev/asm/fib_wasm.rs",
+          "sha256": "74f4dfb3a8764655760d21ff5125e323fcbdeb656e92dd1b462506caa8fdf7ce"
+        }
+      ],
+      "environment": {
+        "FIB_WASM_MODULE": "/Users/dinugherman/dev/asm/fib.wasm"
+      },
+      "dependencies": [
+        {
+          "path": "/Users/dinugherman/dev/asm/fib.js",
+          "sha256": "0dd7e2dce0582b67cb9e2f453c34c52a3cefff9f354ad61d33f2e7ba61efb467"
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "asm": {
+        "median_ms": 6.797292,
+        "min_ms": 6.185417,
+        "max_ms": 7.886584,
+        "samples_ms": [
+          6.947667,
+          6.843959,
+          7.886584,
+          6.973625,
+          6.185417,
+          6.605208,
+          6.993208,
+          6.727209,
+          6.509333,
+          6.797292,
+          6.408542
+        ]
+      },
+      "c": {
+        "median_ms": 5.708041,
+        "min_ms": 4.844791,
+        "max_ms": 6.712209,
+        "samples_ms": [
+          6.507792,
+          6.317208,
+          6.712209,
+          5.905833,
+          4.844791,
+          5.939292,
+          5.474583,
+          5.708041,
+          5.442041,
+          5.036542,
+          5.372083
+        ]
+      },
+      "rust": {
+        "median_ms": 5.97075,
+        "min_ms": 5.143584,
+        "max_ms": 7.399791,
+        "samples_ms": [
+          7.015,
+          5.763792,
+          6.588916,
+          6.462834,
+          5.143584,
+          6.6445,
+          5.6415,
+          7.399791,
+          5.524875,
+          5.835084,
+          5.97075
+        ]
+      },
+      "go": {
+        "median_ms": 6.749375,
+        "min_ms": 6.375084,
+        "max_ms": 24.155333,
+        "samples_ms": [
+          7.91575,
+          6.375084,
+          7.963959,
+          7.59575,
+          6.603541,
+          7.857042,
+          6.42425,
+          24.155333,
+          6.550959,
+          6.749375,
+          6.521542
+        ]
+      },
+      "swift": {
+        "median_ms": 6.883583,
+        "min_ms": 5.360959,
+        "max_ms": 8.606291,
+        "samples_ms": [
+          7.375417,
+          5.550041,
+          6.883583,
+          6.787334,
+          6.929417,
+          6.608,
+          7.369416,
+          8.606291,
+          5.667333,
+          7.709625,
+          5.360959
+        ]
+      },
+      "objc": {
+        "median_ms": 9.183584,
+        "min_ms": 7.868,
+        "max_ms": 14.378125,
+        "samples_ms": [
+          10.325834,
+          8.517,
+          10.8295,
+          11.178708,
+          10.2695,
+          8.362167,
+          14.378125,
+          9.151959,
+          8.628625,
+          9.183584,
+          7.868
+        ]
+      },
+      "python": {
+        "median_ms": 54.897,
+        "min_ms": 52.764583,
+        "max_ms": 72.235959,
+        "samples_ms": [
+          72.235959,
+          52.764583,
+          64.040417,
+          71.527959,
+          54.831,
+          53.895,
+          54.615792,
+          71.540125,
+          54.281375,
+          57.004084,
+          54.897
+        ]
+      },
+      "node": {
+        "median_ms": 178.003041,
+        "min_ms": 158.490083,
+        "max_ms": 207.105167,
+        "samples_ms": [
+          189.53125,
+          195.120834,
+          178.003041,
+          184.556209,
+          171.37875,
+          165.709042,
+          171.911667,
+          190.409833,
+          207.105167,
+          158.490083,
+          169.553208
+        ]
+      },
+      "java": {
+        "median_ms": 88.721041,
+        "min_ms": 79.517583,
+        "max_ms": 104.043167,
+        "samples_ms": [
+          103.06775,
+          104.043167,
+          96.663083,
+          96.534292,
+          84.049583,
+          79.517583,
+          81.281708,
+          83.97725,
+          99.501625,
+          88.721041,
+          87.979416
+        ]
+      },
+      "cython": {
+        "median_ms": 40.098417,
+        "min_ms": 35.362542,
+        "max_ms": 53.660958,
+        "samples_ms": [
+          43.573,
+          40.098417,
+          35.362542,
+          38.627542,
+          39.173834,
+          41.642875,
+          42.800458,
+          38.038458,
+          53.660958,
+          43.062375,
+          37.364875
+        ]
+      },
+      "wasm": {
+        "median_ms": 184.037167,
+        "min_ms": 172.745541,
+        "max_ms": 340.585292,
+        "samples_ms": [
+          179.9135,
+          191.287667,
+          182.540584,
+          172.745541,
+          173.381916,
+          184.037167,
+          340.585292,
+          218.431709,
+          214.922625,
+          180.273833,
+          208.000875
+        ]
+      },
+      "asm_over_c": 1.1908274660255593,
+      "asm_over_rust": 1.138431855294561,
+      "asm_over_go": 1.0070994721733493,
+      "asm_over_swift": 0.9874642319268904,
+      "asm_over_objc": 0.7401567841052034,
+      "asm_over_python": 0.1238190065030876,
+      "asm_over_node": 0.03818638132142922,
+      "asm_over_java": 0.07661420474090244,
+      "asm_over_cython": 0.1695152205135679,
+      "asm_over_wasm": 0.03693434381110637,
+      "c_over_rust": 0.956000669932588,
+      "c_over_go": 0.8457140105565331,
+      "c_over_swift": 0.82922527410507,
+      "c_over_objc": 0.6215482974838581,
+      "c_over_python": 0.10397728473322768,
+      "c_over_node": 0.032067098224462354,
+      "c_over_java": 0.06433694798508957,
+      "c_over_cython": 0.14235078157823536,
+      "c_over_wasm": 0.031015696954300537,
+      "rust_over_go": 0.8846374664320771,
+      "rust_over_swift": 0.8673898462472233,
+      "rust_over_objc": 0.6501546672845808,
+      "rust_over_python": 0.10876277392207225,
+      "rust_over_node": 0.033542966268761666,
+      "rust_over_java": 0.06729801558572786,
+      "rust_over_cython": 0.14890238684484727,
+      "rust_over_wasm": 0.03244317491585816,
+      "go_over_swift": 0.9805031769065616,
+      "go_over_objc": 0.7349391043845191,
+      "go_over_python": 0.12294615370603129,
+      "go_over_node": 0.03791718929116497,
+      "go_over_java": 0.07607411865241752,
+      "go_over_cython": 0.16832023568411691,
+      "go_over_wasm": 0.03667397792533939,
+      "swift_over_objc": 0.7495530067564036,
+      "swift_over_python": 0.12539087746142777,
+      "swift_over_node": 0.03867115393831951,
+      "swift_over_java": 0.07758681506002618,
+      "swift_over_cython": 0.17166720072764968,
+      "swift_over_wasm": 0.03740322192636229,
+      "objc_over_python": 0.16728753848115563,
+      "objc_over_node": 0.05159228712278011,
+      "objc_over_java": 0.10351077823805066,
+      "objc_over_cython": 0.2290260984616924,
+      "objc_over_wasm": 0.049900702937901664,
+      "python_over_node": 0.30840484348803904,
+      "python_over_java": 0.6187596468801577,
+      "python_over_cython": 1.3690565390648715,
+      "python_over_wasm": 0.2982930073032476,
+      "node_over_java": 2.0063227278859364,
+      "node_over_cython": 4.4391538199625185,
+      "node_over_wasm": 0.9672124598614364,
+      "java_over_cython": 2.212582132606382,
+      "java_over_wasm": 0.4820821926692666,
+      "cython_over_wasm": 0.21788216833396482
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "asm": {
+        "median_ms": 27.292542,
+        "min_ms": 24.984708,
+        "max_ms": 29.376542,
+        "samples_ms": [
+          28.03225,
+          26.214041,
+          27.292542,
+          24.984708,
+          27.40775,
+          26.409125,
+          29.376542,
+          25.607292,
+          27.355417,
+          27.347917,
+          26.373542
+        ]
+      },
+      "c": {
+        "median_ms": 26.734292,
+        "min_ms": 25.41325,
+        "max_ms": 28.547708,
+        "samples_ms": [
+          26.628584,
+          26.734292,
+          28.321875,
+          25.41325,
+          26.594084,
+          27.329334,
+          28.182917,
+          27.627416,
+          26.727583,
+          28.547708,
+          25.490917
+        ]
+      },
+      "rust": {
+        "median_ms": 31.715875,
+        "min_ms": 30.57875,
+        "max_ms": 36.901292,
+        "samples_ms": [
+          33.087959,
+          30.997292,
+          31.420958,
+          30.57875,
+          31.016791,
+          36.901292,
+          35.866458,
+          31.715875,
+          32.42,
+          32.723125,
+          30.94325
+        ]
+      },
+      "go": {
+        "median_ms": 33.183,
+        "min_ms": 32.065959,
+        "max_ms": 45.043625,
+        "samples_ms": [
+          32.419709,
+          33.017917,
+          32.392625,
+          34.537333,
+          32.095708,
+          44.143542,
+          34.817625,
+          33.183,
+          45.043625,
+          34.04825,
+          32.065959
+        ]
+      },
+      "swift": {
+        "median_ms": 38.286916,
+        "min_ms": 36.136792,
+        "max_ms": 61.144417,
+        "samples_ms": [
+          61.144417,
+          37.538584,
+          36.4645,
+          38.341958,
+          36.36675,
+          43.380875,
+          38.66,
+          36.97875,
+          43.022208,
+          38.286916,
+          36.136792
+        ]
+      },
+      "objc": {
+        "median_ms": 30.667,
+        "min_ms": 28.974084,
+        "max_ms": 35.035875,
+        "samples_ms": [
+          33.009292,
+          29.948542,
+          29.01225,
+          35.035875,
+          29.072083,
+          28.974084,
+          30.667,
+          31.381333,
+          35.033333,
+          32.056333,
+          29.621125
+        ]
+      },
+      "python": {
+        "median_ms": 1839.706,
+        "min_ms": 1814.435583,
+        "max_ms": 1915.493833,
+        "samples_ms": [
+          1838.062416,
+          1839.706,
+          1834.510166,
+          1851.749041,
+          1829.186667,
+          1883.169375,
+          1915.493833,
+          1888.652916,
+          1850.491125,
+          1818.886167,
+          1814.435583
+        ]
+      },
+      "node": {
+        "median_ms": 264.071541,
+        "min_ms": 249.799833,
+        "max_ms": 384.847959,
+        "samples_ms": [
+          255.786334,
+          261.876167,
+          257.732958,
+          249.799833,
+          266.837209,
+          296.09825,
+          281.142417,
+          384.847959,
+          271.823875,
+          256.475833,
+          264.071541
+        ]
+      },
+      "java": {
+        "median_ms": 157.538625,
+        "min_ms": 148.53625,
+        "max_ms": 288.494958,
+        "samples_ms": [
+          148.53625,
+          157.538625,
+          156.380125,
+          150.383542,
+          155.094417,
+          185.054041,
+          182.26125,
+          288.494958,
+          257.750834,
+          203.172542,
+          149.388792
+        ]
+      },
+      "cython": {
+        "median_ms": 98.428167,
+        "min_ms": 94.68475,
+        "max_ms": 212.367791,
+        "samples_ms": [
+          95.827333,
+          95.606625,
+          102.014458,
+          94.710417,
+          98.428167,
+          212.367791,
+          103.238542,
+          146.999125,
+          94.68475,
+          106.432375,
+          95.951459
+        ]
+      },
+      "wasm": {
+        "median_ms": 234.440708,
+        "min_ms": 219.092875,
+        "max_ms": 345.125917,
+        "samples_ms": [
+          221.355083,
+          234.440708,
+          250.867458,
+          226.385125,
+          219.092875,
+          241.477083,
+          245.162875,
+          345.125917,
+          262.254583,
+          232.536584,
+          228.179292
+        ]
+      },
+      "asm_over_c": 1.020881420761021,
+      "asm_over_rust": 0.860532525115577,
+      "asm_over_go": 0.822485670373384,
+      "asm_over_swift": 0.7128425282412405,
+      "asm_over_objc": 0.8899645221247595,
+      "asm_over_python": 0.014835273679598807,
+      "asm_over_node": 0.10335283346568572,
+      "asm_over_java": 0.17324349504764308,
+      "asm_over_cython": 0.27728385920262033,
+      "asm_over_wasm": 0.11641554162172212,
+      "c_over_rust": 0.8429309297000319,
+      "c_over_go": 0.8056622969592864,
+      "c_over_swift": 0.698261829184675,
+      "c_over_objc": 0.8717609156422212,
+      "c_over_python": 0.01453182845519882,
+      "c_over_node": 0.10123882300516433,
+      "c_over_java": 0.16969991962288614,
+      "c_over_cython": 0.27161221035437955,
+      "c_over_wasm": 0.11403434253406196,
+      "rust_over_go": 0.955786848687581,
+      "rust_over_swift": 0.8283737191055034,
+      "rust_over_objc": 1.0342020738905011,
+      "rust_over_python": 0.017239643182117143,
+      "rust_over_node": 0.12010334351023459,
+      "rust_over_java": 0.20132126327749783,
+      "rust_over_cython": 0.3222235663496609,
+      "rust_over_wasm": 0.1352831394793433,
+      "go_over_swift": 0.8666929454438169,
+      "go_over_objc": 1.082042586493625,
+      "go_over_python": 0.018037121148705284,
+      "go_over_node": 0.1256591296219989,
+      "go_over_java": 0.21063405879034428,
+      "go_over_cython": 0.3371291065493478,
+      "go_over_wasm": 0.14154111836243047,
+      "swift_over_objc": 1.2484728209475984,
+      "swift_over_python": 0.020811431826607076,
+      "swift_over_node": 0.1449869071654336,
+      "swift_over_java": 0.2430319294712646,
+      "swift_over_cython": 0.3889833283190166,
+      "swift_over_wasm": 0.16331172315005976,
+      "objc_over_python": 0.016669511324092005,
+      "objc_over_node": 0.1161314084958515,
+      "objc_over_java": 0.19466337223649122,
+      "objc_over_cython": 0.31156731792028597,
+      "objc_over_wasm": 0.13080919376851566,
+      "python_over_node": 6.966695438036618,
+      "python_over_java": 11.677809172195072,
+      "python_over_cython": 18.69084893148523,
+      "python_over_wasm": 7.847212268272112,
+      "node_over_java": 1.6762336284196973,
+      "node_over_cython": 2.682885895863529,
+      "node_over_wasm": 1.1263894536609231,
+      "java_over_cython": 1.6005441308279162,
+      "java_over_wasm": 0.6719764086363363,
+      "cython_over_wasm": 0.41984247462688945
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "asm": {
+        "median_ms": 527.355542,
+        "min_ms": 522.507792,
+        "max_ms": 537.016625,
+        "samples_ms": [
+          527.355542,
+          531.13225,
+          524.327917,
+          537.016625,
+          522.507792,
+          527.84975,
+          524.734625,
+          522.610459,
+          524.107917,
+          527.717791,
+          529.56275
+        ]
+      },
+      "c": {
+        "median_ms": 541.596209,
+        "min_ms": 539.226417,
+        "max_ms": 575.013667,
+        "samples_ms": [
+          548.744708,
+          541.596209,
+          539.606625,
+          575.013667,
+          539.226417,
+          539.814292,
+          540.115958,
+          540.798167,
+          541.758,
+          557.894334,
+          561.249416
+        ]
+      },
+      "rust": {
+        "median_ms": 670.85375,
+        "min_ms": 664.136292,
+        "max_ms": 685.313625,
+        "samples_ms": [
+          674.96625,
+          674.921209,
+          664.136292,
+          685.313625,
+          664.853,
+          669.369917,
+          671.742833,
+          670.165375,
+          670.85375,
+          672.757875,
+          670.831417
+        ]
+      },
+      "go": {
+        "median_ms": 681.640542,
+        "min_ms": 677.952791,
+        "max_ms": 690.78975,
+        "samples_ms": [
+          690.543584,
+          690.78975,
+          679.761292,
+          685.068417,
+          681.640542,
+          681.227584,
+          677.952791,
+          679.81325,
+          680.378208,
+          681.906083,
+          689.117167
+        ]
+      },
+      "swift": {
+        "median_ms": 801.518834,
+        "min_ms": 797.736,
+        "max_ms": 834.920458,
+        "samples_ms": [
+          801.004625,
+          814.407417,
+          797.736,
+          801.518834,
+          814.820125,
+          799.095209,
+          804.0575,
+          800.215375,
+          797.994583,
+          834.920458,
+          810.955167
+        ]
+      },
+      "objc": {
+        "median_ms": 551.19525,
+        "min_ms": 545.577708,
+        "max_ms": 577.76625,
+        "samples_ms": [
+          554.307708,
+          549.621958,
+          548.061333,
+          551.493375,
+          577.76625,
+          551.19525,
+          549.331625,
+          549.605917,
+          545.577708,
+          574.481541,
+          557.146875
+        ]
+      },
+      "python": {
+        "median_ms": 44545.185459,
+        "min_ms": 44255.188292,
+        "max_ms": 45152.931333,
+        "samples_ms": [
+          44269.106375,
+          44323.47925,
+          44763.97425,
+          44255.188292,
+          44763.961333,
+          44366.401417,
+          44545.185459,
+          44572.729709,
+          44284.575208,
+          44672.646125,
+          45152.931333
+        ]
+      },
+      "node": {
+        "median_ms": 2338.283875,
+        "min_ms": 2307.349583,
+        "max_ms": 2402.069625,
+        "samples_ms": [
+          2307.362,
+          2316.611625,
+          2349.0295,
+          2307.349583,
+          2338.283875,
+          2363.257416,
+          2402.069625,
+          2312.46575,
+          2388.661375,
+          2338.817583,
+          2326.376917
+        ]
+      },
+      "java": {
+        "median_ms": 2126.423792,
+        "min_ms": 2027.693667,
+        "max_ms": 2276.035459,
+        "samples_ms": [
+          2110.74975,
+          2137.375042,
+          2106.594042,
+          2173.718333,
+          2135.686583,
+          2148.540042,
+          2084.588042,
+          2276.035459,
+          2126.423792,
+          2090.53125,
+          2027.693667
+        ]
+      },
+      "cython": {
+        "median_ms": 1593.780833,
+        "min_ms": 1586.004416,
+        "max_ms": 1619.241667,
+        "samples_ms": [
+          1587.80325,
+          1586.619834,
+          1586.472125,
+          1593.780833,
+          1619.241667,
+          1603.033209,
+          1599.445542,
+          1586.004416,
+          1611.3855,
+          1609.276,
+          1591.774833
+        ]
+      },
+      "wasm": {
+        "median_ms": 1628.471958,
+        "min_ms": 1519.74675,
+        "max_ms": 1702.197417,
+        "samples_ms": [
+          1655.3235,
+          1702.197417,
+          1519.74675,
+          1699.462625,
+          1552.343,
+          1628.471958,
+          1622.879417,
+          1594.537333,
+          1543.469709,
+          1638.272208,
+          1654.124875
+        ]
+      },
+      "asm_over_c": 0.9737061176512039,
+      "asm_over_rust": 0.7860961379436279,
+      "asm_over_go": 0.773656362124071,
+      "asm_over_swift": 0.6579452904034941,
+      "asm_over_objc": 0.9567490685015881,
+      "asm_over_python": 0.011838665314018847,
+      "asm_over_node": 0.22553101769989325,
+      "asm_over_java": 0.24800114821138156,
+      "asm_over_cython": 0.33088335050895923,
+      "asm_over_wasm": 0.3238345857964107,
+      "c_over_rust": 0.8073238153621413,
+      "c_over_go": 0.7945481168284149,
+      "c_over_swift": 0.6757123925549579,
+      "c_over_objc": 0.9825850440474588,
+      "c_over_python": 0.012158355688034852,
+      "c_over_node": 0.2316212393159492,
+      "c_over_java": 0.2546981514397954,
+      "c_over_cython": 0.33981849811842985,
+      "c_over_wasm": 0.33257938912571683,
+      "rust_over_go": 0.9841752487779696,
+      "rust_over_swift": 0.8369781489127179,
+      "rust_over_objc": 1.2170891349299544,
+      "rust_over_python": 0.015060073116486695,
+      "rust_over_node": 0.2869000454446533,
+      "rust_over_java": 0.3154845015014768,
+      "rust_over_cython": 0.4209196999422065,
+      "rust_over_wasm": 0.4119529026609127,
+      "go_over_swift": 0.850436088442558,
+      "go_over_objc": 1.2366589552431737,
+      "go_over_python": 0.01530222705273932,
+      "go_over_node": 0.2915131688191623,
+      "go_over_java": 0.32055724007813396,
+      "go_over_cython": 0.4276877522218263,
+      "go_over_wasm": 0.41857677600856785,
+      "swift_over_objc": 1.4541468454236497,
+      "swift_over_python": 0.017993388639895302,
+      "swift_over_node": 0.342780807142161,
+      "swift_over_java": 0.3769327812336667,
+      "swift_over_cython": 0.5029040489157395,
+      "swift_over_wasm": 0.4921907497777127,
+      "objc_over_python": 0.012373845665258879,
+      "objc_over_node": 0.23572640426304098,
+      "objc_over_java": 0.25921232262058885,
+      "objc_over_cython": 0.34584130928621853,
+      "objc_over_wasm": 0.33847389713541504,
+      "python_over_node": 19.05037533520176,
+      "python_over_java": 20.948404371032357,
+      "python_over_cython": 27.949379573822494,
+      "python_over_wasm": 27.3539775985507,
+      "node_over_java": 1.099632107107274,
+      "node_over_cython": 1.4671301264168233,
+      "node_over_wasm": 1.4358760453399222,
+      "java_over_cython": 1.3342008813077502,
+      "java_over_wasm": 1.3057785745427002,
+      "cython_over_wasm": 0.9786971308719336
+    }
+  ],
+  "toolchain_versions": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+    "rust": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0\nswift-driver version: 1.168.6",
+    "go": "go version go1.27.4 darwin/arm64",
+    "javac": "javac 21.0.12.1"
+  }
+}

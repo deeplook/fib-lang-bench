@@ -1,0 +1,71 @@
+Toolchain preflight passed (runtime).
+Toolchain preflight passed (build).
+/Applications/Xcode.app/Contents/Developer/usr/bin/make --no-print-directory all-products
+Toolchain preflight passed (universal).
+Assembly target supported: macos-arm64 (universal macOS binary)
+/Applications/Xcode.app/Contents/Developer/usr/bin/make --no-print-directory fib-arm64 fib-x86_64
+Toolchain preflight passed (asm).
+Assembly target supported: macos-arm64 (universal macOS binary)
+make[2]: `fib-x86_64' is up to date.
+lipo -create -output fib fib-arm64 fib-x86_64
+Toolchain preflight passed (c).
+Toolchain preflight passed (rust).
+Toolchain preflight passed (go).
+Toolchain preflight passed (swift).
+Toolchain preflight passed (objc).
+Toolchain preflight passed (java).
+Toolchain preflight passed (cython).
+/Users/dinugherman/dev/asm/.venv/bin/python setup_cython.py build_ext --inplace >&2
+running build_ext
+copying build/lib.macosx-11.0-arm64-cpython-315/_fib_cython.cpython-315-darwin.so -> 
+Toolchain preflight passed (wasm).
+/Users/dinugherman/dev/asm/.venv/bin/python -m pytest --durations=10 --junitxml="/Users/dinugherman/dev/asm/build/release-57lfmb81/TESTS.xml" 
+============================= test session starts ==============================
+platform darwin -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/dinugherman/dev/asm
+configfile: pyproject.toml
+testpaths: tests
+collected 909 items
+
+tests/test_arithmetic_benchmark.py ..........                            [  1%]
+tests/test_arithmetic_interpreted.py ..                                  [  1%]
+tests/test_asm_targets.py ...                                            [  1%]
+tests/test_benchmark.py ..............                                   [  3%]
+tests/test_cython_contract.py ...........                                [  4%]
+tests/test_fib_cli.py .................................................. [  9%]
+....s.......................................................s........... [ 17%]
+............................................s........................... [ 25%]
+............................s........................................... [ 33%]
+............s.......................................................s... [ 41%]
+....................................................s................... [ 49%]
+....................................s................................... [ 57%]
+....................s................................................... [ 65%]
+....s.......................................................s........... [ 73%]
+............................................s........................... [ 81%]
+............................s........................................... [ 89%]
+............s.......................................................     [ 96%]
+tests/test_local_release.py .                                            [ 96%]
+tests/test_macos_asm_kernel.py .                                         [ 96%]
+tests/test_macos_universal_asm.py ...                                    [ 97%]
+tests/test_native_contracts.py ........                                  [ 98%]
+tests/test_numba_contract.py ...                                         [ 98%]
+tests/test_python_contract.py ....                                       [ 98%]
+tests/test_python_versions_benchmark.py ...                              [ 99%]
+tests/test_toolchain.py ....                                             [ 99%]
+tests/test_uv_project.py ....                                            [100%]
+
+- generated xml file: /Users/dinugherman/dev/asm/build/release-57lfmb81/TESTS.xml -
+============================= slowest 10 durations =============================
+5.52s call     tests/test_arithmetic_interpreted.py::SharedStateTests::test_real_workers
+4.95s setup    tests/test_benchmark.py::BenchmarkTests::test_failed_program_is_not_reported_as_a_timing
+3.87s call     tests/test_native_contracts.py::test_native_contracts[wasm-host]
+3.63s call     tests/test_benchmark.py::BenchmarkTests::test_runs_real_binaries_and_emits_machine_readable_samples
+2.41s call     tests/test_fib_cli.py::test_fibonacci_values[numba-0]
+2.36s call     tests/test_numba_contract.py::NumbaContractTests::test_growth_carries_random_indices_and_nopython_compilation
+2.15s call     tests/test_native_contracts.py::test_native_contracts[swift]
+2.08s call     tests/test_cython_contract.py::CythonContractTests::test_results_and_repeated_buffer_growth
+2.07s call     tests/test_numba_contract.py::NumbaContractTests::test_worker_verifies_results_and_compiles_outside_timing
+1.84s call     tests/test_benchmark.py::BenchmarkTests::test_refuses_mismatched_results_before_benchmarking
+=========================== short test summary info ============================
+SKIPPED [14] tests/test_fib_cli.py:72: requires /dev/full
+================= 895 passed, 14 skipped in 110.35s (0:01:50) ==================

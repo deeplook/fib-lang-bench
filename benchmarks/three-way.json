@@ -1,0 +1,198 @@
+{
+  "timestamp_utc": "2026-11-29T21:10:52.327594+00:00",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64"
+  },
+  "build": {
+    "cc": "clang",
+    "cflags": "-O3 -std=c11 -Wall -Wextra -Werror",
+    "rustc": "rustc",
+    "rustflags": "--edition=2021 -O -D warnings"
+  },
+  "runs": 9,
+  "warmups": 2,
+  "binaries": {
+    "asm": {
+      "path": "/Users/dinugherman/dev/asm/fib",
+      "sha256": "eaaf1325601ebc613f996bd49e1488649c5f62e36a6820fd087448e2d5a664f2"
+    },
+    "c": {
+      "path": "/Users/dinugherman/dev/asm/fib_c",
+      "sha256": "f3cdc1f6d54d891a979f1a3547181a0b8050769fdf23d3a8c5b5fda9db251da1"
+    },
+    "rust": {
+      "path": "/Users/dinugherman/dev/asm/fib_rust",
+      "sha256": "d7b5f9f2a114889e57c559fc28c4896e0391fcc7e257c84d8574da5474d6c6bb"
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "asm": {
+        "median_ms": 4.573208,
+        "min_ms": 4.000958,
+        "max_ms": 14.278167,
+        "samples_ms": [
+          4.328708,
+          4.000958,
+          4.32875,
+          4.187417,
+          6.313292,
+          6.195375,
+          4.573208,
+          5.422667,
+          14.278167
+        ]
+      },
+      "c": {
+        "median_ms": 4.238208,
+        "min_ms": 3.925417,
+        "max_ms": 5.739,
+        "samples_ms": [
+          3.925417,
+          4.078209,
+          4.238208,
+          3.995542,
+          5.072875,
+          4.217625,
+          4.37575,
+          4.311041,
+          5.739
+        ]
+      },
+      "rust": {
+        "median_ms": 5.22525,
+        "min_ms": 4.554416,
+        "max_ms": 10.024792,
+        "samples_ms": [
+          4.678,
+          4.615292,
+          4.554416,
+          9.883917,
+          5.685667,
+          10.024792,
+          5.066459,
+          5.501208,
+          5.22525
+        ]
+      },
+      "asm_over_c": 1.0790428407477877,
+      "asm_over_rust": 0.875213243385484,
+      "c_over_rust": 0.8111014783981628
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "asm": {
+        "median_ms": 24.987542,
+        "min_ms": 24.562708,
+        "max_ms": 29.163875,
+        "samples_ms": [
+          27.497791,
+          24.864583,
+          29.163875,
+          26.238958,
+          25.422875,
+          24.658292,
+          24.987542,
+          24.562708,
+          24.713084
+        ]
+      },
+      "c": {
+        "median_ms": 25.43925,
+        "min_ms": 25.158542,
+        "max_ms": 27.531917,
+        "samples_ms": [
+          26.572792,
+          27.314708,
+          27.531917,
+          25.43925,
+          27.242917,
+          25.389292,
+          25.158542,
+          25.367833,
+          25.406209
+        ]
+      },
+      "rust": {
+        "median_ms": 30.972416,
+        "min_ms": 30.462,
+        "max_ms": 33.6045,
+        "samples_ms": [
+          33.6045,
+          32.027375,
+          30.614042,
+          31.470042,
+          31.633083,
+          30.972416,
+          30.839083,
+          30.462,
+          30.732333
+        ]
+      },
+      "asm_over_c": 0.9822436589129003,
+      "asm_over_rust": 0.8067676089588879,
+      "c_over_rust": 0.8213518118831932
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "asm": {
+        "median_ms": 522.438417,
+        "min_ms": 520.523333,
+        "max_ms": 532.824125,
+        "samples_ms": [
+          532.824125,
+          520.946,
+          526.278917,
+          521.429167,
+          523.216334,
+          530.700125,
+          522.438417,
+          520.743709,
+          520.523333
+        ]
+      },
+      "c": {
+        "median_ms": 539.833667,
+        "min_ms": 536.859209,
+        "max_ms": 543.580583,
+        "samples_ms": [
+          543.580583,
+          540.929333,
+          539.6125,
+          538.192791,
+          539.833667,
+          538.062083,
+          541.465375,
+          541.620291,
+          536.859209
+        ]
+      },
+      "rust": {
+        "median_ms": 667.2455,
+        "min_ms": 664.701417,
+        "max_ms": 671.7035,
+        "samples_ms": [
+          667.002958,
+          667.2455,
+          664.701417,
+          667.629958,
+          666.645,
+          667.123459,
+          668.737,
+          668.291125,
+          671.7035
+        ]
+      },
+      "asm_over_c": 0.9677766485060665,
+      "asm_over_rust": 0.7829778050207906,
+      "c_over_rust": 0.8090480445353322
+    }
+  ],
+  "toolchain_and_cpu": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin\nrustc 1.97.0 (2d8144b78 2026-07-07)\nApple M4"
+}

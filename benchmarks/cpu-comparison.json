@@ -1,0 +1,497 @@
+{
+  "timestamp_utc": "2026-11-29T22:28:57.996528+00:00",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu": "Apple M4"
+  },
+  "comparison_note": "All selected implementations use explicit decimal-digit buffers. Timings include fresh-process startup/JIT and, for Wasm, Node startup, module loading, compilation and instantiation.",
+  "build": {
+    "cc": "clang",
+    "cflags": "-O3 -std=c11 -Wall -Wextra -Werror",
+    "rustc": "rustc",
+    "rustflags": "--edition=2021 -O -D warnings",
+    "swiftc": "swiftc",
+    "swiftflags": "-parse-as-library -O -warnings-as-errors",
+    "objcflags": "-O3 -fobjc-arc -std=gnu11 -Wall -Wextra -Werror",
+    "objcldflags": "-framework Foundation",
+    "wasm_rustflags": "--edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -O -D warnings -C panic=abort",
+    "go": "go",
+    "goflags": "-trimpath",
+    "python_version": null,
+    "node_version": "v26.13.1",
+    "java_version": null,
+    "javac": "javac",
+    "javacflags": "-Xlint:all -Werror",
+    "cython_version": "3.3.2",
+    "cython_flags": "-O3; boundscheck=True; wraparound=False"
+  },
+  "runs": 7,
+  "warmups": 1,
+  "binaries": {
+    "asm": {
+      "path": "/Users/dinugherman/dev/asm/fib",
+      "sha256": "eaaf1325601ebc613f996bd49e1488649c5f62e36a6820fd087448e2d5a664f2",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "c": {
+      "path": "/Users/dinugherman/dev/asm/fib_c",
+      "sha256": "f3cdc1f6d54d891a979f1a3547181a0b8050769fdf23d3a8c5b5fda9db251da1",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_c"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "rust": {
+      "path": "/Users/dinugherman/dev/asm/fib_rust",
+      "sha256": "d7b5f9f2a114889e57c559fc28c4896e0391fcc7e257c84d8574da5474d6c6bb",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_rust"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "swift": {
+      "path": "/Users/dinugherman/dev/asm/fib_swift",
+      "sha256": "2a930a211eb5d9d22b751bf1a6363c691477ca9965b8ee433cd8f4d07a6bfaa8",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_swift"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "objc": {
+      "path": "/Users/dinugherman/dev/asm/fib_objc",
+      "sha256": "a301acc3cb91b9a1054ac19646c3f8d4c12abe6d391a104b349b1e8bf82c0fb0",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_objc"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "node": {
+      "path": "/Users/dinugherman/dev/asm/fib.js",
+      "sha256": "0dd7e2dce0582b67cb9e2f453c34c52a3cefff9f354ad61d33f2e7ba61efb467",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "/Users/dinugherman/dev/asm/fib.js"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "sha256": "baf711fcb4123b962f3bc68558ff3f757fdc1186964911d31f31f794a56df1c9"
+      }
+    },
+    "wasm": {
+      "path": "/Users/dinugherman/dev/asm/fib_wasm.js",
+      "sha256": "cd4eb556703f195f01e6f1bc599d5cb432321b6593b4b02fa4cbce14ad1ab290",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "/Users/dinugherman/dev/asm/fib_wasm.js"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "sha256": "baf711fcb4123b962f3bc68558ff3f757fdc1186964911d31f31f794a56df1c9"
+      },
+      "module": {
+        "path": "/Users/dinugherman/dev/asm/fib.wasm",
+        "sha256": "d793cea7ae69600836632d11351e447e3b6ea1ff178da596016e31dea7bac55b"
+      },
+      "sources": [
+        {
+          "path": "/Users/dinugherman/dev/asm/fib_wasm.rs",
+          "sha256": "74f4dfb3a8764655760d21ff5125e323fcbdeb656e92dd1b462506caa8fdf7ce"
+        }
+      ],
+      "environment": {
+        "FIB_WASM_MODULE": "/Users/dinugherman/dev/asm/fib.wasm"
+      },
+      "dependencies": [
+        {
+          "path": "/Users/dinugherman/dev/asm/fib.js",
+          "sha256": "0dd7e2dce0582b67cb9e2f453c34c52a3cefff9f354ad61d33f2e7ba61efb467"
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "asm": {
+        "median_ms": 5.605458,
+        "min_ms": 5.094208,
+        "max_ms": 5.927834,
+        "samples_ms": [
+          5.807875,
+          5.927834,
+          5.637834,
+          5.605458,
+          5.094208,
+          5.394167,
+          5.585875
+        ]
+      },
+      "c": {
+        "median_ms": 4.430083,
+        "min_ms": 4.280667,
+        "max_ms": 5.762541,
+        "samples_ms": [
+          4.482459,
+          5.762541,
+          4.769333,
+          4.311416,
+          4.315125,
+          4.280667,
+          4.430083
+        ]
+      },
+      "rust": {
+        "median_ms": 4.726625,
+        "min_ms": 4.541166,
+        "max_ms": 4.942,
+        "samples_ms": [
+          4.658875,
+          4.942,
+          4.928292,
+          4.862042,
+          4.541166,
+          4.691958,
+          4.726625
+        ]
+      },
+      "swift": {
+        "median_ms": 4.559292,
+        "min_ms": 4.511333,
+        "max_ms": 5.211542,
+        "samples_ms": [
+          4.511333,
+          4.674083,
+          5.211542,
+          4.751584,
+          4.52925,
+          4.545416,
+          4.559292
+        ]
+      },
+      "objc": {
+        "median_ms": 7.003,
+        "min_ms": 6.77875,
+        "max_ms": 10.288083,
+        "samples_ms": [
+          6.907291,
+          7.036292,
+          10.288083,
+          6.77875,
+          6.843542,
+          7.415875,
+          7.003
+        ]
+      },
+      "node": {
+        "median_ms": 163.629625,
+        "min_ms": 160.368209,
+        "max_ms": 169.021583,
+        "samples_ms": [
+          161.297958,
+          163.629625,
+          169.021583,
+          164.158125,
+          160.726625,
+          164.939916,
+          160.368209
+        ]
+      },
+      "wasm": {
+        "median_ms": 164.21275,
+        "min_ms": 161.649875,
+        "max_ms": 176.989708,
+        "samples_ms": [
+          167.844209,
+          169.915291,
+          161.649875,
+          164.21275,
+          161.674208,
+          163.778333,
+          176.989708
+        ]
+      },
+      "asm_over_c": 1.26531669948396,
+      "asm_over_rust": 1.1859324570914762,
+      "asm_over_swift": 1.2294579947939284,
+      "asm_over_objc": 0.800436669998572,
+      "asm_over_node": 0.03425698738843898,
+      "asm_over_wasm": 0.034135339673685504,
+      "c_over_rust": 0.9372613651389733,
+      "c_over_swift": 0.9716602928700333,
+      "c_over_objc": 0.6325978866200199,
+      "c_over_node": 0.027073844360396226,
+      "c_over_wasm": 0.02697770422820396,
+      "rust_over_swift": 1.036701531729049,
+      "rust_over_objc": 0.674942881622162,
+      "rust_over_node": 0.028886120102029202,
+      "rust_over_wasm": 0.028783544517706452,
+      "swift_over_objc": 0.6510484078252178,
+      "swift_over_node": 0.027863487433892244,
+      "swift_over_wasm": 0.027764543252579352,
+      "objc_over_node": 0.04279787355132055,
+      "objc_over_wasm": 0.04264589686245435,
+      "node_over_wasm": 0.9964489663561448
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "asm": {
+        "median_ms": 25.095958,
+        "min_ms": 24.775875,
+        "max_ms": 25.376375,
+        "samples_ms": [
+          25.157917,
+          25.049625,
+          25.095958,
+          24.775875,
+          25.376375,
+          25.23625,
+          24.948208
+        ]
+      },
+      "c": {
+        "median_ms": 25.22925,
+        "min_ms": 24.864916,
+        "max_ms": 25.728083,
+        "samples_ms": [
+          25.254167,
+          25.728083,
+          25.130541,
+          25.530333,
+          24.864916,
+          25.22925,
+          25.083917
+        ]
+      },
+      "rust": {
+        "median_ms": 30.747208,
+        "min_ms": 30.510667,
+        "max_ms": 31.431667,
+        "samples_ms": [
+          31.106041,
+          30.555583,
+          30.510667,
+          31.431667,
+          30.665833,
+          30.922834,
+          30.747208
+        ]
+      },
+      "swift": {
+        "median_ms": 35.940167,
+        "min_ms": 35.568416,
+        "max_ms": 36.224792,
+        "samples_ms": [
+          36.132042,
+          35.848416,
+          35.568416,
+          36.224792,
+          35.76625,
+          36.043166,
+          35.940167
+        ]
+      },
+      "objc": {
+        "median_ms": 28.99825,
+        "min_ms": 27.866792,
+        "max_ms": 31.042458,
+        "samples_ms": [
+          31.042458,
+          28.567208,
+          27.866792,
+          29.16225,
+          29.473292,
+          28.99825,
+          28.687917
+        ]
+      },
+      "node": {
+        "median_ms": 245.561291,
+        "min_ms": 244.884209,
+        "max_ms": 253.391958,
+        "samples_ms": [
+          248.831166,
+          244.911375,
+          245.561291,
+          248.785875,
+          253.391958,
+          245.023,
+          244.884209
+        ]
+      },
+      "wasm": {
+        "median_ms": 218.629458,
+        "min_ms": 215.546125,
+        "max_ms": 220.89725,
+        "samples_ms": [
+          215.546125,
+          218.629458,
+          220.89725,
+          220.212,
+          218.941792,
+          217.043625,
+          218.571042
+        ]
+      },
+      "asm_over_c": 0.9947167672443691,
+      "asm_over_rust": 0.8162028240092564,
+      "asm_over_swift": 0.6982704893942201,
+      "asm_over_objc": 0.8654300862983111,
+      "asm_over_node": 0.102198346888476,
+      "asm_over_wasm": 0.11478763305537719,
+      "c_over_rust": 0.8205379168085766,
+      "c_over_swift": 0.7019792089446885,
+      "c_over_objc": 0.8700266395385929,
+      "c_over_node": 0.10274115230970991,
+      "c_over_wasm": 0.11539730387110048,
+      "rust_over_swift": 0.8555109941475786,
+      "rust_over_objc": 1.0603125361013166,
+      "rust_over_node": 0.12521194963093754,
+      "rust_over_wasm": 0.1406361625797014,
+      "swift_over_objc": 1.2393908942781031,
+      "swift_over_node": 0.14635925252567597,
+      "swift_over_wasm": 0.16438849242355988,
+      "objc_over_node": 0.11808966259262743,
+      "objc_over_wasm": 0.13263651781087982,
+      "node_over_wasm": 1.1231848317530935
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "asm": {
+        "median_ms": 524.986,
+        "min_ms": 522.013542,
+        "max_ms": 545.766833,
+        "samples_ms": [
+          545.766833,
+          522.967208,
+          523.859917,
+          522.013542,
+          527.176667,
+          524.986,
+          530.584625
+        ]
+      },
+      "c": {
+        "median_ms": 540.686208,
+        "min_ms": 531.855875,
+        "max_ms": 611.881959,
+        "samples_ms": [
+          611.881959,
+          539.640333,
+          558.572458,
+          531.855875,
+          546.239417,
+          538.876875,
+          540.686208
+        ]
+      },
+      "rust": {
+        "median_ms": 669.590791,
+        "min_ms": 665.5715,
+        "max_ms": 780.823333,
+        "samples_ms": [
+          747.094958,
+          667.793208,
+          665.968292,
+          669.590791,
+          672.648666,
+          780.823333,
+          665.5715
+        ]
+      },
+      "swift": {
+        "median_ms": 809.300042,
+        "min_ms": 800.825042,
+        "max_ms": 836.180167,
+        "samples_ms": [
+          836.180167,
+          801.733333,
+          800.825042,
+          804.187542,
+          830.261667,
+          819.951625,
+          809.300042
+        ]
+      },
+      "objc": {
+        "median_ms": 550.699166,
+        "min_ms": 545.844167,
+        "max_ms": 554.132541,
+        "samples_ms": [
+          551.541333,
+          554.132541,
+          545.844167,
+          553.012041,
+          550.699166,
+          550.592583,
+          550.215791
+        ]
+      },
+      "node": {
+        "median_ms": 2340.377916,
+        "min_ms": 2319.686917,
+        "max_ms": 2471.878792,
+        "samples_ms": [
+          2471.878792,
+          2340.377916,
+          2336.79875,
+          2319.686917,
+          2352.281833,
+          2341.981084,
+          2323.8045
+        ]
+      },
+      "wasm": {
+        "median_ms": 1617.614959,
+        "min_ms": 1506.318625,
+        "max_ms": 1636.550458,
+        "samples_ms": [
+          1636.550458,
+          1593.474041,
+          1575.045125,
+          1506.318625,
+          1627.137291,
+          1617.614959,
+          1630.033
+        ]
+      },
+      "asm_over_c": 0.9709624403809465,
+      "asm_over_rust": 0.7840400540992506,
+      "asm_over_swift": 0.6486914280921291,
+      "asm_over_objc": 0.9533081442872569,
+      "asm_over_node": 0.2243167637204794,
+      "asm_over_wasm": 0.32454324008263574,
+      "c_over_rust": 0.8074875211358753,
+      "c_over_swift": 0.668091165130571,
+      "c_over_objc": 0.9818177353114059,
+      "c_over_node": 0.23102517089381047,
+      "c_over_wasm": 0.3342490158067338,
+      "rust_over_swift": 0.8273702659711465,
+      "rust_over_objc": 1.2158921464573273,
+      "rust_over_node": 0.2861037042019328,
+      "rust_over_wasm": 0.41393706658965185,
+      "swift_over_objc": 1.469586467468883,
+      "swift_over_node": 0.3457988713990241,
+      "swift_over_wasm": 0.5003044992241568,
+      "objc_over_node": 0.23530352180950934,
+      "objc_over_wasm": 0.3404389672190216,
+      "node_over_wasm": 1.4468077851151968
+    }
+  ],
+  "toolchain_versions": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+    "rust": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0\nswift-driver version: 1.168.6",
+    "go": "go version go1.27.4 darwin/arm64",
+    "javac": "javac 21.0.12.1"
+  }
+}

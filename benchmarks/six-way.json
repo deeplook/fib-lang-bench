@@ -1,0 +1,367 @@
+{
+  "timestamp_utc": "2026-11-29T21:33:41.342837+00:00",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64"
+  },
+  "build": {
+    "cc": "clang",
+    "cflags": "-O3 -std=c11 -Wall -Wextra -Werror",
+    "rustc": "rustc",
+    "rustflags": "--edition=2021 -O -D warnings",
+    "go": "go",
+    "goflags": "-trimpath",
+    "python_version": "Python 3.9.6",
+    "node_version": "v26.13.1"
+  },
+  "runs": 6,
+  "warmups": 1,
+  "binaries": {
+    "asm": {
+      "path": "/Users/dinugherman/dev/asm/fib",
+      "sha256": "eaaf1325601ebc613f996bd49e1488649c5f62e36a6820fd087448e2d5a664f2",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib"
+      ]
+    },
+    "c": {
+      "path": "/Users/dinugherman/dev/asm/fib_c",
+      "sha256": "f3cdc1f6d54d891a979f1a3547181a0b8050769fdf23d3a8c5b5fda9db251da1",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_c"
+      ]
+    },
+    "rust": {
+      "path": "/Users/dinugherman/dev/asm/fib_rust",
+      "sha256": "d7b5f9f2a114889e57c559fc28c4896e0391fcc7e257c84d8574da5474d6c6bb",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_rust"
+      ]
+    },
+    "go": {
+      "path": "/Users/dinugherman/dev/asm/fib_go",
+      "sha256": "4a62cea94d4a266c1d5c8f8a572ad2044500424813b2dc7a3aa4fc17bde76f61",
+      "command": [
+        "/Users/dinugherman/dev/asm/fib_go"
+      ]
+    },
+    "python": {
+      "path": "/Users/dinugherman/dev/asm/fib.py",
+      "sha256": "ee155dddce0e743e8173460b9ef64b6bb8291903c8a8644fac4aa8cef3c71773",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+        "/Users/dinugherman/dev/asm/fib.py"
+      ],
+      "interpreter": {
+        "path": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+        "sha256": "b971331ab9beb1dac075006955f035a97332eca21187c4de615ae58346713e2f"
+      }
+    },
+    "node": {
+      "path": "/Users/dinugherman/dev/asm/fib.js",
+      "sha256": "0dd7e2dce0582b67cb9e2f453c34c52a3cefff9f354ad61d33f2e7ba61efb467",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "/Users/dinugherman/dev/asm/fib.js"
+      ],
+      "interpreter": {
+        "path": "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
+        "sha256": "baf711fcb4123b962f3bc68558ff3f757fdc1186964911d31f31f794a56df1c9"
+      }
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "asm": {
+        "median_ms": 6.1168960000000006,
+        "min_ms": 5.862917,
+        "max_ms": 20.661625,
+        "samples_ms": [
+          6.0765,
+          20.661625,
+          6.157292,
+          6.18025,
+          5.98975,
+          5.862917
+        ]
+      },
+      "c": {
+        "median_ms": 5.2224795,
+        "min_ms": 4.569083,
+        "max_ms": 6.750959,
+        "samples_ms": [
+          5.126709,
+          6.289333,
+          6.750959,
+          5.31825,
+          4.569083,
+          5.03425
+        ]
+      },
+      "rust": {
+        "median_ms": 5.4567295,
+        "min_ms": 4.955917,
+        "max_ms": 13.157167,
+        "samples_ms": [
+          5.520875,
+          5.971708,
+          13.157167,
+          5.330541,
+          4.955917,
+          5.392584
+        ]
+      },
+      "go": {
+        "median_ms": 6.5978955,
+        "min_ms": 5.882833,
+        "max_ms": 9.588292,
+        "samples_ms": [
+          6.319125,
+          6.772583,
+          9.588292,
+          9.487833,
+          5.882833,
+          6.423208
+        ]
+      },
+      "python": {
+        "median_ms": 47.716562499999995,
+        "min_ms": 45.067875,
+        "max_ms": 57.524834,
+        "samples_ms": [
+          47.723333,
+          47.709792,
+          55.1305,
+          57.524834,
+          45.067875,
+          45.519375
+        ]
+      },
+      "node": {
+        "median_ms": 172.547542,
+        "min_ms": 164.649083,
+        "max_ms": 232.659,
+        "samples_ms": [
+          167.522,
+          232.659,
+          186.734833,
+          168.539167,
+          176.555917,
+          164.649083
+        ]
+      },
+      "asm_over_c": 1.1712628072546767,
+      "asm_over_rust": 1.1209820827658767,
+      "asm_over_go": 0.9270980420953925,
+      "asm_over_python": 0.12819230220114874,
+      "asm_over_node": 0.035450496304375065,
+      "c_over_rust": 0.9570713556536018,
+      "c_over_go": 0.7915371651460682,
+      "c_over_python": 0.10944794063906009,
+      "c_over_node": 0.03026690174467974,
+      "rust_over_go": 0.8270409102417581,
+      "rust_over_python": 0.11435713752431349,
+      "rust_over_node": 0.0316244985976097,
+      "go_over_python": 0.138272649040886,
+      "go_over_node": 0.03823813091466698,
+      "python_over_node": 0.2765415371724043
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "asm": {
+        "median_ms": 26.456812,
+        "min_ms": 26.081041,
+        "max_ms": 27.61075,
+        "samples_ms": [
+          27.61075,
+          26.377583,
+          26.130709,
+          26.081041,
+          26.538708,
+          26.536041
+        ]
+      },
+      "c": {
+        "median_ms": 26.789333499999998,
+        "min_ms": 25.244792,
+        "max_ms": 37.847667,
+        "samples_ms": [
+          26.922375,
+          27.66725,
+          26.656292,
+          25.551333,
+          25.244792,
+          37.847667
+        ]
+      },
+      "rust": {
+        "median_ms": 31.4234995,
+        "min_ms": 30.668167,
+        "max_ms": 33.242375,
+        "samples_ms": [
+          31.679916,
+          33.242375,
+          31.167083,
+          30.668167,
+          30.768833,
+          31.95275
+        ]
+      },
+      "go": {
+        "median_ms": 32.797625,
+        "min_ms": 31.821125,
+        "max_ms": 37.36475,
+        "samples_ms": [
+          32.49825,
+          34.742541,
+          32.045209,
+          37.36475,
+          31.821125,
+          33.097
+        ]
+      },
+      "python": {
+        "median_ms": 1797.198271,
+        "min_ms": 1790.271666,
+        "max_ms": 1810.190542,
+        "samples_ms": [
+          1793.858834,
+          1795.85825,
+          1790.271666,
+          1798.538292,
+          1805.868625,
+          1810.190542
+        ]
+      },
+      "node": {
+        "median_ms": 256.1883955,
+        "min_ms": 250.438167,
+        "max_ms": 266.583791,
+        "samples_ms": [
+          259.443458,
+          250.438167,
+          266.583791,
+          252.933333,
+          250.615875,
+          259.727875
+        ]
+      },
+      "asm_over_c": 0.9875875411383416,
+      "asm_over_rust": 0.8419435270091417,
+      "asm_over_go": 0.806668531639105,
+      "asm_over_python": 0.01472114258449562,
+      "asm_over_node": 0.1032709227456011,
+      "c_over_rust": 0.8525254642628203,
+      "c_over_go": 0.8168071163689444,
+      "c_over_python": 0.01490616474113,
+      "c_over_node": 0.10456887966262311,
+      "rust_over_go": 0.9581028961700734,
+      "rust_over_python": 0.017484714962759943,
+      "rust_over_node": 0.12265777861901632,
+      "go_over_python": 0.018249308119883005,
+      "go_over_node": 0.1280215090772915,
+      "python_over_node": 7.015143162485671
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "asm": {
+        "median_ms": 525.4027504999999,
+        "min_ms": 519.711833,
+        "max_ms": 529.46925,
+        "samples_ms": [
+          525.464709,
+          522.529375,
+          519.711833,
+          526.645625,
+          525.340792,
+          529.46925
+        ]
+      },
+      "c": {
+        "median_ms": 540.738063,
+        "min_ms": 535.638417,
+        "max_ms": 543.846667,
+        "samples_ms": [
+          540.838834,
+          540.637292,
+          535.638417,
+          540.237208,
+          541.875958,
+          543.846667
+        ]
+      },
+      "rust": {
+        "median_ms": 670.1490625,
+        "min_ms": 668.548083,
+        "max_ms": 686.699459,
+        "samples_ms": [
+          668.548083,
+          672.2385,
+          670.187666,
+          670.110459,
+          669.975042,
+          686.699459
+        ]
+      },
+      "go": {
+        "median_ms": 679.791563,
+        "min_ms": 667.496584,
+        "max_ms": 697.63025,
+        "samples_ms": [
+          680.252417,
+          679.330709,
+          675.987667,
+          681.448209,
+          697.63025,
+          667.496584
+        ]
+      },
+      "python": {
+        "median_ms": 44660.582479000004,
+        "min_ms": 44476.196625,
+        "max_ms": 45305.440417,
+        "samples_ms": [
+          44476.196625,
+          44768.701458,
+          44552.4635,
+          45305.440417,
+          44487.137708,
+          44866.665792
+        ]
+      },
+      "node": {
+        "median_ms": 2325.5810415,
+        "min_ms": 2303.851791,
+        "max_ms": 2362.499625,
+        "samples_ms": [
+          2326.034833,
+          2315.4675,
+          2303.851791,
+          2355.096167,
+          2325.12725,
+          2362.499625
+        ]
+      },
+      "asm_over_c": 0.9716400350755406,
+      "asm_over_rust": 0.7840087823744436,
+      "asm_over_go": 0.7728880131747088,
+      "asm_over_python": 0.01176435060485499,
+      "asm_over_node": 0.22592321709034704,
+      "c_over_rust": 0.806892217356493,
+      "c_over_go": 0.7954468581717306,
+      "c_over_python": 0.01210772526879295,
+      "c_over_node": 0.23251740246868538,
+      "rust_over_go": 0.985815504303339,
+      "rust_over_python": 0.015005381150483494,
+      "rust_over_node": 0.2881641407206148,
+      "go_over_python": 0.015221287436625954,
+      "go_over_node": 0.2923104165664914,
+      "python_over_node": 19.204053387962745
+    }
+  ]
+}

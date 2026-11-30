@@ -1,0 +1,674 @@
+{
+  "status": "complete",
+  "timestamp_utc": "2026-11-30T15:03:57.894455+00:00",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M4"
+  },
+  "versions": {
+    "cpython": "3.15.2 (main, Oct 26 2026, 13:59:33) [Clang 23.1.3 ]",
+    "pypy": "Python 3.11.17 (ec82f20141cf, Oct 13 2026, 15:03:01)\n[PyPy 8.0.1 with GCC Apple LLVM 16.0.0 (clang-1600.0.26.6)]",
+    "numba_numpy_cython": "0.68.1 2.5.5 3.3.2"
+  },
+  "runs": 5,
+  "cli_warmups": 1,
+  "kernel_warmups": 3,
+  "method": "Fresh CLI processes in seeded shuffled order; warmed preallocated kernels in persistent workers.",
+  "numba_policy": "CPU nopython; boundscheck enabled; cold disables disk cache; cached CLI primes its own cache; kernel compilation excluded.",
+  "sources": {
+    "fib.py": {
+      "path": "/Users/dinugherman/dev/asm/fib.py",
+      "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+    },
+    "fib_cython.py": {
+      "path": "/Users/dinugherman/dev/asm/fib_cython.py",
+      "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561"
+    },
+    "_fib_cython.pyx": {
+      "path": "/Users/dinugherman/dev/asm/_fib_cython.pyx",
+      "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+    },
+    "fib_numba.py": {
+      "path": "/Users/dinugherman/dev/asm/fib_numba.py",
+      "sha256": "85a395ba85c424b6ac7966f346db2c5f6b5e7b685a1cdb4cdaccde3c5c44f1b2"
+    },
+    "fib_numba_kernel.py": {
+      "path": "/Users/dinugherman/dev/asm/fib_numba_kernel.py",
+      "sha256": "7bd2eb4a17e845883504e0b732d21033476b44829b4b8e1a0adf2e64c9b5dfb0"
+    },
+    "arithmetic/python_worker.py": {
+      "path": "/Users/dinugherman/dev/asm/arithmetic/python_worker.py",
+      "sha256": "44cf544dac7bce3adad1974a74dad5d97da1a0ddc5ec7e1cc309c6b6c3415afe"
+    },
+    "arithmetic/cython_worker.py": {
+      "path": "/Users/dinugherman/dev/asm/arithmetic/cython_worker.py",
+      "sha256": "5e74379e6a847a6113ac638d8abc871b74a38b8da3bd1f70d1ba1dc6afa85e7e"
+    },
+    "arithmetic/numba_worker.py": {
+      "path": "/Users/dinugherman/dev/asm/arithmetic/numba_worker.py",
+      "sha256": "8fd29b0d65ab8c26302700a58d6a976026913c327b8646ca45ad552df74b4f18"
+    }
+  },
+  "interpreters": {
+    "cpython": {
+      "path": "/Users/dinugherman/dev/asm/.venv/bin/python",
+      "sha256": "4e15a990f1c2d4536bf6692e3dea24a57318690ecfbad78d9086602fdbb96693"
+    },
+    "pypy": {
+      "path": "/Users/dinugherman/.local/share/uv/python/pypy-3.11.17-macos-aarch64-none/bin/pypy3.11",
+      "sha256": "e1c80947ce6cca2f994360abc624e961cc0c6ae34b4b5f58f4b9669688dc4501"
+    }
+  },
+  "seed": 20261130,
+  "cli": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "implementations": {
+        "numba_cold": {
+          "median_ms": 1817.059917,
+          "min_ms": 1789.351959,
+          "max_ms": 1890.676875,
+          "samples_ms": [
+            1789.351959,
+            1817.324708,
+            1811.6175,
+            1890.676875,
+            1817.059917
+          ]
+        },
+        "cython": {
+          "median_ms": 27.893875,
+          "min_ms": 27.407834,
+          "max_ms": 40.110125,
+          "samples_ms": [
+            29.09825,
+            27.407834,
+            27.4345,
+            40.110125,
+            27.893875
+          ]
+        },
+        "numba_cached": {
+          "median_ms": 369.563667,
+          "min_ms": 364.188375,
+          "max_ms": 387.263417,
+          "samples_ms": [
+            369.563667,
+            374.453708,
+            364.188375,
+            387.263417,
+            366.374958
+          ]
+        },
+        "python": {
+          "median_ms": 39.312583,
+          "min_ms": 37.38375,
+          "max_ms": 49.541208,
+          "samples_ms": [
+            39.368334,
+            39.312583,
+            37.38375,
+            49.541208,
+            38.867709
+          ]
+        },
+        "pypy": {
+          "median_ms": 44.337458,
+          "min_ms": 41.365542,
+          "max_ms": 49.449292,
+          "samples_ms": [
+            44.337458,
+            44.047375,
+            41.365542,
+            49.449292,
+            48.509666
+          ]
+        }
+      }
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "implementations": {
+        "numba_cached": {
+          "median_ms": 514.549042,
+          "min_ms": 447.404083,
+          "max_ms": 541.0215,
+          "samples_ms": [
+            447.404083,
+            514.549042,
+            450.657,
+            521.400416,
+            541.0215
+          ]
+        },
+        "cython": {
+          "median_ms": 105.427709,
+          "min_ms": 105.117792,
+          "max_ms": 112.557083,
+          "samples_ms": [
+            105.360041,
+            105.427709,
+            105.117792,
+            106.096709,
+            112.557083
+          ]
+        },
+        "numba_cold": {
+          "median_ms": 1908.396708,
+          "min_ms": 1887.94675,
+          "max_ms": 2322.63325,
+          "samples_ms": [
+            1907.520792,
+            1887.94675,
+            1908.396708,
+            1932.331459,
+            2322.63325
+          ]
+        },
+        "pypy": {
+          "median_ms": 195.9725,
+          "min_ms": 192.826417,
+          "max_ms": 224.800875,
+          "samples_ms": [
+            195.9725,
+            224.800875,
+            192.826417,
+            195.958,
+            198.507
+          ]
+        },
+        "python": {
+          "median_ms": 1312.1525,
+          "min_ms": 1300.546125,
+          "max_ms": 1361.040208,
+          "samples_ms": [
+            1312.1525,
+            1300.546125,
+            1303.551834,
+            1321.533666,
+            1361.040208
+          ]
+        }
+      }
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "implementations": {
+        "numba_cold": {
+          "median_ms": 4046.229208,
+          "min_ms": 3808.220833,
+          "max_ms": 4403.06625,
+          "samples_ms": [
+            4046.229208,
+            3867.824458,
+            4403.06625,
+            3808.220833,
+            4177.685125
+          ]
+        },
+        "numba_cached": {
+          "median_ms": 2482.194791,
+          "min_ms": 2331.407833,
+          "max_ms": 2797.458125,
+          "samples_ms": [
+            2331.407833,
+            2797.458125,
+            2719.314917,
+            2385.745875,
+            2482.194791
+          ]
+        },
+        "python": {
+          "median_ms": 33203.83125,
+          "min_ms": 32589.356833,
+          "max_ms": 33285.546834,
+          "samples_ms": [
+            32589.356833,
+            33203.83125,
+            33179.060209,
+            33224.961334,
+            33285.546834
+          ]
+        },
+        "cython": {
+          "median_ms": 1952.640417,
+          "min_ms": 1934.516958,
+          "max_ms": 1968.328833,
+          "samples_ms": [
+            1968.328833,
+            1934.516958,
+            1952.640417,
+            1948.860334,
+            1958.747125
+          ]
+        },
+        "pypy": {
+          "median_ms": 3655.155833,
+          "min_ms": 3567.598291,
+          "max_ms": 3690.683417,
+          "samples_ms": [
+            3655.155833,
+            3572.387042,
+            3690.683417,
+            3567.598291,
+            3671.36875
+          ]
+        }
+      }
+    }
+  ],
+  "arithmetic": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "implementations": {
+        "python": {
+          "samples_ns": [
+            13393041,
+            13486500,
+            14264083,
+            13550250,
+            13435125
+          ],
+          "median_ms": 13.4865,
+          "min_ms": 13.393041,
+          "max_ms": 14.264083,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "pypy": {
+          "samples_ns": [
+            2180583,
+            2920375,
+            1499708,
+            1457750,
+            1370375
+          ],
+          "median_ms": 1.499708,
+          "min_ms": 1.370375,
+          "max_ms": 2.920375,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "cython": {
+          "samples_ns": [
+            747916,
+            737334,
+            735375,
+            720041,
+            728000
+          ],
+          "median_ms": 0.735375,
+          "min_ms": 0.720041,
+          "max_ms": 0.747916,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "numba": {
+          "samples_ns": [
+            1097083,
+            783459,
+            743542,
+            728750,
+            722625
+          ],
+          "median_ms": 0.743542,
+          "min_ms": 0.722625,
+          "max_ms": 1.097083,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        }
+      }
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "implementations": {
+        "python": {
+          "samples_ns": [
+            1314909792,
+            1315334125,
+            1325177542,
+            1318363083,
+            1317297084
+          ],
+          "median_ms": 1317.297084,
+          "min_ms": 1314.909792,
+          "max_ms": 1325.177542,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "pypy": {
+          "samples_ns": [
+            140481834,
+            140972583,
+            140021250,
+            140235000,
+            139660042
+          ],
+          "median_ms": 140.235,
+          "min_ms": 139.660042,
+          "max_ms": 140.972583,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "cython": {
+          "samples_ns": [
+            76341917,
+            76314542,
+            76234625,
+            76479458,
+            76434333
+          ],
+          "median_ms": 76.341917,
+          "min_ms": 76.234625,
+          "max_ms": 76.479458,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "numba": {
+          "samples_ns": [
+            79129916,
+            77327166,
+            77554791,
+            77676125,
+            77693625
+          ],
+          "median_ms": 77.676125,
+          "min_ms": 77.327166,
+          "max_ms": 79.129916,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        }
+      }
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "implementations": {
+        "python": {
+          "samples_ns": [
+            33210376291,
+            33227010708,
+            33224896167,
+            33331114458,
+            33236540542
+          ],
+          "median_ms": 33227.010708,
+          "min_ms": 33210.376291,
+          "max_ms": 33331.114458,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "pypy": {
+          "samples_ns": [
+            3540706625,
+            3556473000,
+            3542145458,
+            3539043667,
+            3531966375
+          ],
+          "median_ms": 3540.706625,
+          "min_ms": 3531.966375,
+          "max_ms": 3556.473,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "cython": {
+          "samples_ns": [
+            1904685542,
+            1901320792,
+            1903550166,
+            1901935959,
+            1903769083
+          ],
+          "median_ms": 1903.550166,
+          "min_ms": 1901.320792,
+          "max_ms": 1904.685542,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        },
+        "numba": {
+          "samples_ns": [
+            1940791958,
+            1947091750,
+            1942161291,
+            1948511792,
+            1950554708
+          ],
+          "median_ms": 1947.09175,
+          "min_ms": 1940.791958,
+          "max_ms": 1950.554708,
+          "buffer_growths": 0,
+          "verified_iterations": 8,
+          "clock": "time.perf_counter_ns"
+        }
+      }
+    }
+  ],
+  "execution_order": [
+    {
+      "n": 1000,
+      "trial": 1,
+      "order": [
+        "numba_cold",
+        "cython",
+        "numba_cached",
+        "python",
+        "pypy"
+      ]
+    },
+    {
+      "n": 1000,
+      "trial": 2,
+      "order": [
+        "pypy",
+        "numba_cold",
+        "numba_cached",
+        "python",
+        "cython"
+      ]
+    },
+    {
+      "n": 1000,
+      "trial": 3,
+      "order": [
+        "pypy",
+        "numba_cold",
+        "numba_cached",
+        "python",
+        "cython"
+      ]
+    },
+    {
+      "n": 1000,
+      "trial": 4,
+      "order": [
+        "numba_cached",
+        "cython",
+        "numba_cold",
+        "pypy",
+        "python"
+      ]
+    },
+    {
+      "n": 1000,
+      "trial": 5,
+      "order": [
+        "pypy",
+        "numba_cold",
+        "numba_cached",
+        "python",
+        "cython"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 1,
+      "order": [
+        "numba_cached",
+        "cython",
+        "numba_cold",
+        "pypy",
+        "python"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 2,
+      "order": [
+        "numba_cold",
+        "cython",
+        "python",
+        "numba_cached",
+        "pypy"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 3,
+      "order": [
+        "numba_cold",
+        "numba_cached",
+        "python",
+        "cython",
+        "pypy"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 4,
+      "order": [
+        "numba_cold",
+        "python",
+        "pypy",
+        "cython",
+        "numba_cached"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 5,
+      "order": [
+        "numba_cached",
+        "numba_cold",
+        "pypy",
+        "cython",
+        "python"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 1,
+      "order": [
+        "numba_cold",
+        "numba_cached",
+        "python",
+        "cython",
+        "pypy"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 2,
+      "order": [
+        "pypy",
+        "numba_cached",
+        "cython",
+        "numba_cold",
+        "python"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 3,
+      "order": [
+        "numba_cached",
+        "python",
+        "cython",
+        "pypy",
+        "numba_cold"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 4,
+      "order": [
+        "pypy",
+        "cython",
+        "numba_cached",
+        "numba_cold",
+        "python"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 5,
+      "order": [
+        "numba_cold",
+        "pypy",
+        "cython",
+        "numba_cached",
+        "python"
+      ]
+    }
+  ],
+  "cython_extension": {
+    "path": "/Users/dinugherman/dev/asm/_fib_cython.cpython-315-darwin.so",
+    "sha256": "129956093c1d413a6d5d1490404d586735a9dcbe0fc8b18a9fd7dde114326a16"
+  },
+  "cython_worker_extension": {
+    "path": "/Users/dinugherman/dev/asm/_fib_cython.cpython-315-darwin.so",
+    "sha256": "129956093c1d413a6d5d1490404d586735a9dcbe0fc8b18a9fd7dde114326a16"
+  },
+  "commands": {
+    "python": [
+      "/Users/dinugherman/dev/asm/.venv/bin/python",
+      "/Users/dinugherman/dev/asm/fib.py"
+    ],
+    "pypy": [
+      "/Users/dinugherman/.local/share/uv/python/pypy-3.11.17-macos-aarch64-none/bin/pypy3.11",
+      "/Users/dinugherman/dev/asm/fib.py"
+    ],
+    "cython": [
+      "/Users/dinugherman/dev/asm/.venv/bin/python",
+      "/Users/dinugherman/dev/asm/fib_cython.py"
+    ],
+    "numba_cold": [
+      "/Users/dinugherman/dev/asm/.venv/bin/python",
+      "/Users/dinugherman/dev/asm/fib_numba.py"
+    ],
+    "numba_cached": [
+      "/Users/dinugherman/dev/asm/.venv/bin/python",
+      "/Users/dinugherman/dev/asm/fib_numba.py"
+    ]
+  },
+  "numba_cache_priming_seconds": 2.4278532499447465,
+  "numba_cache_loading_probe": "55\n[cache] index loaded from '/Users/dinugherman/dev/asm/build/runtime-benchmark-21_s6ubn/warm-cache/asm_a20409faf44a8e941e729b779581e715eb469e2d/fib_numba_kernel.run_steps-8.py315.nbi'\n[cache] data loaded from '/Users/dinugherman/dev/asm/build/runtime-benchmark-21_s6ubn/warm-cache/asm_a20409faf44a8e941e729b779581e715eb469e2d/fib_numba_kernel.run_steps-8.py315.1.nbc'\n",
+  "numba_cache_files": [
+    {
+      "path": "/Users/dinugherman/dev/asm/build/runtime-benchmark-21_s6ubn/warm-cache/asm_a20409faf44a8e941e729b779581e715eb469e2d/fib_numba_kernel.run_steps-8.py315.1.nbc",
+      "sha256": "e754c3f53c4bc6f23fcc4394c027b44fceb765d7583ae14a5886aa3c6669aabd"
+    },
+    {
+      "path": "/Users/dinugherman/dev/asm/build/runtime-benchmark-21_s6ubn/warm-cache/asm_a20409faf44a8e941e729b779581e715eb469e2d/fib_numba_kernel.run_steps-8.py315.nbi",
+      "sha256": "8ac81e8546b7e76899c9da9e2028eb593884884178afbc7aeaaecdd5c1e362d8"
+    }
+  ],
+  "completed_utc": "2026-11-30T15:15:49.878445+00:00"
+}

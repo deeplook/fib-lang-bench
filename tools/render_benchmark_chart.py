@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Render both README landscape benchmark graphics from saved raw records.
+
+Run: uv run --no-project --python 3.15 --with matplotlib==3.11.2 python tools/render_benchmark_chart.py
+"""
+import json
+import re
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
+
+ROOT = Path(__file__).resolve().parents[1]
+LABELS = {
+    'asm': 'Assembly / ARM64', 'c': 'C', 'rust': 'Rust', 'go': 'Go',
+    'swift': 'Swift', 'objc': 'Objective-C', 'python': 'Python / 3.15.2',
+    'node': 'JavaScript / Node.js', 'java': 'Java',
+    'cython': 'Cython / 3.3.2', 'wasm': 'WebAssembly / Node.js',
+}
+
+
+def main():
+    original = json.loads((ROOT / 'benchmarks/all-implementations.json').read_text())
+    focused = json.loads((ROOT / 'benchmarks/python-3.15.json').read_text())
+    old = next(r for r in original['results'] if r['n'] == 50000)
+    new = next(r for r in focused['results'] if r['n'] == 50000)
+    values = {name: (new if name in ('python', 'cython') else old)[name]['median_ms'] / 1000
+              for name in LABELS}
+    labels = dict(LABELS)
+    runtime_path = ROOT / 'benchmarks/python-runtimes.json'
+    if runtime_path.exists():
+        runtime = json.loads(runtime_path.read_text())
+        cli = next(r for r in runtime['cli'] if r['n'] == 50000)['implementations']
+        labels.update(pypy='PyPy / 8.0.1', numba='Numba / 0.68.1')
+        values.update(pypy=cli['pypy']['median_ms']/1000,
+                      numba=cli['numba_cold']['median_ms']/1000)
+    names = sorted(values, key=values.get)
+    ink, muted, rule = '#172d3a', '#526774', '#d9e3e9'
+    plt.rcParams.update({'font.family': 'DejaVu Sans', 'svg.fonttype': 'path',
+                         'svg.hashsalt': 'fib-lang-bench', 'font.size': 15})
+    fig = plt.figure(figsize=(16, 9), facecolor='white')
+    fig.text(.05, .954, 'BENCHMARK SNAPSHOT  /  APPLE M4', fontsize=12,
+             color=muted, weight='bold')
+    fig.text(.05, .885, f'Fibonacci (iter.) across {len(names)} implementations', fontsize=31,
+             color=ink, weight='bold')
+    fig.text(.05, .834, 'F(50,000)  /  10,450 decimal digits  /  CPU only', fontsize=17, color=muted)
+    fig.text(.05, .769, 'IMPLEMENTATION', fontsize=11.5, color=muted, weight='bold')
+    fig.text(.285, .769, 'ELAPSED TIME  /  LOG SCALE', fontsize=11.5, color=muted, weight='bold')
+    fig.text(.865, .769, 'MEDIAN, s', fontsize=11.5, ha='right', color=muted, weight='bold')
+    fig.text(.955, .769, 'TIME / ASM', fontsize=11.5, ha='right', color=muted, weight='bold')
+    ax = fig.add_axes([.285, .217, .455, .526])
+    ax.set_xscale('log')
+    ax.set_xlim(.4, 40)
+    ax.set_ylim(len(names)-.45, -.55)
+    for i, name in enumerate(names):
+        color = '#1c536b'
+        ax.hlines(i, .4, 40, color='#edf2f5', linewidth=1, zorder=0)
+        ax.barh(i, values[name]-.4, left=.4, height=.42, color=color, zorder=3)
+        ax.plot(values[name], i, 'o', color=color, markersize=6, zorder=4)
+        # Match the figure labels exactly to the plot's actual axis transform.
+        y = fig.transFigure.inverted().transform(ax.transData.transform((1, i)))[1]
+        fig.text(.05, y, labels[name], va='center', fontsize=15, color=ink,
+                 weight='bold' if name == 'asm' else 'normal')
+        fig.text(.865, y, f'{values[name]:.3f}', va='center', ha='right',
+                 fontsize=16, family='DejaVu Sans Mono', color=ink)
+        fig.text(.955, y, f'{values[name]/values["asm"]:.2f}x', va='center', ha='right',
+                 fontsize=14, family='DejaVu Sans Mono', color=muted)
+    ax.xaxis.set_major_locator(FixedLocator([.5, 1, 2, 5, 10, 20, 40]))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g} s'))
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.tick_params(axis='x', labelsize=11.5, colors=muted, length=0, pad=10)
+    ax.set_yticks([])
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.grid(axis='x', color=rule, linewidth=.7, zorder=1)
+    fig.text(.285, .15, 'Lower is faster. Medians of 5–11 measured runs, after 1 warmup.',
+             fontsize=12, color=muted)
+    fig.text(.05, .090, 'Same iterative algorithm and decimal-digit buffers. Numba CLI includes JIT compilation.',
+             fontsize=12, color=muted)
+    fig.text(.05, .052, 'Fresh-process CLI wall time includes startup, allocation, arithmetic, formatting and output.',
+             fontsize=12, color=muted)
+    destination = ROOT / 'docs/images'
+    destination.mkdir(parents=True, exist_ok=True)
+    fig.savefig(destination / 'benchmark-landscape.svg', facecolor='white', metadata={'Date': None})
+    fig.savefig(destination / 'benchmark-landscape.png', facecolor='white', dpi=180,
+                metadata={'Software': 'Matplotlib'})
+    plt.close(fig)
+    render_python_versions()
+    if (ROOT / 'benchmarks/python-runtimes.json').exists():
+        render_python_runtimes()
+    print('Rendered landscape charts as SVG and PNG from saved benchmark records.')
+
+
+def render_python_versions():
+    report = json.loads((ROOT / 'benchmarks/python-versions.json').read_text())
+    row = next(r for r in report['results'] if r['n'] == 50000)['implementations']
+    versions = report['release_selection']['python_versions']
+    entries = [(version, row[version+'/python']['median_ms']/1000,
+                row[version+'/cython']['median_ms']/1000) for version in versions]
+    runtime = json.loads((ROOT/'benchmarks/python-runtimes.json').read_text())
+    cli = next(r for r in runtime['cli'] if r['n'] == 50000)['implementations']
+    entries += [('PyPy 8.0.1', cli['pypy']['median_ms']/1000, None),
+                ('Numba 0.68.1', cli['numba_cold']['median_ms']/1000, None)]
+    ink, muted, rule, color = '#172d3a', '#526774', '#d9e3e9', '#1c536b'
+    fig = plt.figure(figsize=(16, 9), facecolor='white')
+    fig.text(.05, .954, 'PYTHON VERSIONS & RUNTIMES  /  APPLE M4', fontsize=12,
+             color=muted, weight='bold')
+    fig.text(.05, .885, 'Fibonacci (iter.) across Python runtimes', fontsize=31,
+             color=ink, weight='bold')
+    fig.text(.05, .834, 'F(50,000)  /  10,450 decimal digits  /  CPU only', fontsize=17, color=muted)
+    fig.text(.05, .769, 'PYTHON / RUNTIME', fontsize=11.5, color=muted, weight='bold')
+    fig.text(.20, .769, 'CLI  /  SECONDS', fontsize=11.5, color=muted, weight='bold')
+    fig.text(.61, .769, 'CYTHON 3.3.2  /  SECONDS', fontsize=11.5, color=muted, weight='bold')
+    for variant, left, limit, ticks in [('python', .20, 65, [0, 15, 30, 45, 60]),
+                                        ('cython', .61, 2.6, [0, .5, 1, 1.5, 2])]:
+        ax = fig.add_axes([left, .217, .345, .526])
+        ax.set_xlim(0, limit)
+        ax.set_ylim(len(entries)-.45, -.55)
+        for i, (version, python_seconds, cython_seconds) in enumerate(entries):
+            value = python_seconds if variant == 'python' else cython_seconds
+            ax.hlines(i, 0, limit, color='#edf2f5', linewidth=1, zorder=0)
+            if value is not None:
+                ax.barh(i, value, height=.36, color=color, zorder=3)
+                ax.text(value+limit*.017, i, f'{value:.3f}', va='center', fontsize=15,
+                        family='DejaVu Sans Mono', color=ink)
+            else:
+                ax.text(limit*.5, i, '—', va='center', fontsize=16, color=muted)
+            if variant == 'python':
+                y = fig.transFigure.inverted().transform(ax.transData.transform((0, i)))[1]
+                fig.text(.05, y, version, va='center', fontsize=16, color=ink)
+        ax.xaxis.set_major_locator(FixedLocator(ticks))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g} s'))
+        ax.tick_params(axis='x', labelsize=11.5, colors=muted, length=0, pad=10)
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.grid(axis='x', color=rule, linewidth=.7, zorder=1)
+    fig.text(.20, .15, 'Lower is faster. Medians of 5 measured runs, after 1 warmup.',
+             fontsize=12, color=muted)
+    fig.text(.05, .090, 'CPython rows use pure Python. PyPy: Python 3.11.17. Numba: CPython 3.15.2, cold JIT.',
+             fontsize=12, color=muted)
+    fig.text(.05, .052, 'Each column has its own linear scale. A dash indicates no Cython measurement for that runtime.',
+             fontsize=12, color=muted)
+    destination = ROOT / 'docs/images'
+    fig.savefig(destination / 'python-versions-landscape.svg', facecolor='white', metadata={'Date': None})
+    fig.savefig(destination / 'python-versions-landscape.png', facecolor='white', dpi=180,
+                metadata={'Software': 'Matplotlib'})
+    plt.close(fig)
+
+
+def render_python_runtimes():
+    report = json.loads((ROOT / 'benchmarks/python-runtimes.json').read_text())
+    if report['status'] != 'complete':
+        raise ValueError('runtime comparison is incomplete')
+    cli = next(r for r in report['cli'] if r['n'] == 50000)['implementations']
+    warm = next(r for r in report['arithmetic'] if r['n'] == 50000)['implementations']
+    numba_version, _, cython_version = report['versions']['numba_numpy_cython'].split()
+    pypy_version = re.search(r'PyPy ([^ ]+)', report['versions']['pypy']).group(1)
+    language_version = re.search(r'Python ([^ ]+)', report['versions']['pypy']).group(1)
+    variants = [('python', 'CPython / '+report['versions']['cpython'].split()[0]),
+                ('pypy', 'PyPy / '+pypy_version), ('cython', 'Cython / '+cython_version),
+                ('numba', 'Numba / '+numba_version)]
+    ink, muted, rule, color = '#172d3a', '#526774', '#d9e3e9', '#1c536b'
+    fig = plt.figure(figsize=(16, 9), facecolor='white')
+    fig.text(.05, .954, 'PYTHON RUNTIME COMPARISON  /  APPLE M4', fontsize=12, color=muted, weight='bold')
+    fig.text(.05, .885, 'Fibonacci (iter.): Python, PyPy, Cython, Numba', fontsize=29, color=ink, weight='bold')
+    fig.text(.05, .834, 'F(50,000)  /  10,450 decimal digits  /  CPU only', fontsize=17, color=muted)
+    fig.text(.05, .769, 'RUNTIME / COMPILER', fontsize=11.5, color=muted, weight='bold')
+    for data, left, right, label, lower in [(cli, .30, .59, 'FRESH CLI / s', .01),
+                                            (warm, .65, .955, 'WARM KERNEL / s', .01)]:
+        fig.text(left, .769, label, fontsize=11.5, color=muted, weight='bold')
+        ax = fig.add_axes([left, .217, .19, .526])
+        ax.set_xscale('log'); ax.set_xlim(lower, 100); ax.set_ylim(3.55, -.55)
+        for i, (name, title) in enumerate(variants):
+            key = 'numba_cold' if data is cli and name == 'numba' else name
+            value = data[key]['median_ms'] / 1000
+            ax.hlines(i, lower, 100, color='#edf2f5', linewidth=1, zorder=0)
+            ax.barh(i, value-lower, left=lower, height=.30, color=color, zorder=3)
+            y = fig.transFigure.inverted().transform(ax.transData.transform((1, i)))[1]
+            if data is cli:
+                fig.text(.05, y, title, va='center', fontsize=15, color=ink)
+            fig.text(right, y, f'{value:.3f}', va='center', ha='right', fontsize=16,
+                     family='DejaVu Sans Mono', color=ink)
+        ax.xaxis.set_major_locator(FixedLocator([.01, .1, 1, 10, 100]))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g}'))
+        ax.xaxis.set_minor_locator(NullLocator())
+        ax.tick_params(axis='x', labelsize=11.5, colors=muted, length=0, pad=10)
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.grid(axis='x', color=rule, linewidth=.7, zorder=1)
+    fig.text(.30, .15, f'Logarithmic time axes. Lower is faster. {report["runs"]} measured runs.', fontsize=12, color=muted)
+    cached = cli['numba_cached']['median_ms'] / 1000
+    fig.text(.05, .090, f'Numba CLI includes JIT compilation; disk-cached CLI: {cached:.3f} s. PyPy implements Python {language_version}.', fontsize=12, color=muted)
+    fig.text(.05, .052, 'Warmed kernels exclude startup, compilation, explicit allocation, reset, formatting and validation.', fontsize=12, color=muted)
+    destination = ROOT / 'docs/images'
+    fig.savefig(destination / 'python-runtimes-landscape.svg', facecolor='white', metadata={'Date': None})
+    fig.savefig(destination / 'python-runtimes-landscape.png', facecolor='white', dpi=180,
+                metadata={'Software': 'Matplotlib'})
+    plt.close(fig)
+
+
+if __name__ == '__main__':
+    main()

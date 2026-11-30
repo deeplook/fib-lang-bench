@@ -1,0 +1,1274 @@
+{
+  "timestamp_utc": "2026-11-30T13:26:49.573743+00:00",
+  "status": "complete",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; seeded shuffled order",
+  "scope": "Same source snapshots; separate native GIL-enabled uv-managed CPython builds; ABI-specific Cython extensions; compilation excluded; startup and formatting included",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M4"
+  },
+  "release_selection": {
+    "verified_on": "2026-11-30",
+    "python_versions": [
+      "3.9.25",
+      "3.10.22",
+      "3.11.18",
+      "3.12.16",
+      "3.13.18",
+      "3.14.10",
+      "3.15.2"
+    ],
+    "cython_version": "3.3.2",
+    "sources": [
+      "https://www.python.org/ftp/python/",
+      "https://pypi.org/pypi/Cython/json"
+    ]
+  },
+  "build": {
+    "cython_version": "3.3.2",
+    "setuptools_version": "82.0.1",
+    "cython_flags": "-O3; boundscheck=True; wraparound=False",
+    "cc": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+    "uv": "uv 0.13.6 (329bf9448 2026-10-26 aarch64-apple-darwin)"
+  },
+  "runs": 5,
+  "warmups": 1,
+  "seed": 20261130,
+  "environment": {
+    "CC": null,
+    "CFLAGS": null,
+    "LDFLAGS": null,
+    "PYTHONHASHSEED": null,
+    "PYTHON_JIT": null,
+    "PYTHON_GIL": null
+  },
+  "source_hashes": {
+    "fib.py": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93",
+    "fib_cython.py": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561",
+    "_fib_cython.pyx": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79",
+    "setup_cython.py": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+  },
+  "interpreters": {
+    "3.9.25": {
+      "version": "3.9.25",
+      "cython_version": "3.3.2",
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/_fib_cython.cpython-39-darwin.so",
+        "sha256": "166f08cf58f6e39cb7c1c2c7e3320c35f25207406bca9abfd8ecb6b9dfdd6d22"
+      },
+      "executable": "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/.venv/bin/python",
+      "base_executable": "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/.venv/bin/python",
+      "implementation": "CPython",
+      "machine": "arm64",
+      "compiler": "Clang 21.1.4 ",
+      "build": [
+        "main",
+        "Oct 31 2025 23:01:59"
+      ],
+      "config_args": "'--build=aarch64-apple-darwin' '--host=aarch64-apple-darwin' '--prefix=/install' '--with-openssl=/var/folders/lf/wbx6llps6z37wkfpk85_942m0000gn/T/tmpbny_6m1p/tools/deps' '--with-system-expat' '--with-system-libmpdec' '--without-ensurepip' '--enable-shared' '--enable-optimizations' '--with-lto' 'ac_cv_lib_intl_textdomain=no' 'ac_cv_func_mkfifoat=no' 'ac_cv_func_mknodat=no' 'ac_cv_func_ptsname_r=no' '--with-dbmliborder=ndbm' 'build_alias=aarch64-apple-darwin' 'host_alias=aarch64-apple-darwin' 'CC=clang' 'CFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'LDFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40' 'CPPFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'PROFILE_TASK=-m test --pgo' 'PKG_CONFIG=pkg-config --static' 'PKG_CONFIG_PATH=/var/folders/lf/wbx6llps6z37wkfpk85_942m0000gn/T/tmpbny_6m1p/tools/deps/share/pkgconfig:/var/folders/lf/wbx6llps6z37wkfpk85_942m0000gn/T/tmpbny_6m1p/tools/deps/lib/pkgconfig'",
+      "py_gil_disabled": null,
+      "py_debug": 0,
+      "jit_enabled": false,
+      "cc": "cc",
+      "cflags": "-Wno-unused-result -Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 -Wall -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC",
+      "ldflags": "-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40",
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/.venv/bin/python",
+        "sha256": "4b84934f5f38de73d19e60a4a359ce7482b891de5b5d31f9a0b36b2aeec8c603"
+      },
+      "sources": {
+        "fib.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/fib.py",
+          "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+        },
+        "fib_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/fib_cython.py",
+          "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561"
+        },
+        "_fib_cython.pyx": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/_fib_cython.pyx",
+          "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+        },
+        "setup_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      },
+      "commands": {
+        "python": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/fib.py"
+        ],
+        "cython": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.9.25/fib_cython.py"
+        ]
+      }
+    },
+    "3.10.22": {
+      "version": "3.10.22",
+      "cython_version": "3.3.2",
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/_fib_cython.cpython-310-darwin.so",
+        "sha256": "e819c4524219dfd61b9252db3370b950736f375019d63f827fd373069ed2ff73"
+      },
+      "executable": "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/.venv/bin/python",
+      "base_executable": "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/.venv/bin/python",
+      "implementation": "CPython",
+      "machine": "arm64",
+      "compiler": "Clang 22.1.3 ",
+      "build": [
+        "main",
+        "Oct  9 2026 15:10:41"
+      ],
+      "config_args": "'--build=aarch64-apple-darwin' '--host=aarch64-apple-darwin' '--prefix=/install' '--with-openssl=/tmp/tmp1ipyrxjq/tools/deps' '--with-system-expat' '--with-system-libmpdec' '--without-ensurepip' '--enable-static-libpython-for-interpreter' '--enable-shared' '--enable-optimizations' '--with-lto=full' 'ac_cv_lib_intl_textdomain=no' 'ac_cv_func_ptsname_r=no' '--with-dbmliborder=ndbm' 'build_alias=aarch64-apple-darwin' 'host_alias=aarch64-apple-darwin' 'CC=clang' 'CFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'LDFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40' 'CPPFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'PROFILE_TASK=-m test --pgo -j 12' 'PKG_CONFIG=pkg-config --static --define-prefix' 'PKG_CONFIG_PATH=/tmp/tmp1ipyrxjq/tools/deps/share/pkgconfig:/tmp/tmp1ipyrxjq/tools/deps/lib/pkgconfig'",
+      "py_gil_disabled": null,
+      "py_debug": 0,
+      "jit_enabled": false,
+      "cc": "cc",
+      "cflags": "-Wno-unused-result -Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC",
+      "ldflags": "-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40",
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/.venv/bin/python",
+        "sha256": "c21b8f194a501a60896bc83a39835b72a6c684302a40f7e72d8f0629ada47e5f"
+      },
+      "sources": {
+        "fib.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/fib.py",
+          "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+        },
+        "fib_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/fib_cython.py",
+          "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561"
+        },
+        "_fib_cython.pyx": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/_fib_cython.pyx",
+          "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+        },
+        "setup_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      },
+      "commands": {
+        "python": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/fib.py"
+        ],
+        "cython": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.10.22/fib_cython.py"
+        ]
+      }
+    },
+    "3.11.18": {
+      "version": "3.11.18",
+      "cython_version": "3.3.2",
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/_fib_cython.cpython-311-darwin.so",
+        "sha256": "0bd1728269fa784170be39d96d3f0a034dd03a2a2ac7b2a57cdf9c2e5dd20bd0"
+      },
+      "executable": "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/.venv/bin/python",
+      "base_executable": "/Users/dinugherman/.local/share/uv/python/cpython-3.11.18-macos-aarch64-none/bin/python3.11",
+      "implementation": "CPython",
+      "machine": "arm64",
+      "compiler": "Clang 23.1.3 ",
+      "build": [
+        "main",
+        "Oct 26 2026 13:58:42"
+      ],
+      "config_args": "'--build=aarch64-apple-darwin' '--host=aarch64-apple-darwin' '--prefix=/install' '--with-openssl=/tmp/tmpd4tpx6ix/tools/deps' '--with-system-expat' '--without-ensurepip' '--with-system-libmpdec' '--enable-static-libpython-for-interpreter' '--enable-shared' '--enable-optimizations' '--with-lto=full' '--with-build-python=/tmp/tmpd4tpx6ix/tools/host/bin/python3.11' 'ac_cv_lib_intl_textdomain=no' 'ac_cv_func_ptsname_r=no' '--with-dbmliborder=ndbm' 'build_alias=aarch64-apple-darwin' 'host_alias=aarch64-apple-darwin' 'PKG_CONFIG=pkg-config --static --define-prefix' 'PKG_CONFIG_PATH=/tmp/tmpd4tpx6ix/tools/deps/share/pkgconfig:/tmp/tmpd4tpx6ix/tools/deps/lib/pkgconfig' 'CC=clang' 'CFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'LDFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40' 'CPPFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'PROFILE_TASK=-m test --pgo -j 12'",
+      "py_gil_disabled": null,
+      "py_debug": 0,
+      "jit_enabled": false,
+      "cc": "cc",
+      "cflags": "-DNDEBUG -g -fwrapv -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC",
+      "ldflags": "-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40",
+      "interpreter": {
+        "path": "/Users/dinugherman/.local/share/uv/python/cpython-3.11.18-macos-aarch64-none/bin/python3.11",
+        "sha256": "2dbdd6e2fd14df61c675551e8409243fbfbf3910d48cc5c1617a697c81ff6b9a"
+      },
+      "sources": {
+        "fib.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/fib.py",
+          "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+        },
+        "fib_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/fib_cython.py",
+          "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561"
+        },
+        "_fib_cython.pyx": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/_fib_cython.pyx",
+          "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+        },
+        "setup_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      },
+      "commands": {
+        "python": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/fib.py"
+        ],
+        "cython": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.11.18/fib_cython.py"
+        ]
+      }
+    },
+    "3.12.16": {
+      "version": "3.12.16",
+      "cython_version": "3.3.2",
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/_fib_cython.cpython-312-darwin.so",
+        "sha256": "122972f69a2387075876a4dfce0daf6d3fe33a87e0cedc112aaa43a4e21b50bb"
+      },
+      "executable": "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/.venv/bin/python",
+      "base_executable": "/Users/dinugherman/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/bin/python3.12",
+      "implementation": "CPython",
+      "machine": "arm64",
+      "compiler": "Clang 23.1.3 ",
+      "build": [
+        "main",
+        "Oct 26 2026 13:59:40"
+      ],
+      "config_args": "'--build=aarch64-apple-darwin' '--host=aarch64-apple-darwin' '--prefix=/install' '--with-openssl=/tmp/tmpovtlqzoq/tools/deps' '--with-system-expat' '--without-ensurepip' '--with-system-libmpdec' 'MODULE_BUILDTYPE=static' '--enable-loadable-sqlite-extensions' '--enable-static-libpython-for-interpreter' '--enable-shared' '--enable-optimizations' '--with-lto=full' '--with-build-python=/tmp/tmpovtlqzoq/tools/host/bin/python3.12' 'ac_cv_lib_intl_textdomain=no' 'ac_cv_func_ptsname_r=no' '--with-dbmliborder=ndbm' 'build_alias=aarch64-apple-darwin' 'host_alias=aarch64-apple-darwin' 'PKG_CONFIG=pkg-config --static --define-prefix' 'PKG_CONFIG_PATH=/tmp/tmpovtlqzoq/tools/deps/share/pkgconfig:/tmp/tmpovtlqzoq/tools/deps/lib/pkgconfig' 'CC=clang' 'CFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'LDFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40' 'CPPFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'PROFILE_TASK=-m test --pgo -j 12' 'BOLT_COMMON_FLAGS=' 'BOLT_APPLY_FLAGS='",
+      "py_gil_disabled": null,
+      "py_debug": 0,
+      "jit_enabled": false,
+      "cc": "cc",
+      "cflags": "-fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC",
+      "ldflags": "-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40",
+      "interpreter": {
+        "path": "/Users/dinugherman/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/bin/python3.12",
+        "sha256": "7a427de7a538c033f821bae69d18dba1fcf01e1947f8fdfece0d9654f680a787"
+      },
+      "sources": {
+        "fib.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/fib.py",
+          "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+        },
+        "fib_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/fib_cython.py",
+          "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561"
+        },
+        "_fib_cython.pyx": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/_fib_cython.pyx",
+          "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+        },
+        "setup_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      },
+      "commands": {
+        "python": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/fib.py"
+        ],
+        "cython": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.12.16/fib_cython.py"
+        ]
+      }
+    },
+    "3.13.18": {
+      "version": "3.13.18",
+      "cython_version": "3.3.2",
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/_fib_cython.cpython-313-darwin.so",
+        "sha256": "1453b4b96170288395e92199cb3bf2dabd386e1d5ae98f387e6a56ef34ae4333"
+      },
+      "executable": "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/.venv/bin/python",
+      "base_executable": "/Users/dinugherman/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/bin/python3.13",
+      "implementation": "CPython",
+      "machine": "arm64",
+      "compiler": "Clang 23.1.3 ",
+      "build": [
+        "main",
+        "Oct 26 2026 13:59:02"
+      ],
+      "config_args": "'--build=aarch64-apple-darwin' '--host=aarch64-apple-darwin' '--prefix=/install' '--with-openssl=/tmp/tmpsb84ifpf/tools/deps' '--with-system-expat' '--without-ensurepip' '--with-system-libmpdec' 'MODULE_BUILDTYPE=static' '--enable-loadable-sqlite-extensions' '--enable-static-libpython-for-interpreter' '--enable-shared' '--with-mimalloc' '--enable-optimizations' '--enable-experimental-jit=yes-off' '--with-lto=full' '--with-build-python=/tmp/tmpsb84ifpf/tools/host/bin/python3.13' 'ac_cv_lib_intl_textdomain=no' 'ac_cv_func_ptsname_r=no' '--with-dbmliborder=ndbm' 'build_alias=aarch64-apple-darwin' 'host_alias=aarch64-apple-darwin' 'PKG_CONFIG=pkg-config --static --define-prefix' 'PKG_CONFIG_PATH=/tmp/tmpsb84ifpf/tools/deps/share/pkgconfig:/tmp/tmpsb84ifpf/tools/deps/lib/pkgconfig' 'CC=clang' 'CFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'LDFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40' 'CPPFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'PROFILE_TASK=-m test --pgo -j 12' 'BOLT_COMMON_FLAGS=' 'BOLT_APPLY_FLAGS='",
+      "py_gil_disabled": 0,
+      "py_debug": 0,
+      "jit_enabled": false,
+      "cc": "cc",
+      "cflags": "-fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC",
+      "ldflags": "-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40",
+      "interpreter": {
+        "path": "/Users/dinugherman/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/bin/python3.13",
+        "sha256": "747ca8797fea0949368e9e39d0f75b1eeadbae6c24edadda792ae22299e47a01"
+      },
+      "sources": {
+        "fib.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/fib.py",
+          "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+        },
+        "fib_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/fib_cython.py",
+          "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561"
+        },
+        "_fib_cython.pyx": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/_fib_cython.pyx",
+          "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+        },
+        "setup_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      },
+      "commands": {
+        "python": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/fib.py"
+        ],
+        "cython": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.13.18/fib_cython.py"
+        ]
+      }
+    },
+    "3.14.10": {
+      "version": "3.14.10",
+      "cython_version": "3.3.2",
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/_fib_cython.cpython-314-darwin.so",
+        "sha256": "2fa017d63bedfdabe226a4a01028f55ed517e49d63bffc0d09de1d2c85c59be4"
+      },
+      "executable": "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/.venv/bin/python",
+      "base_executable": "/Users/dinugherman/.local/share/uv/python/cpython-3.14.10-macos-aarch64-none/bin/python3.14",
+      "implementation": "CPython",
+      "machine": "arm64",
+      "compiler": "Clang 23.1.3 ",
+      "build": [
+        "main",
+        "Oct 26 2026 13:59:48"
+      ],
+      "config_args": "'--build=aarch64-apple-darwin' '--host=aarch64-apple-darwin' '--prefix=/install' '--with-openssl=/tmp/tmpxt6xb8a8/tools/deps' '--with-system-expat' '--without-ensurepip' '--with-tail-call-interp' '--with-system-libmpdec' 'MODULE_BUILDTYPE=static' '--enable-loadable-sqlite-extensions' '--enable-static-libpython-for-interpreter' '--enable-shared' '--with-mimalloc' '--enable-optimizations' '--enable-experimental-jit=yes-off' '--with-lto=full' '--with-build-python=/tmp/tmpxt6xb8a8/tools/host/bin/python3.14' 'ac_cv_lib_intl_textdomain=no' 'ac_cv_func_ptsname_r=no' 'ac_cv_func_explicit_bzero=no' '--with-dbmliborder=ndbm' 'build_alias=aarch64-apple-darwin' 'host_alias=aarch64-apple-darwin' 'PKG_CONFIG=pkg-config --static --define-prefix' 'PKG_CONFIG_PATH=/tmp/tmpxt6xb8a8/tools/deps/share/pkgconfig:/tmp/tmpxt6xb8a8/tools/deps/lib/pkgconfig' 'CC=clang' 'CFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'LDFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40' 'CPPFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'PROFILE_TASK=-m test --pgo -j 12' 'BOLT_COMMON_FLAGS=' 'BOLT_APPLY_FLAGS='",
+      "py_gil_disabled": 0,
+      "py_debug": 0,
+      "jit_enabled": false,
+      "cc": "cc",
+      "cflags": "-fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC",
+      "ldflags": "-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40",
+      "interpreter": {
+        "path": "/Users/dinugherman/.local/share/uv/python/cpython-3.14.10-macos-aarch64-none/bin/python3.14",
+        "sha256": "26b5194d2beb09e648b4676ddc18a1384f182a7ed84f3db73106096aba6febf4"
+      },
+      "sources": {
+        "fib.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/fib.py",
+          "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+        },
+        "fib_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/fib_cython.py",
+          "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561"
+        },
+        "_fib_cython.pyx": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/_fib_cython.pyx",
+          "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+        },
+        "setup_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      },
+      "commands": {
+        "python": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/fib.py"
+        ],
+        "cython": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.14.10/fib_cython.py"
+        ]
+      }
+    },
+    "3.15.2": {
+      "version": "3.15.2",
+      "cython_version": "3.3.2",
+      "extension": {
+        "path": "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/_fib_cython.cpython-315-darwin.so",
+        "sha256": "edcf33d097ff089183ef0478bdf57f5bf8fa43762d23eba2633871bb7d42b87a"
+      },
+      "executable": "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/.venv/bin/python",
+      "base_executable": "/Users/dinugherman/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/bin/python3.15",
+      "implementation": "CPython",
+      "machine": "arm64",
+      "compiler": "Clang 23.1.3 ",
+      "build": [
+        "main",
+        "Oct 26 2026 13:59:33"
+      ],
+      "config_args": "'--build=aarch64-apple-darwin' '--host=aarch64-apple-darwin' '--prefix=/install' '--with-openssl=/tmp/tmpe3crucfb/tools/deps' '--with-system-expat' '--without-ensurepip' '--with-tail-call-interp' '--with-system-libmpdec' 'MODULE_BUILDTYPE=static' '--enable-loadable-sqlite-extensions' '--enable-static-libpython-for-interpreter' '--enable-shared' '--with-mimalloc' '--enable-optimizations' '--enable-experimental-jit=yes-off' '--with-lto=full' '--with-build-python=/tmp/tmpe3crucfb/tools/host/bin/python3.15' 'ac_cv_lib_intl_textdomain=no' 'ac_cv_func_ptsname_r=no' 'ac_cv_func_explicit_bzero=no' '--with-dbmliborder=ndbm' 'build_alias=aarch64-apple-darwin' 'host_alias=aarch64-apple-darwin' 'PKG_CONFIG=pkg-config --static --define-prefix' 'PKG_CONFIG_PATH=/tmp/tmpe3crucfb/tools/deps/share/pkgconfig:/tmp/tmpe3crucfb/tools/deps/lib/pkgconfig' 'CC=clang' 'CFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'LDFLAGS=-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40' 'CPPFLAGS=-O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -Werror=unguarded-availability-new' 'PROFILE_TASK=-m test --pgo -j 12' 'BOLT_COMMON_FLAGS=' 'BOLT_APPLY_FLAGS='",
+      "py_gil_disabled": 0,
+      "py_debug": 0,
+      "jit_enabled": false,
+      "cc": "cc",
+      "cflags": "-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC",
+      "ldflags": "-arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40",
+      "interpreter": {
+        "path": "/Users/dinugherman/.local/share/uv/python/cpython-3.15.2-macos-aarch64-none/bin/python3.15",
+        "sha256": "4e15a990f1c2d4536bf6692e3dea24a57318690ecfbad78d9086602fdbb96693"
+      },
+      "sources": {
+        "fib.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/fib.py",
+          "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93"
+        },
+        "fib_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/fib_cython.py",
+          "sha256": "e597269459368192bd7bf4db8c6e1aa2585fb51b6ddf9b7cf885fcfb89def561"
+        },
+        "_fib_cython.pyx": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/_fib_cython.pyx",
+          "sha256": "2617708f96959d04f6f423b6a0efb94f617138bd8860742ccfcbf868d8da2a79"
+        },
+        "setup_cython.py": {
+          "path": "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/setup_cython.py",
+          "sha256": "80c7f0e9d0dcf21e2c3f5ce58b820d4a66873e27da7877c2e033c0fefe7ae697"
+        }
+      },
+      "commands": {
+        "python": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/fib.py"
+        ],
+        "cython": [
+          "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/.venv/bin/python",
+          "/Users/dinugherman/dev/asm/build/python-versions/3.15.2/fib_cython.py"
+        ]
+      }
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "implementations": {
+        "3.15.2/cython": {
+          "median_ms": 25.642667,
+          "min_ms": 25.443584,
+          "max_ms": 26.52275,
+          "samples_ms": [
+            25.651916,
+            26.52275,
+            25.443584,
+            25.642667,
+            25.489833
+          ]
+        },
+        "3.10.22/python": {
+          "median_ms": 40.590834,
+          "min_ms": 39.772625,
+          "max_ms": 45.225667,
+          "samples_ms": [
+            40.435375,
+            45.225667,
+            39.772625,
+            40.590834,
+            40.602542
+          ]
+        },
+        "3.15.2/python": {
+          "median_ms": 36.530625,
+          "min_ms": 36.103709,
+          "max_ms": 37.739458,
+          "samples_ms": [
+            36.103709,
+            36.530625,
+            36.754208,
+            36.106291,
+            37.739458
+          ]
+        },
+        "3.13.18/python": {
+          "median_ms": 36.262083,
+          "min_ms": 35.536417,
+          "max_ms": 37.582459,
+          "samples_ms": [
+            37.582459,
+            35.536417,
+            36.176541,
+            36.262083,
+            36.344042
+          ]
+        },
+        "3.13.18/cython": {
+          "median_ms": 25.627083,
+          "min_ms": 24.668042,
+          "max_ms": 25.806416,
+          "samples_ms": [
+            25.806416,
+            25.182292,
+            24.668042,
+            25.627083,
+            25.665208
+          ]
+        },
+        "3.12.16/cython": {
+          "median_ms": 24.501042,
+          "min_ms": 23.862208,
+          "max_ms": 26.2635,
+          "samples_ms": [
+            25.403167,
+            26.2635,
+            24.501042,
+            24.025459,
+            23.862208
+          ]
+        },
+        "3.9.25/python": {
+          "median_ms": 46.409833,
+          "min_ms": 45.390459,
+          "max_ms": 48.171375,
+          "samples_ms": [
+            48.171375,
+            46.409833,
+            45.390459,
+            46.089666,
+            47.879208
+          ]
+        },
+        "3.11.18/python": {
+          "median_ms": 32.485375,
+          "min_ms": 32.157834,
+          "max_ms": 32.992,
+          "samples_ms": [
+            32.157834,
+            32.469459,
+            32.8905,
+            32.485375,
+            32.992
+          ]
+        },
+        "3.12.16/python": {
+          "median_ms": 31.857375,
+          "min_ms": 31.428875,
+          "max_ms": 32.636583,
+          "samples_ms": [
+            31.518083,
+            31.857375,
+            31.428875,
+            31.863292,
+            32.636583
+          ]
+        },
+        "3.11.18/cython": {
+          "median_ms": 22.996125,
+          "min_ms": 22.353375,
+          "max_ms": 23.606875,
+          "samples_ms": [
+            23.494417,
+            22.353375,
+            22.996125,
+            23.606875,
+            22.955416
+          ]
+        },
+        "3.10.22/cython": {
+          "median_ms": 24.462708,
+          "min_ms": 23.447458,
+          "max_ms": 24.498042,
+          "samples_ms": [
+            24.462708,
+            23.447458,
+            24.488167,
+            23.849584,
+            24.498042
+          ]
+        },
+        "3.14.10/python": {
+          "median_ms": 34.163583,
+          "min_ms": 33.93825,
+          "max_ms": 38.863917,
+          "samples_ms": [
+            33.93825,
+            38.863917,
+            34.349958,
+            34.163583,
+            34.153834
+          ]
+        },
+        "3.14.10/cython": {
+          "median_ms": 25.342666,
+          "min_ms": 24.623417,
+          "max_ms": 30.343417,
+          "samples_ms": [
+            25.342666,
+            30.343417,
+            24.623417,
+            25.023625,
+            26.547917
+          ]
+        },
+        "3.9.25/cython": {
+          "median_ms": 26.101584,
+          "min_ms": 25.331916,
+          "max_ms": 33.595959,
+          "samples_ms": [
+            26.101584,
+            33.595959,
+            26.069792,
+            25.331916,
+            26.4145
+          ]
+        }
+      }
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "implementations": {
+        "3.15.2/python": {
+          "median_ms": 1343.127708,
+          "min_ms": 1308.826542,
+          "max_ms": 1349.676916,
+          "samples_ms": [
+            1308.826542,
+            1349.676916,
+            1312.202709,
+            1343.127708,
+            1348.501208
+          ]
+        },
+        "3.9.25/cython": {
+          "median_ms": 104.058625,
+          "min_ms": 103.306333,
+          "max_ms": 110.126417,
+          "samples_ms": [
+            103.922459,
+            109.667583,
+            104.058625,
+            103.306333,
+            110.126417
+          ]
+        },
+        "3.10.22/python": {
+          "median_ms": 1681.402458,
+          "min_ms": 1668.902208,
+          "max_ms": 1714.12125,
+          "samples_ms": [
+            1714.12125,
+            1681.402458,
+            1668.902208,
+            1677.977084,
+            1693.048584
+          ]
+        },
+        "3.14.10/python": {
+          "median_ms": 1229.252041,
+          "min_ms": 1225.760709,
+          "max_ms": 1239.575833,
+          "samples_ms": [
+            1231.739458,
+            1229.252041,
+            1225.9175,
+            1225.760709,
+            1239.575833
+          ]
+        },
+        "3.13.18/cython": {
+          "median_ms": 104.717541,
+          "min_ms": 102.016125,
+          "max_ms": 108.679041,
+          "samples_ms": [
+            108.679041,
+            104.308916,
+            105.000875,
+            102.016125,
+            104.717541
+          ]
+        },
+        "3.13.18/python": {
+          "median_ms": 1462.677875,
+          "min_ms": 1455.564375,
+          "max_ms": 1486.092708,
+          "samples_ms": [
+            1482.946667,
+            1455.564375,
+            1459.671875,
+            1462.677875,
+            1486.092708
+          ]
+        },
+        "3.11.18/cython": {
+          "median_ms": 104.313208,
+          "min_ms": 100.199458,
+          "max_ms": 119.34875,
+          "samples_ms": [
+            119.34875,
+            101.715209,
+            100.199458,
+            104.313208,
+            111.569458
+          ]
+        },
+        "3.12.16/python": {
+          "median_ms": 1172.233584,
+          "min_ms": 1158.435291,
+          "max_ms": 1188.663125,
+          "samples_ms": [
+            1172.233584,
+            1163.597333,
+            1188.663125,
+            1158.435291,
+            1183.070458
+          ]
+        },
+        "3.12.16/cython": {
+          "median_ms": 102.756,
+          "min_ms": 100.940167,
+          "max_ms": 108.101208,
+          "samples_ms": [
+            102.230916,
+            102.756,
+            100.940167,
+            108.101208,
+            104.061541
+          ]
+        },
+        "3.10.22/cython": {
+          "median_ms": 112.46725,
+          "min_ms": 107.075667,
+          "max_ms": 150.372334,
+          "samples_ms": [
+            107.075667,
+            112.46725,
+            114.255375,
+            150.372334,
+            108.062458
+          ]
+        },
+        "3.15.2/cython": {
+          "median_ms": 107.637792,
+          "min_ms": 105.715417,
+          "max_ms": 108.046375,
+          "samples_ms": [
+            105.715417,
+            108.046375,
+            106.16275,
+            107.637792,
+            107.935375
+          ]
+        },
+        "3.14.10/cython": {
+          "median_ms": 107.369542,
+          "min_ms": 101.598667,
+          "max_ms": 115.520541,
+          "samples_ms": [
+            105.340333,
+            115.520541,
+            107.369542,
+            101.598667,
+            114.50075
+          ]
+        },
+        "3.9.25/python": {
+          "median_ms": 2153.992542,
+          "min_ms": 2107.634916,
+          "max_ms": 2193.600583,
+          "samples_ms": [
+            2112.036,
+            2163.416916,
+            2193.600583,
+            2107.634916,
+            2153.992542
+          ]
+        },
+        "3.11.18/python": {
+          "median_ms": 1209.129625,
+          "min_ms": 1178.061042,
+          "max_ms": 1218.20825,
+          "samples_ms": [
+            1193.620792,
+            1178.061042,
+            1209.129625,
+            1218.20825,
+            1212.49475
+          ]
+        }
+      }
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "implementations": {
+        "3.10.22/python": {
+          "median_ms": 41328.028917,
+          "min_ms": 40992.721,
+          "max_ms": 41801.649917,
+          "samples_ms": [
+            40992.721,
+            41163.525542,
+            41801.649917,
+            41328.028917,
+            41387.178083
+          ]
+        },
+        "3.9.25/cython": {
+          "median_ms": 1941.620792,
+          "min_ms": 1926.419166,
+          "max_ms": 1954.251333,
+          "samples_ms": [
+            1937.446708,
+            1944.054416,
+            1941.620792,
+            1926.419166,
+            1954.251333
+          ]
+        },
+        "3.11.18/cython": {
+          "median_ms": 1974.608541,
+          "min_ms": 1938.006542,
+          "max_ms": 1982.763042,
+          "samples_ms": [
+            1938.006542,
+            1962.898583,
+            1982.763042,
+            1978.466209,
+            1974.608541
+          ]
+        },
+        "3.9.25/python": {
+          "median_ms": 52733.856042,
+          "min_ms": 52290.599458,
+          "max_ms": 54022.745625,
+          "samples_ms": [
+            52653.665042,
+            54022.745625,
+            53983.350959,
+            52733.856042,
+            52290.599458
+          ]
+        },
+        "3.13.18/python": {
+          "median_ms": 36233.738333,
+          "min_ms": 36046.388209,
+          "max_ms": 36757.624792,
+          "samples_ms": [
+            36046.388209,
+            36421.110083,
+            36120.920125,
+            36233.738333,
+            36757.624792
+          ]
+        },
+        "3.15.2/python": {
+          "median_ms": 33194.384125,
+          "min_ms": 32384.014625,
+          "max_ms": 33247.391084,
+          "samples_ms": [
+            33247.391084,
+            33225.30525,
+            32934.85825,
+            33194.384125,
+            32384.014625
+          ]
+        },
+        "3.14.10/python": {
+          "median_ms": 30293.087708,
+          "min_ms": 30159.033875,
+          "max_ms": 30577.634208,
+          "samples_ms": [
+            30201.083792,
+            30423.504875,
+            30159.033875,
+            30577.634208,
+            30293.087708
+          ]
+        },
+        "3.10.22/cython": {
+          "median_ms": 1943.699416,
+          "min_ms": 1912.007375,
+          "max_ms": 1971.041542,
+          "samples_ms": [
+            1971.041542,
+            1931.325375,
+            1943.699416,
+            1947.39325,
+            1912.007375
+          ]
+        },
+        "3.14.10/cython": {
+          "median_ms": 1960.836958,
+          "min_ms": 1947.4695,
+          "max_ms": 1969.491416,
+          "samples_ms": [
+            1957.222583,
+            1960.836958,
+            1969.491416,
+            1960.97875,
+            1947.4695
+          ]
+        },
+        "3.15.2/cython": {
+          "median_ms": 1941.098542,
+          "min_ms": 1932.668375,
+          "max_ms": 1954.212125,
+          "samples_ms": [
+            1932.668375,
+            1944.374875,
+            1939.141292,
+            1954.212125,
+            1941.098542
+          ]
+        },
+        "3.11.18/python": {
+          "median_ms": 29126.867292,
+          "min_ms": 28848.698458,
+          "max_ms": 29308.42625,
+          "samples_ms": [
+            29126.867292,
+            28848.698458,
+            29051.674917,
+            29308.42625,
+            29228.372291
+          ]
+        },
+        "3.12.16/python": {
+          "median_ms": 29481.813,
+          "min_ms": 29083.555959,
+          "max_ms": 30583.230583,
+          "samples_ms": [
+            29132.515834,
+            30583.230583,
+            29958.63475,
+            29083.555959,
+            29481.813
+          ]
+        },
+        "3.13.18/cython": {
+          "median_ms": 1925.0075,
+          "min_ms": 1910.217083,
+          "max_ms": 1955.798375,
+          "samples_ms": [
+            1955.798375,
+            1940.752917,
+            1910.217083,
+            1925.0075,
+            1910.638417
+          ]
+        },
+        "3.12.16/cython": {
+          "median_ms": 1909.85275,
+          "min_ms": 1904.630625,
+          "max_ms": 1919.602125,
+          "samples_ms": [
+            1904.630625,
+            1909.85275,
+            1905.461,
+            1916.03225,
+            1919.602125
+          ]
+        }
+      }
+    }
+  ],
+  "execution_order": [
+    {
+      "n": 1000,
+      "trial": 1,
+      "order": [
+        "3.15.2/cython",
+        "3.10.22/python",
+        "3.15.2/python",
+        "3.13.18/python",
+        "3.13.18/cython",
+        "3.12.16/cython",
+        "3.9.25/python",
+        "3.11.18/python",
+        "3.12.16/python",
+        "3.11.18/cython",
+        "3.10.22/cython",
+        "3.14.10/python",
+        "3.14.10/cython",
+        "3.9.25/cython"
+      ]
+    },
+    {
+      "n": 1000,
+      "trial": 2,
+      "order": [
+        "3.11.18/python",
+        "3.15.2/cython",
+        "3.12.16/cython",
+        "3.14.10/cython",
+        "3.9.25/python",
+        "3.13.18/cython",
+        "3.13.18/python",
+        "3.14.10/python",
+        "3.9.25/cython",
+        "3.10.22/python",
+        "3.10.22/cython",
+        "3.11.18/cython",
+        "3.15.2/python",
+        "3.12.16/python"
+      ]
+    },
+    {
+      "n": 1000,
+      "trial": 3,
+      "order": [
+        "3.10.22/cython",
+        "3.12.16/python",
+        "3.9.25/python",
+        "3.11.18/cython",
+        "3.14.10/python",
+        "3.14.10/cython",
+        "3.13.18/python",
+        "3.12.16/cython",
+        "3.15.2/cython",
+        "3.15.2/python",
+        "3.9.25/cython",
+        "3.10.22/python",
+        "3.13.18/cython",
+        "3.11.18/python"
+      ]
+    },
+    {
+      "n": 1000,
+      "trial": 4,
+      "order": [
+        "3.11.18/cython",
+        "3.14.10/cython",
+        "3.14.10/python",
+        "3.13.18/cython",
+        "3.15.2/cython",
+        "3.9.25/cython",
+        "3.11.18/python",
+        "3.10.22/python",
+        "3.12.16/python",
+        "3.10.22/cython",
+        "3.15.2/python",
+        "3.12.16/cython",
+        "3.13.18/python",
+        "3.9.25/python"
+      ]
+    },
+    {
+      "n": 1000,
+      "trial": 5,
+      "order": [
+        "3.14.10/python",
+        "3.15.2/cython",
+        "3.11.18/cython",
+        "3.13.18/python",
+        "3.10.22/cython",
+        "3.13.18/cython",
+        "3.15.2/python",
+        "3.11.18/python",
+        "3.10.22/python",
+        "3.12.16/cython",
+        "3.12.16/python",
+        "3.9.25/cython",
+        "3.14.10/cython",
+        "3.9.25/python"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 1,
+      "order": [
+        "3.15.2/python",
+        "3.9.25/cython",
+        "3.10.22/python",
+        "3.14.10/python",
+        "3.13.18/cython",
+        "3.13.18/python",
+        "3.11.18/cython",
+        "3.12.16/python",
+        "3.12.16/cython",
+        "3.10.22/cython",
+        "3.15.2/cython",
+        "3.14.10/cython",
+        "3.9.25/python",
+        "3.11.18/python"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 2,
+      "order": [
+        "3.9.25/python",
+        "3.13.18/python",
+        "3.14.10/cython",
+        "3.13.18/cython",
+        "3.10.22/cython",
+        "3.10.22/python",
+        "3.11.18/python",
+        "3.15.2/python",
+        "3.9.25/cython",
+        "3.12.16/python",
+        "3.15.2/cython",
+        "3.11.18/cython",
+        "3.14.10/python",
+        "3.12.16/cython"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 3,
+      "order": [
+        "3.13.18/python",
+        "3.9.25/cython",
+        "3.14.10/python",
+        "3.10.22/python",
+        "3.14.10/cython",
+        "3.10.22/cython",
+        "3.15.2/python",
+        "3.11.18/python",
+        "3.15.2/cython",
+        "3.12.16/cython",
+        "3.9.25/python",
+        "3.13.18/cython",
+        "3.12.16/python",
+        "3.11.18/cython"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 4,
+      "order": [
+        "3.14.10/cython",
+        "3.13.18/cython",
+        "3.12.16/python",
+        "3.9.25/python",
+        "3.9.25/cython",
+        "3.14.10/python",
+        "3.11.18/python",
+        "3.12.16/cython",
+        "3.10.22/cython",
+        "3.15.2/python",
+        "3.10.22/python",
+        "3.13.18/python",
+        "3.11.18/cython",
+        "3.15.2/cython"
+      ]
+    },
+    {
+      "n": 10000,
+      "trial": 5,
+      "order": [
+        "3.13.18/cython",
+        "3.14.10/python",
+        "3.9.25/python",
+        "3.12.16/cython",
+        "3.12.16/python",
+        "3.11.18/cython",
+        "3.15.2/python",
+        "3.10.22/cython",
+        "3.9.25/cython",
+        "3.15.2/cython",
+        "3.10.22/python",
+        "3.11.18/python",
+        "3.13.18/python",
+        "3.14.10/cython"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 1,
+      "order": [
+        "3.10.22/python",
+        "3.9.25/cython",
+        "3.11.18/cython",
+        "3.9.25/python",
+        "3.13.18/python",
+        "3.15.2/python",
+        "3.14.10/python",
+        "3.10.22/cython",
+        "3.14.10/cython",
+        "3.15.2/cython",
+        "3.11.18/python",
+        "3.12.16/python",
+        "3.13.18/cython",
+        "3.12.16/cython"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 2,
+      "order": [
+        "3.15.2/cython",
+        "3.14.10/python",
+        "3.13.18/cython",
+        "3.10.22/cython",
+        "3.10.22/python",
+        "3.14.10/cython",
+        "3.9.25/cython",
+        "3.12.16/python",
+        "3.9.25/python",
+        "3.12.16/cython",
+        "3.15.2/python",
+        "3.11.18/python",
+        "3.13.18/python",
+        "3.11.18/cython"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 3,
+      "order": [
+        "3.13.18/cython",
+        "3.15.2/cython",
+        "3.12.16/python",
+        "3.12.16/cython",
+        "3.14.10/python",
+        "3.11.18/cython",
+        "3.9.25/cython",
+        "3.9.25/python",
+        "3.13.18/python",
+        "3.10.22/cython",
+        "3.15.2/python",
+        "3.14.10/cython",
+        "3.10.22/python",
+        "3.11.18/python"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 4,
+      "order": [
+        "3.14.10/cython",
+        "3.15.2/cython",
+        "3.10.22/cython",
+        "3.14.10/python",
+        "3.15.2/python",
+        "3.11.18/python",
+        "3.10.22/python",
+        "3.13.18/python",
+        "3.11.18/cython",
+        "3.13.18/cython",
+        "3.12.16/python",
+        "3.12.16/cython",
+        "3.9.25/python",
+        "3.9.25/cython"
+      ]
+    },
+    {
+      "n": 50000,
+      "trial": 5,
+      "order": [
+        "3.11.18/python",
+        "3.12.16/python",
+        "3.14.10/cython",
+        "3.13.18/python",
+        "3.13.18/cython",
+        "3.15.2/cython",
+        "3.9.25/python",
+        "3.11.18/cython",
+        "3.10.22/python",
+        "3.10.22/cython",
+        "3.9.25/cython",
+        "3.14.10/python",
+        "3.15.2/python",
+        "3.12.16/cython"
+      ]
+    }
+  ],
+  "timing_start_utc": "2026-11-30T13:27:10.020334+00:00",
+  "completed_utc": "2026-11-30T13:59:36.640665+00:00"
+}
