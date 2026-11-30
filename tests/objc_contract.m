@@ -1,6 +1,6 @@
 /* Native contract tests; include implementation to keep the CLI single-file. */
 #define FIB_TESTING 1
-#include "../fib_objc.m"
+#include "../src/objc/fib_objc.m"
 #include <stdio.h>
 #include <stdlib.h>
 

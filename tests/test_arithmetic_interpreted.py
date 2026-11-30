@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src" / "python"))
 SCRATCH = Path.home() / '.hermes/cache/scratch'
 
 
@@ -42,7 +42,7 @@ class SharedStateTests(unittest.TestCase):
             for command, worker in commands:
                 for n in (0, 1, 2, 1000, 10000):
                     expected.write_text(oracle(n), encoding='ascii')
-                    args = command + [str(ROOT / 'arithmetic' / worker), str(n), '4096', '1', '1', str(expected)]
+                    args = command + [str(ROOT / 'bench' / 'arithmetic' / worker), str(n), '4096', '1', '1', str(expected)]
                     run = subprocess.run(args, capture_output=True, cwd=directory, timeout=40)
                     self.assertEqual(run.returncode, 0, run.stderr)
                     report = json.loads(run.stdout)
@@ -56,7 +56,7 @@ class SharedStateTests(unittest.TestCase):
                     self.assertGreaterEqual(report['samples_ns'][0], 0)
                 expected.write_text('wrong', encoding='ascii')
                 for params in [('10','32','1','1'), ('10','31','1','0'), ('10','32','0','0'), ('10','32','1','-1'), ('1000','32','1','0')]:
-                    run = subprocess.run(command + [str(ROOT / 'arithmetic' / worker)] + list(params) + [str(expected)], capture_output=True, timeout=10)
+                    run = subprocess.run(command + [str(ROOT / 'bench' / 'arithmetic' / worker)] + list(params) + [str(expected)], capture_output=True, timeout=10)
                     self.assertNotEqual(run.returncode, 0)
                     self.assertEqual(run.stdout, b'')
                     self.assertTrue(run.stderr)

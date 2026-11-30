@@ -14,7 +14,8 @@ from pathlib import Path
 
 from benchmark import artifact, index_value, positive_count, nonnegative_count, positive_timeout, summarize
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+PY_SRC = ROOT / "src/python"
 VERSIONS = ("3.9.25", "3.10.22", "3.11.18", "3.12.16", "3.13.18", "3.14.10", "3.15.2")
 CYTHON = "3.3.2"
 SETUPTOOLS = "82.0.1"
@@ -48,7 +49,7 @@ def prepare(version, cython, workspace, uv):
     checked([uv, "pip", "install", "--python", str(python),
              "Cython==" + cython, "setuptools==" + SETUPTOOLS], directory)
     for name in SOURCES:
-        shutil.copy2(ROOT / name, directory / name)
+        shutil.copy2(PY_SRC / name, directory / name)
     # Regenerate C even when rerunning with a different Cython compiler version.
     (directory / "_fib_cython.c").unlink(missing_ok=True)
     # Never import a different ABI's extension or overwrite the project build.
@@ -122,7 +123,7 @@ def main():
         "runs": args.runs, "warmups": args.warmups, "seed": args.seed,
         "environment": {key: os.environ.get(key) for key in
                         ("CC", "CFLAGS", "LDFLAGS", "PYTHONHASHSEED", "PYTHON_JIT", "PYTHON_GIL")},
-        "source_hashes": {name: artifact(ROOT / name)["sha256"] for name in SOURCES},
+        "source_hashes": {name: artifact(PY_SRC / name)["sha256"] for name in SOURCES},
         "interpreters": {}, "results": [], "execution_order": [],
     }
     if sys.platform == "darwin":

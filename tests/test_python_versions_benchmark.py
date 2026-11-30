@@ -21,7 +21,7 @@ class PythonVersionBenchmarkTests(unittest.TestCase):
             output = Path(directory) / "results.json"
             atomic_json(output, {"sentinel": "preserve"})
             result = subprocess.run(
-                [sys.executable, str(ROOT / "python_versions_benchmark.py"),
+                [sys.executable, str(ROOT / "bench/python_versions_benchmark.py"),
                  "--output", str(output)],
                 cwd=ROOT, text=True, capture_output=True, timeout=20,
             )
@@ -31,7 +31,7 @@ class PythonVersionBenchmarkTests(unittest.TestCase):
 
     def test_duplicate_versions_fail_before_environment_setup(self):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "python_versions_benchmark.py"),
+            [sys.executable, str(ROOT / "bench/python_versions_benchmark.py"),
              "--versions", "3.15.2", "3.15.2"],
             cwd=ROOT, text=True, capture_output=True, timeout=20,
         )

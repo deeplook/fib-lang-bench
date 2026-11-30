@@ -6,18 +6,8 @@ __pycache__/
 /dist/
 /.lavish/
 /work/
-/fib
-/fib-arm64
-/fib-x86_64
-/fib_c
-/fib_rust
-/fib.wasm
-/fib_go
-/fib_swift
-/fib_objc
-/*.class
-/_fib_cython.c
-/_fib_cython*.so
-/_fib_cython*.pyd
-/arithmetic/bin/
 
+/bin/
+/src/python/_fib_cython.c
+/src/python/_fib_cython*.so
+/src/python/_fib_cython*.pyd

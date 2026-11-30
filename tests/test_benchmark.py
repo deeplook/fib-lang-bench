@@ -19,28 +19,28 @@ class BenchmarkTests(unittest.TestCase):
         cls.c = Path(cls.temp_dir.name) / "fib_c"
         cls.rust = Path(cls.temp_dir.name) / "fib_rust"
         subprocess.run(
-            ["rustc", "--edition=2021", "-O", str(ROOT / "fib.rs"), "-o", str(cls.rust)],
+            ["rustc", "--edition=2021", "-O", str(ROOT / "src/rust/fib.rs"), "-o", str(cls.rust)],
             check=True,
         )
         cls.swift = Path(cls.temp_dir.name) / "fib_swift"
         cls.objc = Path(cls.temp_dir.name) / "fib_objc"
         subprocess.run(
-            ["swiftc", "-parse-as-library", "-O", "-warnings-as-errors", str(ROOT / "fib.swift"),
+            ["swiftc", "-parse-as-library", "-O", "-warnings-as-errors", str(ROOT / "src/swift/fib.swift"),
              "-o", str(cls.swift)], check=True,
         )
         subprocess.run(
             ["clang", "-O3", "-fobjc-arc", "-std=gnu11", "-Wall", "-Wextra", "-Werror",
-             "-framework", "Foundation", str(ROOT / "fib_objc.m"), "-o", str(cls.objc)], check=True,
+             "-framework", "Foundation", str(ROOT / "src/objc/fib_objc.m"), "-o", str(cls.objc)], check=True,
         )
         cls.go = Path(cls.temp_dir.name) / "fib_go"
         subprocess.run(
-            ["go", "build", "-o", str(cls.go), str(ROOT / "fib.go")], check=True,
+            ["go", "build", "-o", str(cls.go), str(ROOT / "src/go/fib.go")], check=True,
         )
         subprocess.run(
-            ["javac", "-Xlint:all", "-Werror", "-d", cls.temp_dir.name, str(ROOT / "Fib.java")],
+            ["javac", "-Xlint:all", "-Werror", "-d", cls.temp_dir.name, str(ROOT / "src/java/Fib.java")],
             check=True,
         )
-        for source, binary in (("fib.s", cls.asm), ("fib.c", cls.c)):
+        for source, binary in (("src/asm/fib_arm64.s", cls.asm), ("src/c/fib.c", cls.c)):
             subprocess.run(
                 ["clang", "-arch", "arm64", "-O3", "-o", str(binary), str(ROOT / source)],
                 check=True,
@@ -48,11 +48,11 @@ class BenchmarkTests(unittest.TestCase):
 
     def run_benchmark(self, *args):
         return subprocess.run(
-            [sys.executable, str(ROOT / "benchmark.py"), "--asm", str(self.asm),
+            [sys.executable, str(ROOT / "bench/benchmark.py"), "--asm", str(self.asm),
              "--c", str(self.c), "--rust", str(self.rust), "--go", str(self.go),
              "--swift", str(self.swift), "--objc", str(self.objc),
-             "--python", sys.executable, "--python-script", str(ROOT / "fib.py"),
-             "--node-script", str(ROOT / "fib.js"),
+             "--python", sys.executable, "--python-script", str(ROOT / "src/python/fib.py"),
+             "--node-script", str(ROOT / "src/js/fib.js"),
              "--java-class-dir", self.temp_dir.name, *args],
             text=True, capture_output=True, timeout=30,
         )

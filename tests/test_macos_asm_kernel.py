@@ -29,8 +29,8 @@ class X8664AssemblyKernelTests(unittest.TestCase):
             subprocess.run(
                 ["clang", "-arch", "x86_64", "-O3", "-std=c11", "-Wall", "-Wextra",
                  "-Werror", "-DUSE_ASM_KERNEL", "-DUSE_X86_64_KERNEL", "-o", str(binary),
-                 str(ROOT / "arithmetic/c_worker.c"),
-                 str(ROOT / "arithmetic/asm_worker_x86_64.s")],
+                 str(ROOT / "bench/arithmetic/c_worker.c"),
+                 str(ROOT / "bench/arithmetic/asm_worker_x86_64.s")],
                 check=True, capture_output=True, text=True,
             )
             a, b = 0, 1

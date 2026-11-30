@@ -7,8 +7,8 @@ import platform
 import sys
 
 _ASSEMBLY_SOURCES = {
-    "macos-arm64": "fib.s",
-    "macos-x86_64": "fib_x86_64.s",
+    "macos-arm64": "src/asm/fib_arm64.s",
+    "macos-x86_64": "src/asm/fib_x86_64.s",
 }
 
 

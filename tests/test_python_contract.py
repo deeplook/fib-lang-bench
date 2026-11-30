@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class PythonContracts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        spec = importlib.util.spec_from_file_location("fib_python", ROOT / "fib.py")
+        spec = importlib.util.spec_from_file_location("fib_python", ROOT / "src/python/fib.py")
         assert spec is not None and spec.loader is not None
         cls.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.module)

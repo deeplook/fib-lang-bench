@@ -47,13 +47,13 @@ def verify_archive(archive, work, basename, python):
         expected, name = line.split("  ", 1)
         if digest(directory / name) != expected:
             raise ValueError("packaged checksum mismatch: " + name)
-    commands = {name: [str(directory / name)] for name in NATIVE}
+    commands = {name: [str(directory / "bin" / name)] for name in NATIVE}
     commands.update({
-        "python": [str(python), str(directory / "fib.py")],
-        "node": [shutil.which("node"), str(directory / "fib.js")],
-        "java": [shutil.which("java"), "-cp", str(directory), "Fib"],
-        "cython": [str(python), str(directory / "fib_cython.py")],
-        "wasm": [shutil.which("node"), str(directory / "fib_wasm.js")],
+        "python": [str(python), str(directory / "src/python/fib.py")],
+        "node": [shutil.which("node"), str(directory / "src/js/fib.js")],
+        "java": [shutil.which("java"), "-cp", str(directory / "bin"), "Fib"],
+        "cython": [str(python), str(directory / "src/python/fib_cython.py")],
+        "wasm": [shutil.which("node"), str(directory / "src/wasm/fib_wasm.js")],
     })
     checks = []
     # Run outside the checkout so missing launcher dependencies cannot hide.
@@ -106,8 +106,10 @@ def main():
     with (work / "BUILD.log").open("w") as log:
         print("Building all implementations from source", flush=True)
         run(["make", "-B", "all"], stdout=log, stderr=subprocess.STDOUT)
-        run([str(python), "setup_cython.py", "build_ext", "--inplace", "--force"],
-            stdout=log, stderr=subprocess.STDOUT)
+        subprocess.run([str(python), "setup_cython.py", "build_ext", "--inplace", "--force",
+                        "--build-temp", str(ROOT / "build/cython"),
+                        "--build-lib", str(ROOT / "build/cython/lib")],
+                       cwd=ROOT / "src/python", check=True, timeout=600, stdout=log, stderr=subprocess.STDOUT)
     with (work / "TESTS.log").open("w") as log:
         print("Running make test", flush=True)
         run(["make", "test", "TEST_ARGS=", "TEST_REPORT=" + str(work / "TESTS.xml")],
@@ -119,8 +121,11 @@ def main():
     payload = work / basename
     payload.mkdir()
     extension = "_fib_cython" + sysconfig.get_config_var("EXT_SUFFIX")
-    for filename in (*NATIVE, "fib.py", "fib.js", "fib_cython.py", "fib_wasm.js", "fib_numba.py", "fib_numba_kernel.py",
-                     "fib.wasm", "Fib.class", extension, "README.md"):
+    for filename in (*(f"bin/{name}" for name in NATIVE), "bin/fib.wasm", "bin/Fib.class",
+                     "src/python/fib.py", "src/python/fib_cython.py", f"src/python/{extension}",
+                     "src/python/fib_numba.py", "src/python/fib_numba_kernel.py",
+                     "src/js/fib.js", "src/wasm/fib_wasm.js", "README.md"):
+        (payload / filename).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / filename, payload / filename)
     for directory in ("benchmarks", "test-results", "docs"):
         shutil.copytree(ROOT / directory, payload / directory)
@@ -129,23 +134,23 @@ def main():
     (payload / "RUNNING.md").write_text(f"""# {name}: prebuilt {target} programs
 
 Tested on macOS {platform.mac_ver()[0]} ({platform.machine()}). Native programs
-need no C, Rust, Go or Swift compiler. Only `fib` is a universal ARM64/x86-64
+need no C, Rust, Go or Swift compiler. Only `bin/fib` is a universal ARM64/x86-64
 executable; the other native programs target {platform.machine()}.
 
 From this directory, each example prints `55`:
 
 ```sh
-./fib 10
-./fib_c 10
-./fib_rust 10
-./fib_go 10
-./fib_swift 10
-./fib_objc 10
-python3.15 fib.py 10
-python3.15 fib_cython.py 10
-node fib.js 10
-node fib_wasm.js 10
-java -cp . Fib 10
+./bin/fib 10
+./bin/fib_c 10
+./bin/fib_rust 10
+./bin/fib_go 10
+./bin/fib_swift 10
+./bin/fib_objc 10
+python3.15 src/python/fib.py 10
+python3.15 src/python/fib_cython.py 10
+node src/js/fib.js 10
+node src/wasm/fib_wasm.js 10
+java -cp bin Fib 10
 ```
 
 Python and Cython need ordinary GIL-enabled CPython 3.15, tested with
@@ -155,8 +160,8 @@ entries; Java needs JDK/JRE 21 or newer. Exact tested versions are recorded
 in `RELEASE.json`. Python virtual environments and compiler installations
 are not bundled. No Developer ID signing or notarization is performed.
 
-Optional variants: run `pypy3.11 fib.py 10` with a PyPy interpreter, or
-`python3.15 fib_numba.py 10` after installing Numba 0.68.1 and NumPy 2.5.5
+Optional variants: run `pypy3.11 src/python/fib.py 10` with a PyPy interpreter, or
+`python3.15 src/python/fib_numba.py 10` after installing Numba 0.68.1 and NumPy 2.5.5
 for CPython. These extra runtimes/dependencies are not bundled. Numba
 compiles locally on first use; it is not a precompiled release executable.
 
@@ -181,7 +186,7 @@ the development test suite. The sources are the Git commit recorded in
         }.items()},
         "full_test_suite": {"command": "make test", "exit_code": 0, "log": "TESTS.log", "junit": "TESTS.xml"},
         "native_dependencies": {filename: probe(["otool", "-L", str(payload / filename)])
-                                for filename in (*NATIVE, extension)},
+                                for filename in (*(f"bin/{name}" for name in NATIVE), f"src/python/{extension}")},
         "files": {str(p.relative_to(payload)): digest(p) for p in sorted(payload.rglob("*")) if p.is_file()},
     }
     write_json(payload / "RELEASE.json", metadata)

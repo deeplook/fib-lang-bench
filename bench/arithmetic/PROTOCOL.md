@@ -68,18 +68,19 @@ do not invent minimum timing values. Diagnostics go to stderr, status nonzero.
 
 ## Source ownership and build integration
 
-- Parent owns arithmetic_benchmark.py, Makefile, README, shared Python CLI and
-  benchmark test integration, arithmetic/PROTOCOL.md, and .gitignore.
+- Parent owns bench/arithmetic_benchmark.py, Makefile, README, shared Python CLI
+  and benchmark test integration, bench/arithmetic/PROTOCOL.md, and .gitignore.
 - ASM/C/Objective-C worker sources and any common native support belong to the
   native worker group. Report exact build commands and any required asm include
   paths/source dependencies; avoid changing shared Python test files yourself.
-- Rust/Wasm group owns Rust kernel source(s), fib.rs/fib_wasm.rs changes and
-  arithmetic/rust_worker.rs, arithmetic/wasm_worker.js. Keep normal fib.wasm
+- Rust/Wasm group owns Rust kernel source(s), src/rust/fib.rs and src/wasm/fib_wasm.rs
+  changes, bench/arithmetic/rust_worker.rs and bench/arithmetic/wasm_worker.js.
+  Keep normal bin/fib.wasm
   standalone (no new host clock imports). Report added exports/build commands.
 - Go/Java/Swift group owns those language source changes and their workers.
 - Python/JS/Cython group owns those sources and their workers; use the existing
   project .venv for the Cython build, with bounds checks retained.
-- Compiled worker executables/class files go under arithmetic/bin/ (ignored).
+- Compiled worker executables/class files go under bin/arithmetic/ (ignored).
   Temporary probes and tests go under ~/.hermes/cache/scratch, not system temp.
 - Do not change public CLI benchmark artifacts. New results will be staged in
   scratch and published separately as benchmarks/arithmetic-only.json.

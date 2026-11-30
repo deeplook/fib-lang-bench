@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Arithmetic-only worker using fib.py's production digit kernel."""
+"""Arithmetic-only worker using the compiled production Cython kernel."""
 import json
 from pathlib import Path
 import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from fib import DigitFibonacci  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "bin" / "arithmetic" / "cython"))
+sys.path.append(str(ROOT / "src" / "python"))
+from _fib_cython import DigitFibonacci  # noqa: E402
 
 
 def run(n, capacity, runs, warmups, oracle_path):
@@ -16,15 +17,14 @@ def run(n, capacity, runs, warmups, oracle_path):
     expected = Path(oracle_path).read_bytes()
     if not expected or any(byte < 48 or byte > 57 for byte in expected):
         raise ValueError("invalid oracle")
-    state = DigitFibonacci(capacity, grow=False)
+    state = DigitFibonacci(capacity, False)
     samples = []
     verified = 0
     result = b""
     for measured in [False] * warmups + [True] * runs:
         state.reset()
         start = time.perf_counter_ns()
-        for _ in range(n):
-            state.step()
+        state.run_steps(n)
         elapsed = time.perf_counter_ns() - start
         result = bytes(state.result())
         if result != expected:

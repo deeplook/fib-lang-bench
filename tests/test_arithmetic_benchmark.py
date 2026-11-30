@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_driver():
-    spec = importlib.util.spec_from_file_location("arithmetic_benchmark", ROOT / "arithmetic_benchmark.py")
+    spec = importlib.util.spec_from_file_location("arithmetic_benchmark", ROOT / "bench/arithmetic_benchmark.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -65,7 +65,7 @@ class ArithmeticValidationTests(unittest.TestCase):
 
 class ArithmeticDriverIntegrationTests(unittest.TestCase):
     def run_driver(self, *args):
-        return subprocess.run([sys.executable, str(ROOT / "arithmetic_benchmark.py"), *args],
+        return subprocess.run([sys.executable, str(ROOT / "bench/arithmetic_benchmark.py"), *args],
                               cwd=ROOT, text=True, capture_output=True, timeout=120)
 
     def test_timer_excludes_process_startup_with_a_real_kernel(self):

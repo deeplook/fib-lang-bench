@@ -3,7 +3,7 @@
 // Arithmetic-only worker using fib.js's production digit kernel.
 const fs = require('node:fs');
 const path = require('node:path');
-const { DigitFibonacci } = require(path.join(__dirname, '..', 'fib.js'));
+const { DigitFibonacci } = require(path.join(__dirname, '..', '..', 'src', 'js', 'fib.js'));
 
 function run(n, capacity, runs, warmups, oraclePath) {
   if (!Number.isSafeInteger(n) || n < 0 || !Number.isSafeInteger(capacity) || capacity < 32 ||

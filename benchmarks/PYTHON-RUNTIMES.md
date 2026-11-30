@@ -100,7 +100,7 @@ or universal language ranking is claimed.
 ```sh
 make setup-accelerators
 make cython
-.venv/bin/python python_runtime_benchmark.py \
+.venv/bin/python bench/python_runtime_benchmark.py \
   --output benchmarks/python-runtimes-new.json
 ```
 

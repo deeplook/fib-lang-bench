@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { parseIndex, writeAll } = require('./fib.js');
+const { parseIndex, writeAll } = require('../js/fib.js');
 const MEMORY_ERROR = 'error: could not allocate memory';
 const EXECUTION_ERROR = 'error: WebAssembly execution failed';
 
@@ -17,7 +17,7 @@ function readResult(exports, index) {
   return new Uint8Array(exports.memory.buffer, pointer, length).slice();
 }
 
-function loadModule(filename = process.env.FIB_WASM_MODULE || path.join(__dirname, 'fib.wasm')) {
+function loadModule(filename = process.env.FIB_WASM_MODULE || path.join(__dirname, '..', '..', 'bin', 'fib.wasm')) {
   const module = new WebAssembly.Module(fs.readFileSync(filename));
   if (WebAssembly.Module.imports(module).length !== 0) throw new Error('module must be standalone');
   const { exports } = new WebAssembly.Instance(module, {});

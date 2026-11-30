@@ -23,10 +23,10 @@ UV = uv
 NODE = node
 HOST_ARCH ?= $(shell uname -m)
 ifeq ($(HOST_ARCH),arm64)
-ARITH_ASM_KERNEL_SOURCE = arithmetic/asm_worker.s
+ARITH_ASM_KERNEL_SOURCE = bench/arithmetic/asm_worker.s
 ARITH_ASM_KERNEL_DEFINE = -DUSE_ARM64_KERNEL
 else ifeq ($(HOST_ARCH),x86_64)
-ARITH_ASM_KERNEL_SOURCE = arithmetic/asm_worker_x86_64.s
+ARITH_ASM_KERNEL_SOURCE = bench/arithmetic/asm_worker_x86_64.s
 ARITH_ASM_KERNEL_DEFINE = -DUSE_X86_64_KERNEL
 endif
 BENCH_ARGS ?=
@@ -39,6 +39,11 @@ CHECK_TOOLCHAIN_ENV = CHECK_TOOLCHAIN_AS="$(AS)" CHECK_TOOLCHAIN_LIPO="$(LIPO)" 
 
 all: check-build-toolchain
 	+$(MAKE) --no-print-directory all-products
+
+BIN = bin
+ARITH_BIN = $(BIN)/arithmetic
+CYTHON_DIR = src/python
+CYTHON_BUILD_TEMP = $(CURDIR)/build/cython
 
 all-products: fib fib_c fib_rust fib_go fib_swift fib_objc Fib.class cython fib.wasm
 
@@ -71,61 +76,79 @@ setup-accelerators: check-setup-toolchain
 release: setup
 	$(PYTHON) tools/package_release.py $(RELEASE_ARGS)
 
-fib: check-toolchain-universal check-asm-host
-	+$(MAKE) --no-print-directory fib-arm64 fib-x86_64
-	$(LIPO) -create -output $@ fib-arm64 fib-x86_64
+# Short target names build into $(BIN)/; e.g. `make fib_c` writes bin/fib_c.
+.PHONY: fib fib-arm64 fib-x86_64 fib_c fib_rust fib_go fib_swift fib_objc fib.wasm Fib.class
+fib-arm64: $(BIN)/fib-arm64
+fib-x86_64: $(BIN)/fib-x86_64
+fib_c: $(BIN)/fib_c
+fib_rust: $(BIN)/fib_rust
+fib_go: $(BIN)/fib_go
+fib_swift: $(BIN)/fib_swift
+fib_objc: $(BIN)/fib_objc
+fib.wasm: $(BIN)/fib.wasm
+Fib.class: $(BIN)/Fib.class
 
-fib-arm64: fib.s | check-toolchain-asm check-asm-host
+$(BIN):
+	mkdir -p $@
+
+# Check every tool (including lipo) before either architecture slice compiles.
+fib: check-toolchain-universal check-asm-host
+	+$(MAKE) --no-print-directory $(BIN)/fib-arm64 $(BIN)/fib-x86_64
+	$(LIPO) -create -output $(BIN)/fib $(BIN)/fib-arm64 $(BIN)/fib-x86_64
+
+$(BIN)/fib-arm64: src/asm/fib_arm64.s | $(BIN) check-toolchain-asm check-asm-host
 	$(AS) $(ARM64_ASFLAGS) -o $@ $<
 
-fib-x86_64: fib_x86_64.s | check-toolchain-asm check-asm-host
+$(BIN)/fib-x86_64: src/asm/fib_x86_64.s | $(BIN) check-toolchain-asm check-asm-host
 	$(AS) $(X86_64_ASFLAGS) -o $@ $<
 
-fib_c: fib.c | check-toolchain-c
+$(BIN)/fib_c: src/c/fib.c | $(BIN) check-toolchain-c
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
-fib_rust: fib.rs | check-toolchain-rust
+$(BIN)/fib_rust: src/rust/fib.rs | $(BIN) check-toolchain-rust
 	$(RUSTC) $(RUSTFLAGS) -o $@ $<
 
-fib_swift: fib.swift | check-toolchain-swift
+$(BIN)/fib_swift: src/swift/fib.swift | $(BIN) check-toolchain-swift
 	$(SWIFTC) $(SWIFTFLAGS) -o $@ $<
 
-fib_objc: fib_objc.m $(wildcard fib_objc.h) | check-toolchain-objc
+$(BIN)/fib_objc: src/objc/fib_objc.m | $(BIN) check-toolchain-objc
 	$(CC) $(OBJCFLAGS) $(LDFLAGS) $(OBJCLDFLAGS) -o $@ $<
 
-fib.wasm: fib_wasm.rs | check-toolchain-wasm
+$(BIN)/fib.wasm: src/wasm/fib_wasm.rs | $(BIN) check-toolchain-wasm
 	$(RUSTC) $(WASM_RUSTFLAGS) -o $@ $<
 
-fib_go: fib.go | check-toolchain-go
+$(BIN)/fib_go: src/go/fib.go | $(BIN) check-toolchain-go
 	$(GO) build $(GOFLAGS) -o $@ $<
 
-Fib.class: Fib.java | check-toolchain-java
-	$(JAVAC) $(JAVACFLAGS) $<
+$(BIN)/Fib.class: src/java/Fib.java | $(BIN) check-toolchain-java
+	$(JAVAC) $(JAVACFLAGS) -d $(BIN) $<
 
 # Send setuptools/Cython build messages to stderr so --json stays valid stdout.
+# The extension is built next to its .pyx so src/python/fib_cython.py can import it.
 cython: | check-toolchain-cython
-	$(PYTHON) setup_cython.py build_ext --inplace >&2
+	cd $(CYTHON_DIR) && $(PYTHON) setup_cython.py build_ext --inplace --build-temp "$(CYTHON_BUILD_TEMP)" --build-lib "$(CYTHON_BUILD_TEMP)/lib" >&2
 
-test: check-runtime-toolchain all
+test: check-runtime-toolchain all arithmetic-workers
 	$(PYTHON) -m pytest --durations=10 --junitxml="$(TEST_REPORT)" $(TEST_ARGS)
 
 arithmetic-workers: check-runtime-toolchain check-asm-host fib.wasm fib_rust fib_go fib_swift Fib.class cython
-	mkdir -p arithmetic/bin/java arithmetic/bin/cython arithmetic/bin
-	$(CC) $(CFLAGS) $(LDFLAGS) -o arithmetic/bin/c arithmetic/c_worker.c
-	$(CC) $(CFLAGS) $(LDFLAGS) -DUSE_ASM_KERNEL $(ARITH_ASM_KERNEL_DEFINE) -o arithmetic/bin/asm arithmetic/c_worker.c $(ARITH_ASM_KERNEL_SOURCE)
-	$(CC) $(OBJCFLAGS) $(LDFLAGS) $(OBJCLDFLAGS) -o arithmetic/bin/objc arithmetic/objc_worker.m
-	$(RUSTC) $(RUSTFLAGS) -o arithmetic/bin/rust arithmetic/rust_worker.rs
-	$(GO) build $(GOFLAGS) -o arithmetic/bin/go arithmetic/go_worker.go
-	$(SWIFTC) -O -warnings-as-errors -o arithmetic/bin/swift arithmetic/swift_worker.swift
-	$(JAVAC) $(JAVACFLAGS) -d arithmetic/bin/java arithmetic/java_worker.java
-	$(RUSTC) $(WASM_RUSTFLAGS) -o arithmetic/bin/fib.wasm fib_wasm.rs
-	$(PYTHON) setup_cython.py build_ext --build-lib arithmetic/bin/cython --build-temp arithmetic/bin/cython-build >&2
+	mkdir -p $(ARITH_BIN)/java $(ARITH_BIN)/cython
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $(ARITH_BIN)/c bench/arithmetic/c_worker.c
+	$(CC) $(CFLAGS) $(LDFLAGS) -DUSE_ASM_KERNEL $(ARITH_ASM_KERNEL_DEFINE) -o $(ARITH_BIN)/asm bench/arithmetic/c_worker.c $(ARITH_ASM_KERNEL_SOURCE)
+	$(CC) $(OBJCFLAGS) $(LDFLAGS) $(OBJCLDFLAGS) -o $(ARITH_BIN)/objc bench/arithmetic/objc_worker.m
+	$(RUSTC) $(RUSTFLAGS) -o $(ARITH_BIN)/rust bench/arithmetic/rust_worker.rs
+	$(GO) build $(GOFLAGS) -o $(ARITH_BIN)/go bench/arithmetic/go_worker.go
+	$(SWIFTC) -O -warnings-as-errors -o $(ARITH_BIN)/swift bench/arithmetic/swift_worker.swift
+	$(JAVAC) $(JAVACFLAGS) -d $(ARITH_BIN)/java bench/arithmetic/java_worker.java
+	$(RUSTC) $(WASM_RUSTFLAGS) -o $(ARITH_BIN)/fib.wasm src/wasm/fib_wasm.rs
+	cd $(CYTHON_DIR) && $(PYTHON) setup_cython.py build_ext --build-lib "$(CURDIR)/$(ARITH_BIN)/cython" --build-temp "$(CURDIR)/build/arithmetic-cython" >&2
 
 arithmetic-benchmark: check-runtime-toolchain arithmetic-workers
-	$(PYTHON) arithmetic_benchmark.py $(BENCH_ARGS)
+	$(PYTHON) bench/arithmetic_benchmark.py $(BENCH_ARGS)
 
 benchmark: check-runtime-toolchain all
-	BENCH_CC="$(CC)" BENCH_CFLAGS="$(CFLAGS)" BENCH_RUSTC="$(RUSTC)" BENCH_RUSTFLAGS="$(RUSTFLAGS)" BENCH_SWIFTC="$(SWIFTC)" BENCH_SWIFTFLAGS="$(SWIFTFLAGS)" BENCH_OBJCFLAGS="$(OBJCFLAGS)" BENCH_OBJCLDFLAGS="$(OBJCLDFLAGS)" BENCH_WASM_RUSTFLAGS="$(WASM_RUSTFLAGS)" BENCH_GO="$(GO)" BENCH_GOFLAGS="$(GOFLAGS)" BENCH_NODE="$(NODE)" BENCH_JAVA="$(JAVA)" BENCH_JAVAC="$(JAVAC)" BENCH_JAVACFLAGS="$(JAVACFLAGS)" BENCH_CYTHON_VERSION="$$($(PYTHON) -c 'import Cython; print(Cython.__version__)')" $(PYTHON) benchmark.py $(BENCH_ARGS)
+	BENCH_CC="$(CC)" BENCH_CFLAGS="$(CFLAGS)" BENCH_RUSTC="$(RUSTC)" BENCH_RUSTFLAGS="$(RUSTFLAGS)" BENCH_SWIFTC="$(SWIFTC)" BENCH_SWIFTFLAGS="$(SWIFTFLAGS)" BENCH_OBJCFLAGS="$(OBJCFLAGS)" BENCH_OBJCLDFLAGS="$(OBJCLDFLAGS)" BENCH_WASM_RUSTFLAGS="$(WASM_RUSTFLAGS)" BENCH_GO="$(GO)" BENCH_GOFLAGS="$(GOFLAGS)" BENCH_NODE="$(NODE)" BENCH_JAVA="$(JAVA)" BENCH_JAVAC="$(JAVAC)" BENCH_JAVACFLAGS="$(JAVACFLAGS)" BENCH_CYTHON_VERSION="$$($(PYTHON) -c 'import Cython; print(Cython.__version__)')" $(PYTHON) bench/benchmark.py $(BENCH_ARGS)
 
 clean:
-	rm -f fib fib-arm64 fib-x86_64 fib_c fib_rust fib_go fib_swift fib_objc fib.wasm Fib.class _fib_cython.c _fib_cython*.so _fib_cython*.pyd
+	rm -rf $(BIN)
+	rm -f $(CYTHON_DIR)/_fib_cython.c $(CYTHON_DIR)/_fib_cython*.so $(CYTHON_DIR)/_fib_cython*.pyd

@@ -14,21 +14,26 @@ Median CLI times at F(50,000). Click either illustration to enlarge. See the
 comparison](benchmarks/PYTHON-VERSIONS.md), and the [runtime
 comparison](benchmarks/PYTHON-RUNTIMES.md) for details.
 
-Sources and runnable programs live together in this directory:
+Sources live in `src/<language>/`; `make` writes compiled programs to `bin/`:
 
-- `fib.s` + `fib_x86_64.s` → **`fib`**: hand-written ARM64 and x86-64 macOS
-  assembly, combined into a universal Mach-O executable. macOS selects the
-  matching slice when it launches the program.
-- `fib.c` → **`fib_c`**: C, Clang `-O3`.
-- `fib.rs` → **`fib_rust`**: safe Rust, `rustc -O`.
-- `fib.go` → **`fib_go`**: Go, normal optimized `go build`.
-- **`fib.py`**: pure-Python explicit digit arithmetic.
-- **`fib.js`**: JavaScript for Node.js, explicit digit arithmetic.
-- `Fib.java` → **`Fib.class`**: Java bytecode, run in the JVM.
-- `fib.swift` → **`fib_swift`**: optimized CPU Swift with decimal-digit arrays.
-- `fib_objc.m` → **`fib_objc`**: optimized CPU Objective-C with Foundation buffers.
-- **`fib_cython.py`** + `_fib_cython.pyx`: Python CLI calling compiled Cython.
-- `fib_wasm.rs` → **`fib.wasm`**, hosted by **`fib_wasm.js`** in Node.js.
+- `src/asm/fib_arm64.s` + `src/asm/fib_x86_64.s` → **`bin/fib`**: hand-written
+  ARM64 and x86-64 macOS assembly, combined into a universal Mach-O executable.
+  macOS selects the matching slice when it launches the program.
+- `src/c/fib.c` → **`bin/fib_c`**: C, Clang `-O3`.
+- `src/rust/fib.rs` → **`bin/fib_rust`**: safe Rust, `rustc -O`.
+- `src/go/fib.go` → **`bin/fib_go`**: Go, normal optimized `go build`.
+- **`src/python/fib.py`**: pure-Python explicit digit arithmetic.
+- **`src/js/fib.js`**: JavaScript for Node.js, explicit digit arithmetic.
+- `src/java/Fib.java` → **`bin/Fib.class`**: Java bytecode, run in the JVM.
+- `src/swift/fib.swift` → **`bin/fib_swift`**: optimized CPU Swift with decimal-digit arrays.
+- `src/objc/fib_objc.m` → **`bin/fib_objc`**: optimized CPU Objective-C with Foundation buffers.
+- **`src/python/fib_cython.py`** + `_fib_cython.pyx`: Python CLI calling compiled
+  Cython; the extension is built next to its source.
+- `src/wasm/fib_wasm.rs` → **`bin/fib.wasm`**, hosted by **`src/wasm/fib_wasm.js`** in Node.js.
+
+Benchmark drivers live in `bench/` (with the warmed-kernel workers in
+`bench/arithmetic/`), saved results in `benchmarks/`, tests in `tests/` and
+helper scripts in `tools/`.
 
 PyPy runs the unchanged `fib.py`; `fib_numba.py` uses the same decimal-digit
 algorithm with JIT-compiled CPU loops over NumPy `uint8` buffers. See [Python
@@ -147,18 +152,19 @@ the test suite:
 make setup
 rustup target add wasm32-unknown-unknown
 make
-./fib 10
+./bin/fib 10
 make test
 ```
 
-`./fib 10` prints `55`. See [Use](#use) for commands to run the other
+`./bin/fib 10` prints `55`. See [Use](#use) for commands to run the other
 implementations.
 
 `make setup` creates or updates `.venv` with Python 3.15 and syncs the locked
 build tools. `make` builds both assembly slices and combines them into
-universal `fib`, plus all native executables (including Swift and
-Objective-C), `Fib.class`, the `_fib_cython` extension, and `fib.wasm`. The
-remaining scripts require no compilation. Individual targets:
+universal `bin/fib`, plus all native executables (including Swift and
+Objective-C), `bin/Fib.class`, `bin/fib.wasm`, and the `_fib_cython` extension
+in `src/python/`. The remaining scripts require no compilation. Individual
+targets (each writes to `bin/`):
 
 ```sh
 make fib fib_c fib_rust fib_go fib_swift fib_objc
@@ -199,9 +205,10 @@ before starting; unselected implementations do not require their tools.
 
 `tools/asm_targets.py` normalizes OS/CPU names (for example, `Darwin` +
 `arm64` becomes `macos-arm64`) and maps registered targets to their assembly
-source. Currently the registry contains only `macos-arm64` (`fib.s`) and
-`macos-x86_64` (`fib_x86_64.s`). `make fib` assembles and links both slices,
-then combines them with `lipo`; launching `./fib` lets macOS choose the native
+source. Currently the registry contains only `macos-arm64`
+(`src/asm/fib_arm64.s`) and `macos-x86_64` (`src/asm/fib_x86_64.s`). `make fib`
+assembles and links both slices, then combines them with `lipo`; launching
+`./bin/fib` lets macOS choose the native
 slice. On Apple Silicon, the x86-64 slice can also run under Rosetta when it
 is available. Other OS/CPU pairs are identified but fail with a clear “no
 hand-written assembly backend registered” message until their source and build
@@ -214,17 +221,17 @@ implementation.
 Exactly one non-negative decimal index is required:
 
 ```sh
-./fib 10
-./fib_c 10
-./fib_rust 10
-./fib_go 10
-.venv/bin/python fib.py 10
-node fib.js 10
-java -cp . Fib 10
-./fib_swift 10
-./fib_objc 10
-.venv/bin/python fib_cython.py 10
-node fib_wasm.js 10
+./bin/fib 10
+./bin/fib_c 10
+./bin/fib_rust 10
+./bin/fib_go 10
+.venv/bin/python src/python/fib.py 10
+node src/js/fib.js 10
+java -cp bin Fib 10
+./bin/fib_swift 10
+./bin/fib_objc 10
+.venv/bin/python src/python/fib_cython.py 10
+node src/wasm/fib_wasm.js 10
 ```
 
 Each prints `55` plus a newline. `F(0) = 0`, `F(1) = 1`. Leading zeroes are
@@ -233,20 +240,20 @@ accepted; signs, whitespace, fractions, and non-ASCII digits are rejected.
 Results are not restricted to machine integer widths:
 
 ```sh
-java -cp . Fib 100
-./fib_swift 100
-./fib_objc 100
-.venv/bin/python fib_cython.py 100
+java -cp bin Fib 100
+./bin/fib_swift 100
+./bin/fib_objc 100
+.venv/bin/python src/python/fib_cython.py 100
 # Each prints: 354224848179261915075
 ```
 
 Save and compare large results:
 
 ```sh
-./fib 50000 > fibonacci-asm.txt
-node fib.js 50000 > fibonacci-node.txt
-./fib_swift 50000 > fibonacci-swift.txt
-./fib_objc 50000 > fibonacci-objc.txt
+./bin/fib 50000 > fibonacci-asm.txt
+node src/js/fib.js 50000 > fibonacci-node.txt
+./bin/fib_swift 50000 > fibonacci-swift.txt
+./bin/fib_objc 50000 > fibonacci-objc.txt
 cmp fibonacci-asm.txt fibonacci-node.txt
 cmp fibonacci-asm.txt fibonacci-swift.txt
 cmp fibonacci-asm.txt fibonacci-objc.txt
@@ -295,7 +302,8 @@ Unrecoverable OOM is not artificially fault-injected or claimed covered.
 make test
 ```
 
-This builds first and runs pytest, with discovery restricted to `tests/`.
+This builds every implementation and the warmed-kernel workers in
+`bin/arithmetic/` first, then runs pytest, with discovery restricted to `tests/`.
 The shared CLI contracts are parametrized by runtime and input, with named
 cases for base values, growth, random indices, malformed input and overflow.
 Session fixtures build each CLI test program once and isolate its temporary
@@ -337,8 +345,9 @@ tests run.
 
 Language-specific tests cover Rust, Go, Swift, Objective-C, Java, Node,
 Python, Cython, Numba and Wasm internals. Wasm also has Node host/module tests for actual bytecode
-execution and memory growth. Go tests use explicit files in scratch to avoid
-discovering C/ASM sources in this mixed folder. Benchmark tests reject
+execution and memory growth. Go tests copy `src/go/fib.go` and the contract
+test into a scratch package, since Go test files must share the package
+directory. Benchmark tests reject
 mismatches in each newly added implementation, failed commands, malformed
 options, and invalid sample reports.
 
@@ -385,8 +394,8 @@ first named median by the second (`asm_over_c`, etc.); above 1 means the
 second was faster. To use already-built artifacts:
 
 ```sh
-.venv/bin/python benchmark.py --indices 1000 10000 --runs 11
-.venv/bin/python benchmark.py --help
+.venv/bin/python bench/benchmark.py --indices 1000 10000 --runs 11
+.venv/bin/python bench/benchmark.py --help
 ```
 
 `--asm`, `--c`, `--rust`, `--go`, `--swift`, `--objc`, `--node`, and `--java`
@@ -561,7 +570,7 @@ For identical-source measurements across Python versions, see the separate
 Reproduce the focused rerun after `make setup` and `make cython`:
 
 ```sh
-BENCH_CYTHON_VERSION=3.3.2 .venv/bin/python benchmark.py \
+BENCH_CYTHON_VERSION=3.3.2 .venv/bin/python bench/benchmark.py \
   --implementations python cython --indices 1000 10000 50000 \
   --runs 11 --warmups 1 --json > benchmarks/python-3.15.json
 ```
@@ -581,7 +590,7 @@ tables above; raw samples are saved in
 Reproduce the comparison after `make setup`:
 
 ```sh
-.venv/bin/python python_versions_benchmark.py \
+.venv/bin/python bench/python_versions_benchmark.py \
   --output benchmarks/python-versions-new.json
 ```
 
@@ -613,10 +622,10 @@ release is 8.0.1, implementing Python 3.11.17. These are execution variants;
 the original eleven-entry benchmark remains the default.
 
 ```sh
-uv run --no-project --python pypy@3.11 python fib.py 100
-.venv/bin/python fib_numba.py 100
-.venv/bin/python benchmark.py --implementations pypy numba --indices 1000 10000
-.venv/bin/python arithmetic_benchmark.py --implementations pypy numba \
+uv run --no-project --python pypy@3.11 python src/python/fib.py 100
+.venv/bin/python src/python/fib_numba.py 100
+.venv/bin/python bench/benchmark.py --implementations pypy numba --indices 1000 10000
+.venv/bin/python bench/arithmetic_benchmark.py --implementations pypy numba \
   --indices 1000 10000 --runs 5 --warmups 3
 ```
 
@@ -638,7 +647,7 @@ Run the focused comparison of CPython, PyPy, Cython and Numba:
 
 ```sh
 make cython
-.venv/bin/python python_runtime_benchmark.py \
+.venv/bin/python bench/python_runtime_benchmark.py \
   --output benchmarks/python-runtimes-new.json
 ```
 
@@ -669,8 +678,8 @@ optional packages after using it.
 
 ```sh
 make fib_swift fib_objc
-./fib_swift 100
-./fib_objc 100
+./bin/fib_swift 100
+./bin/fib_objc 100
 ```
 
 These are CPU implementations with the same iterative decimal-buffer
@@ -691,7 +700,7 @@ make benchmark BENCH_ARGS='--implementations asm c rust swift objc --runs 5 --wa
 
 ```sh
 make fib.wasm
-node fib_wasm.js 100
+node src/wasm/fib_wasm.js 100
 ```
 
 Rust compiles the same explicit decimal-digit algorithm to the freestanding
@@ -740,7 +749,8 @@ assets under `dist/fib-lang-bench-0.1.0/` using the version in
 `pyproject.toml`:
 
 - A macOS archive for the build machine's architecture, containing all eleven
-  implementations and the required scripts, Java class and Wasm module.
+  implementations in the repository layout: compiled programs, Java class and
+  Wasm module in `bin/`, scripts and the Cython extension in `src/`.
 - A source archive made from the `HEAD` commit, including benchmark records
   and saved test results. Commit all source changes before running the command;
   the packager refuses uncommitted or untracked files.
@@ -776,8 +786,8 @@ release, and does not require GitHub CI.
 make clean
 ```
 
-Removes compiled executables (including `fib_swift` and `fib_objc`),
-`fib.wasm`, `Fib.class`, the generated Cython C file and extension. Preserves
+Removes `bin/` (all compiled programs and arithmetic workers) and the
+generated Cython C file and extension in `src/python/`. Preserves
 sources, `.venv`, build cache, tests, docs, and saved measurements.
 `.gitignore` excludes generated build artifacts and the local env.
 

@@ -23,7 +23,7 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "bench", "src/python"]
 addopts = "-ra --strict-markers"
 junit_family = "xunit2"
 markers = [

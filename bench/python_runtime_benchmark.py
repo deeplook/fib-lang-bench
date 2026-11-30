@@ -16,7 +16,8 @@ from arithmetic_benchmark import make_input, validate_worker_result
 from benchmark import artifact, default_pypy, index_value, positive_count, nonnegative_count, summarize
 from python_versions_benchmark import atomic_json, oracle
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+PY_SRC = ROOT / 'src/python'
 
 
 def main():
@@ -42,15 +43,16 @@ def main():
               'runs': args.runs, 'cli_warmups': args.cli_warmups, 'kernel_warmups': args.kernel_warmups,
               'method': 'Fresh CLI processes in seeded shuffled order; warmed preallocated kernels in persistent workers.',
               'numba_policy': 'CPU nopython; boundscheck enabled; cold disables disk cache; cached CLI primes its own cache; kernel compilation excluded.',
-              'sources': {name: artifact(ROOT/name) for name in ('fib.py','fib_cython.py','_fib_cython.pyx','fib_numba.py','fib_numba_kernel.py',
-                         'arithmetic/python_worker.py','arithmetic/cython_worker.py','arithmetic/numba_worker.py')},
+              'sources': {name: artifact(ROOT/name) for name in ('src/python/fib.py','src/python/fib_cython.py','src/python/_fib_cython.pyx',
+                         'src/python/fib_numba.py','src/python/fib_numba_kernel.py','bench/arithmetic/python_worker.py',
+                         'bench/arithmetic/cython_worker.py','bench/arithmetic/numba_worker.py')},
               'interpreters': {'cpython': artifact(Path(python)), 'pypy': artifact(Path(pypy))},
               'seed': 20261130, 'cli': [], 'arithmetic': [], 'execution_order': []}
-    extension = subprocess.check_output([python, '-c', 'import _fib_cython; print(_fib_cython.__file__)'], text=True).strip()
+    extension = subprocess.check_output([python, '-c', 'import _fib_cython; print(_fib_cython.__file__)'], cwd=PY_SRC, text=True).strip()
     report['cython_extension'] = artifact(Path(extension))
     worker_extension = subprocess.check_output([python, '-c',
         'import sys; sys.path.insert(0,sys.argv[1]); import _fib_cython; print(_fib_cython.__file__)',
-        str(ROOT/'arithmetic/bin/cython')], text=True).strip()
+        str(ROOT/'bin/arithmetic/cython')], text=True).strip()
     report['cython_worker_extension'] = artifact(Path(worker_extension))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     partial = args.output.with_suffix('.partial.json')
@@ -61,10 +63,10 @@ def main():
         settings.pop('NUMBA_DEBUG_CACHE', None)
         cold = dict(settings, FIB_NUMBA_CACHE='0', NUMBA_CACHE_DIR=str(work/'cold-cache'))
         cached = dict(settings, FIB_NUMBA_CACHE='1', NUMBA_CACHE_DIR=str(work/'warm-cache'))
-        commands = {'python': [python, str(ROOT/'fib.py')], 'pypy': [pypy, str(ROOT/'fib.py')],
-                    'cython': [python, str(ROOT/'fib_cython.py')],
-                    'numba_cold': [python, str(ROOT/'fib_numba.py')],
-                    'numba_cached': [python, str(ROOT/'fib_numba.py')]}
+        commands = {'python': [python, str(PY_SRC/'fib.py')], 'pypy': [pypy, str(PY_SRC/'fib.py')],
+                    'cython': [python, str(PY_SRC/'fib_cython.py')],
+                    'numba_cold': [python, str(PY_SRC/'fib_numba.py')],
+                    'numba_cached': [python, str(PY_SRC/'fib_numba.py')]}
         environments = {name: cached if name == 'numba_cached' else cold for name in commands}
         report['commands'] = commands
         start = time.perf_counter()
@@ -100,10 +102,10 @@ def main():
                         samples[name].append(elapsed); row['implementations'][name]=summarize(samples[name])
                         atomic_json(partial,report)
                         print('CLI F({}) {}/{} {}: {:.3f} ms'.format(n,trial+1,args.runs,name,elapsed),flush=True)
-        workers={'python':[python,str(ROOT/'arithmetic/python_worker.py')],
-                 'pypy':[pypy,str(ROOT/'arithmetic/python_worker.py')],
-                 'cython':[python,str(ROOT/'arithmetic/cython_worker.py')],
-                 'numba':[python,str(ROOT/'arithmetic/numba_worker.py')]}
+        workers={'python':[python,str(ROOT/'bench/arithmetic/python_worker.py')],
+                 'pypy':[pypy,str(ROOT/'bench/arithmetic/python_worker.py')],
+                 'cython':[python,str(ROOT/'bench/arithmetic/cython_worker.py')],
+                 'numba':[python,str(ROOT/'bench/arithmetic/numba_worker.py')]}
         for n in args.indices:
             expected,capacity=make_input(n)
             reference=work/'oracle'; reference.write_text(expected)

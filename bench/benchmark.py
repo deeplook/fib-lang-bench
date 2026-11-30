@@ -16,7 +16,10 @@ from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+BIN = ROOT / "bin"
+SRC = ROOT / "src"
+PY_SRC = SRC / "python"
 IMPLEMENTATIONS = ("asm", "c", "rust", "go", "swift", "objc", "python", "node", "java", "cython", "wasm")
 
 OPTIONAL_IMPLEMENTATIONS = ("pypy", "numba")
@@ -140,26 +143,26 @@ def benchmark(args):
     if "numba" in names:
         settings = {"FIB_NUMBA_CACHE": "0", "NUMBA_DISABLE_JIT": "0", "NUMBA_BOUNDSCHECK": "1"}
         artifacts["numba"]["environment"] = settings
-        artifacts["numba"]["dependencies"] = [artifact(ROOT / "fib_numba_kernel.py"), artifact(ROOT / "fib.py")]
+        artifacts["numba"]["dependencies"] = [artifact(PY_SRC / "fib_numba_kernel.py"), artifact(PY_SRC / "fib.py")]
         environments["numba"] = dict(os.environ, **settings)
-    if "cython" in names and paths["cython"] == ROOT / "fib_cython.py":
-        artifacts["cython"]["dependencies"] = [artifact(ROOT / "fib.py")]
+    if "cython" in names and paths["cython"] == PY_SRC / "fib_cython.py":
+        artifacts["cython"]["dependencies"] = [artifact(PY_SRC / "fib.py")]
     if "wasm" in names:
         module = args.wasm_module.resolve()
         artifacts["wasm"]["module"] = artifact(module)
-        artifacts["wasm"]["sources"] = [artifact(ROOT / "fib_wasm.rs")]
+        artifacts["wasm"]["sources"] = [artifact(SRC / "wasm/fib_wasm.rs")]
         artifacts["wasm"]["environment"] = {"FIB_WASM_MODULE": str(module)}
         environments["wasm"] = dict(os.environ, FIB_WASM_MODULE=str(module))
-        if paths["wasm"] == ROOT / "fib_wasm.js":
-            artifacts["wasm"]["dependencies"] = [artifact(ROOT / "fib.js")]
+        if paths["wasm"] == SRC / "wasm/fib_wasm.js":
+            artifacts["wasm"]["dependencies"] = [artifact(SRC / "js/fib.js")]
     if "cython" in names:
         probe = subprocess.run(
             [str(interpreter), "-c", "import _fib_cython; print(_fib_cython.__file__)"],
-            cwd=ROOT, text=True, capture_output=True, check=True, timeout=args.timeout,
+            cwd=PY_SRC, text=True, capture_output=True, check=True, timeout=args.timeout,
         )
         artifacts["cython"]["extension"] = artifact(Path(probe.stdout.strip()).resolve())
-        artifacts["cython"]["sources"] = [artifact(ROOT / "_fib_cython.pyx"),
-                                            artifact(ROOT / "setup_cython.py")]
+        artifacts["cython"]["sources"] = [artifact(PY_SRC / "_fib_cython.pyx"),
+                                            artifact(PY_SRC / "setup_cython.py")]
 
     def version(command):
         probe = subprocess.run(command, text=True, capture_output=True,
@@ -248,29 +251,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name, filename in (("asm", "fib"), ("c", "fib_c"), ("rust", "fib_rust"), ("go", "fib_go"),
                            ("swift", "fib_swift"), ("objc", "fib_objc")):
-        parser.add_argument(f"--{name}", type=Path, default=ROOT / filename,
-                            help=f"{name} executable (default: project {filename})")
+        parser.add_argument(f"--{name}", type=Path, default=BIN / filename,
+                            help=f"{name} executable (default: bin/{filename})")
     parser.add_argument("--python", type=Path, default=Path(sys.executable),
                         help="Python interpreter path (default: this script's interpreter)")
-    parser.add_argument("--python-script", type=Path, default=ROOT / "fib.py",
-                        help="pure-Python Fibonacci script (default: project fib.py)")
+    parser.add_argument("--python-script", type=Path, default=PY_SRC / "fib.py",
+                        help="pure-Python Fibonacci script (default: src/python/fib.py)")
     configured_node = os.environ.get("BENCH_NODE", "node")
     parser.add_argument("--node", type=Path,
                         default=Path(shutil.which(configured_node) or configured_node),
                         help="Node.js interpreter path (default: NODE from make, or node on PATH)")
-    parser.add_argument("--node-script", type=Path, default=ROOT / "fib.js",
-                        help="JavaScript Fibonacci source (default: project fib.js)")
+    parser.add_argument("--node-script", type=Path, default=SRC / "js/fib.js",
+                        help="JavaScript Fibonacci source (default: src/js/fib.js)")
     configured_java = os.environ.get("BENCH_JAVA", "java")
     parser.add_argument("--java", type=Path,
                         default=Path(shutil.which(configured_java) or configured_java),
                         help="Java launcher path (default: JAVA from make, or java on PATH)")
-    parser.add_argument("--java-class-dir", type=Path, default=ROOT,
+    parser.add_argument("--java-class-dir", type=Path, default=BIN,
                         help="directory containing precompiled Fib.class")
-    parser.add_argument("--cython-script", type=Path, default=ROOT / "fib_cython.py")
-    parser.add_argument("--wasm-script", type=Path, default=ROOT / "fib_wasm.js")
-    parser.add_argument("--wasm-module", type=Path, default=ROOT / "fib.wasm")
+    parser.add_argument("--cython-script", type=Path, default=PY_SRC / "fib_cython.py")
+    parser.add_argument("--wasm-script", type=Path, default=SRC / "wasm/fib_wasm.js")
+    parser.add_argument("--wasm-module", type=Path, default=BIN / "fib.wasm")
     parser.add_argument("--pypy", type=Path, default=default_pypy(), help="PyPy interpreter for the unchanged Python CLI")
-    parser.add_argument("--numba-script", type=Path, default=ROOT / "fib_numba.py")
+    parser.add_argument("--numba-script", type=Path, default=PY_SRC / "fib_numba.py")
     parser.add_argument("--implementations", nargs="+", choices=IMPLEMENTATIONS + OPTIONAL_IMPLEMENTATIONS,
                         help="benchmark only selected implementations (default: all eleven)")
     parser.add_argument("--indices", nargs="+", type=index_value,

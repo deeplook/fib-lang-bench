@@ -98,7 +98,7 @@ JIT or free-threaded interpreter is enabled in this run.
 Run from the checkout after `make setup`:
 
 ```sh
-.venv/bin/python python_versions_benchmark.py \
+.venv/bin/python bench/python_versions_benchmark.py \
   --output benchmarks/python-versions-new.json
 ```
 

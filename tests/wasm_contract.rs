@@ -1,4 +1,4 @@
-include!("../fib_wasm.rs");
+include!("../src/wasm/fib_wasm.rs");
 
 #[test]
 fn initialized_growth_and_failure() {

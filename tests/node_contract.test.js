@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseIndex, fibonacci, writeAll, main } = require('../fib.js');
+const { parseIndex, fibonacci, writeAll, main } = require('../src/js/fib.js');
 
 test('parses the full unsigned index range exactly', () => {
   assert.equal(parseIndex('18446744073709551615'), 18446744073709551615n);

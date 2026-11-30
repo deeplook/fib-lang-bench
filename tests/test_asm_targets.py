@@ -18,8 +18,8 @@ class AssemblyTargetTests(unittest.TestCase):
                 self.assertEqual(detect_target(*args), expected)
 
     def test_assembly_backend_registry_names_current_macos_sources(self):
-        self.assertEqual(assembly_source_for("macos-arm64"), "fib.s")
-        self.assertEqual(assembly_source_for("macos-x86_64"), "fib_x86_64.s")
+        self.assertEqual(assembly_source_for("macos-arm64"), "src/asm/fib_arm64.s")
+        self.assertEqual(assembly_source_for("macos-x86_64"), "src/asm/fib_x86_64.s")
         with self.assertRaisesRegex(RuntimeError, "no hand-written assembly backend"):
             assembly_source_for("linux-x86_64")
 

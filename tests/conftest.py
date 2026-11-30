@@ -13,6 +13,7 @@ import pytest
 from benchmark import default_pypy, executable_available
 
 ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT/'src'
 RUNTIMES = ('asm', 'asm-x86_64', 'c', 'rust', 'go', 'swift', 'objc',
             'python', 'node', 'java', 'cython', 'wasm', 'pypy', 'numba')
 OBJC_FLAGS = ('-O3', '-fobjc-arc', '-std=gnu11', '-Wall', '-Wextra', '-Werror',
@@ -65,27 +66,27 @@ def program_factory(tmp_path_factory):
                 if probe.returncode:
                     pytest.skip('x86-64 execution requires Rosetta on Apple Silicon')
                 architecture = 'x86_64'
-            source = 'fib.s' if architecture == 'arm64' else 'fib_x86_64.s'
-            build(['clang', '-arch', architecture, '-o', binary, ROOT/source])
+            source = 'fib_arm64.s' if architecture == 'arm64' else 'fib_x86_64.s'
+            build(['clang', '-arch', architecture, '-o', binary, SRC/'asm'/source])
             command = (str(binary),)
         elif name == 'c':
-            build(['clang', '-O3', '-std=c11', '-Wall', '-Wextra', '-Werror', '-o', binary, ROOT/'fib.c'])
+            build(['clang', '-O3', '-std=c11', '-Wall', '-Wextra', '-Werror', '-o', binary, SRC/'c/fib.c'])
             command = (str(binary),)
         elif name == 'rust':
-            build(['rustc', '--edition=2021', '-O', '-D', 'warnings', '-o', binary, ROOT/'fib.rs'])
+            build(['rustc', '--edition=2021', '-O', '-D', 'warnings', '-o', binary, SRC/'rust/fib.rs'])
             command = (str(binary),)
         elif name == 'go':
-            build(['go', 'build', '-o', binary, ROOT/'fib.go'])
+            build(['go', 'build', '-o', binary, SRC/'go/fib.go'])
             command = (str(binary),)
         elif name == 'swift':
-            build(['swiftc', '-parse-as-library', '-O', '-warnings-as-errors', ROOT/'fib.swift', '-o', binary])
+            build(['swiftc', '-parse-as-library', '-O', '-warnings-as-errors', SRC/'swift/fib.swift', '-o', binary])
             command = (str(binary),)
         elif name == 'objc':
-            build(['clang', *OBJC_FLAGS, ROOT/'fib_objc.m', '-o', binary])
+            build(['clang', *OBJC_FLAGS, SRC/'objc/fib_objc.m', '-o', binary])
             command = (str(binary),)
         elif name == 'java':
             build(['javac', '-Xlint:all', '-Werror', '-d', directory,
-                   ROOT/'Fib.java', ROOT/'tests/JavaContract.java'])
+                   SRC/'java/Fib.java', ROOT/'tests/JavaContract.java'])
             command = ('java', '-cp', str(directory), 'Fib')
         elif name in ('python', 'cython', 'numba'):
             if name == 'numba':
@@ -94,15 +95,15 @@ def program_factory(tmp_path_factory):
                 environment = dict(os.environ, FIB_NUMBA_CACHE='1', NUMBA_DISABLE_JIT='0',
                                    NUMBA_BOUNDSCHECK='1', NUMBA_CACHE_DIR=str(directory/'numba-cache'))
             script = {'python': 'fib.py', 'cython': 'fib_cython.py', 'numba': 'fib_numba.py'}[name]
-            command = (sys.executable, str(ROOT/script))
+            command = (sys.executable, str(SRC/'python'/script))
         elif name == 'pypy':
             interpreter = default_pypy()
             if not executable_available([str(interpreter)]):
                 pytest.skip('optional PyPy interpreter is not installed')
-            command = (str(interpreter), str(ROOT/'fib.py'))
+            command = (str(interpreter), str(SRC/'python/fib.py'))
         elif name in ('node', 'wasm'):
-            script = 'fib.js' if name == 'node' else 'fib_wasm.js'
-            command = ('node', str(ROOT/script))
+            script = 'js/fib.js' if name == 'node' else 'wasm/fib_wasm.js'
+            command = ('node', str(SRC/script))
         else:
             raise ValueError('unknown runtime: '+name)
         programs[name] = CliProgram(name, command, directory, architecture, environment)
@@ -124,11 +125,11 @@ def fault_cli(request, program_factory):
         wrapped = program.directory/'fault_fib.o'
         build(['clang', '-O3', '-std=c11', '-Wall', '-Wextra', '-Werror',
                '-Dmalloc=test_malloc', '-Drealloc=test_realloc', '-Dfree=test_free',
-               '-Dwrite=test_write', '-c', ROOT/'fib.c', '-o', wrapped])
+               '-Dwrite=test_write', '-c', SRC/'c/fib.c', '-o', wrapped])
         link_flags = []
     else:
-        source_name = 'fib.s' if program.architecture == 'arm64' else 'fib_x86_64.s'
-        source = (ROOT/source_name).read_text()
+        source_name = 'fib_arm64.s' if program.architecture == 'arm64' else 'fib_x86_64.s'
+        source = (SRC/'asm'/source_name).read_text()
         instruction = 'bl' if program.architecture == 'arm64' else 'callq'
         for symbol in ('malloc', 'realloc', 'free', 'write'):
             source = source.replace(f'{instruction} _{symbol}\n', f'{instruction} _test_{symbol}\n')
@@ -164,12 +165,12 @@ def native_contract_factory(program_factory):
         elif name == 'go':
             source = program.directory/'fib.go'
             tests = program.directory/'go_contract_test.go'
-            shutil.copy2(ROOT/'fib.go', source)
+            shutil.copy2(SRC/'go/fib.go', source)
             shutil.copy2(ROOT/'tests/go_contract_test.go', tests)
             command = ('go', 'test', '-v', str(source), str(tests))
         elif name == 'swift':
             build(['swiftc', '-parse-as-library', '-O', '-warnings-as-errors', '-D', 'FIB_TESTING',
-                   ROOT/'fib.swift', ROOT/'tests/swift_contract.swift', '-o', binary])
+                   SRC/'swift/fib.swift', ROOT/'tests/swift_contract.swift', '-o', binary])
             command = (str(binary),)
         elif name == 'objc':
             build(['clang', *OBJC_FLAGS, '-DFIB_TESTING=1', ROOT/'tests/objc_contract.m', '-o', binary])

@@ -1,4 +1,4 @@
-include!("../fib.rs");
+include!("../src/rust/fib.rs");
 
 #[cfg(test)]
 mod contracts {

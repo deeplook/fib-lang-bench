@@ -21,14 +21,14 @@ class UniversalAssemblyTests(unittest.TestCase):
 
     def test_binary_contains_both_supported_macos_architectures(self):
         result = subprocess.run(
-            ["lipo", "-archs", str(ROOT / "fib")],
+            ["lipo", "-archs", str(ROOT / "bin/fib")],
             text=True, capture_output=True, check=True,
         )
         self.assertEqual(set(result.stdout.split()), {"arm64", "x86_64"})
 
     def test_default_launch_uses_a_runnable_native_slice(self):
         result = subprocess.run(
-            [str(ROOT / "fib"), "1000"],
+            [str(ROOT / "bin/fib"), "1000"],
             text=True, capture_output=True, timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -45,7 +45,7 @@ class UniversalAssemblyTests(unittest.TestCase):
                 if can_run.returncode != 0:
                     continue
                 result = subprocess.run(
-                    ["arch", f"-{arch}", str(ROOT / "fib"), "1000"],
+                    ["arch", f"-{arch}", str(ROOT / "bin/fib"), "1000"],
                     text=True, capture_output=True, timeout=30,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)

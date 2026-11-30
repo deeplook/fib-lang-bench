@@ -6,14 +6,14 @@ import sys
 import tempfile
 import unittest
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.set_int_max_str_digits(0)
 
 class ManagedWorkers(unittest.TestCase):
     def test_workers(self):
-        commands = [[str(ROOT / 'arithmetic/bin/go')],
-                    ['java', '-cp', str(ROOT / 'arithmetic/bin/java'), 'FibArithmetic'],
-                    [str(ROOT / 'arithmetic/bin/swift')]]
+        commands = [[str(ROOT / 'bin/arithmetic/go')],
+                    ['java', '-cp', str(ROOT / 'bin/arithmetic/java'), 'FibArithmetic'],
+                    [str(ROOT / 'bin/arithmetic/swift')]]
         with tempfile.TemporaryDirectory(dir=pathlib.Path.home()/'.hermes/cache/scratch') as tmp:
             oracle = pathlib.Path(tmp)/'oracle'
             for n in (0, 1, 2, 1000, 10000, 50000):

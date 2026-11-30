@@ -46,7 +46,7 @@ class NumbaContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             expected = Path(directory) / 'oracle'
             expected.write_bytes(oracle(1000))
-            command = [sys.executable, str(ROOT/'arithmetic/numba_worker.py'), '1000', '256', '2', '0', str(expected)]
+            command = [sys.executable, str(ROOT/'bench/arithmetic/numba_worker.py'), '1000', '256', '2', '0', str(expected)]
             result = subprocess.run(command, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stderr)
             data = json.loads(result.stdout)

@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src" / "python"))
 
 
 def oracle(n):
@@ -88,7 +88,7 @@ class CythonContractTests(unittest.TestCase):
                                      (['-1'], 1, b'', b'error: expected a non-negative integer\n'),
                                      ([], 1, b'', b'Usage: fib INTEGER (non-negative)\n')]:
             with self.subTest(args=args):
-                run = subprocess.run([sys.executable, str(ROOT / 'fib_cython.py')] + args,
+                run = subprocess.run([sys.executable, str(ROOT / 'src/python/fib_cython.py')] + args,
                                      capture_output=True, timeout=10)
                 self.assertEqual((run.returncode, run.stdout, run.stderr), (code, out, err))
 

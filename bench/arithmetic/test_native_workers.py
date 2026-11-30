@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.set_int_max_str_digits(0)
 
 class NativeWorkers(unittest.TestCase):
@@ -15,7 +15,7 @@ class NativeWorkers(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=Path.home()/'.hermes/cache/scratch') as temp:
             oracle = Path(temp)/'oracle'
             for name in ('asm', 'c', 'objc'):
-                binary = ROOT/'arithmetic/bin'/name
+                binary = ROOT/'bin/arithmetic'/name
                 self.assertTrue(binary.exists(), f'missing arithmetic worker: {name}')
                 for n in (0, 1, 2, 1000, 10000, 50000):
                     a, b = 0, 1

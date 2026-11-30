@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const host = require('../fib_wasm.js');
-const wasmPath = path.join(__dirname, '..', 'fib.wasm');
+const host = require('../src/wasm/fib_wasm.js');
+const wasmPath = path.join(__dirname, '..', 'bin', 'fib.wasm');
 function oracle(n) {
   let a = 0n, b = 1n;
   for (let i = 0; i < n; i++) [a, b] = [b, a + b];
@@ -42,13 +42,13 @@ test('CLI contract and real subprocess output', () => {
   }
   assert.equal(invoke(['18446744073709551616']).out[2], 'error: integer index is too large\n');
   assert.equal(invoke(['0007']).out[1], '13\n');
-  const run = spawnSync(process.execPath, [path.join(__dirname, '..', 'fib_wasm.js'), '50000'], { encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [path.join(__dirname, '..', 'src', 'wasm', 'fib_wasm.js'), '50000'], { encoding: 'utf8' });
   assert.equal(run.status, 0);
   assert.equal(run.stderr, '');
   assert.equal(run.stdout, oracle(50000));
 });
 test('environment selects module without changing CLI arguments', () => {
-  const cli = path.join(__dirname, '..', 'fib_wasm.js');
+  const cli = path.join(__dirname, '..', 'src', 'wasm', 'fib_wasm.js');
   const missing = spawnSync(process.execPath, [cli, '7'], {
     encoding: 'utf8', env: { ...process.env, FIB_WASM_MODULE: `${wasmPath}.missing` }
   });
