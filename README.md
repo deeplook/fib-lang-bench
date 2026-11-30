@@ -139,7 +139,9 @@ Python build dependencies are declared in the `build` group and pytest in
 the `test` group in `pyproject.toml`, resolved in the checked-in `uv.lock`.
 Setup syncs both groups. Cython and setuptools are build tools; pytest is a
 test-only dependency. The normal Python CLI needs no external packages.
-Optional Numba dependencies are in the separate `accelerators` group. After
+Optional Numba dependencies are in the separate `accelerators` group.
+Matplotlib for the charts is in the `docs` group; `make charts` installs it
+and regenerates `docs/images/` from the saved benchmark records. After
 changing a group, run `uv lock`; `make setup` enforces the committed lock.
 
 ## Getting started
@@ -412,30 +414,27 @@ Saved baselines are preserved in `benchmarks/`: `baseline.json` (ASM/C),
 comparison). Historical artifacts are retained unchanged even when a runnable
 implementation is removed. `cpu-comparison.json` records a focused
 ASM/C/Rust/Swift/Objective-C/JavaScript/Wasm run. `python-3.15.json` contains
-the latest focused Python/Cython CLI measurements and supersedes their 3.9.6
-rows in `all-implementations.json` for the tables below. Refer to each
+a focused Python/Cython rerun on 3.15.2. `all-implementations-2026-12-01.json`
+is the current single-session run of all eleven entries used in the tables
+below. Refer to each
 artifact's actual run counts, interpreter paths, versions, and hashes rather
 than combining rows from different runs into one fresh result.
 
 <!-- benchmark-results:start -->
 ## Measured benchmark results
 
-Python and Cython rows use Python 3.15.2 from a separate focused rerun; all
-other rows retain the original full-run measurements. Cross-run ratios to
-assembly are approximate comparisons, not measurements from one session.
+All rows come from one full run with Python 3.15.2.
 
-- **Original full-run start (UTC):** `2026-11-29T22:31:30.059830+00:00`.
-- **Machine:** Apple M4; `arm64`; `macOS-27.0.1-arm64-arm-64bit`.
+- **Start (UTC):** `2026-11-30T23:09:11.231270+00:00`.
+- **Machine:** Apple M4; `arm64`; `macOS-27.0.1-arm64-arm-64bit-Mach-O`.
 - **Method:** End-to-end subprocess wall time; stdout to /dev/null; rotating order.
 - **Trials:** 11 measured runs and 1 unmeasured warmup per implementation/index;
   rotating invocation order. Outputs were checked byte-for-byte before timing.
 - **Workload:** CPU-only iterative Fibonacci with decimal-digit buffers for every row.
-- **Results:** 209 digits at index 1,000; 2090 at 10,000; 10450 at 50,000.
-- **Original record:** [all-implementations.json](benchmarks/all-implementations.json)
-  preserves the full run, including the superseded Python 3.9.6 results.
-- **Python 3.15 rerun:** [python-3.15.json](benchmarks/python-3.15.json), started
-  `2026-11-30T13:03:40.798945+00:00`; Python and Cython only.
-  Both records include raw samples, ranges, versions and artifact hashes.
+- **Results:** 209 digits at index 1,000; 2,090 at 10,000; 10,450 at 50,000.
+- **Record:** [all-implementations-2026-12-01.json](benchmarks/all-implementations-2026-12-01.json)
+  includes raw samples, ranges, versions and artifact hashes. Earlier records
+  remain in `benchmarks/` unchanged.
 
 ### Median elapsed time
 
@@ -444,17 +443,17 @@ index-50,000 median by assembly's median (assembly = 1.00x).
 
 | Implementation | F(1,000), ms | F(10,000), ms | F(50,000), ms | Time / ASM at 50,000 |
 | --- | ---: | ---: | ---: | ---: |
-| Assembly (ARM64) | 6.797 | 27.293 | 527.356 | 1.00x |
-| C | 5.708 | 26.734 | 541.596 | 1.03x |
-| Rust (native) | 5.971 | 31.716 | 670.854 | 1.27x |
-| Go | 6.749 | 33.183 | 681.641 | 1.29x |
-| Swift | 6.884 | 38.287 | 801.519 | 1.52x |
-| Objective-C | 9.184 | 30.667 | 551.195 | 1.05x |
-| Python (decimal digits) | 36.937 | 1347.559 | 33149.938 | 62.86x |
-| JavaScript (Node.js) | 178.003 | 264.072 | 2338.284 | 4.43x |
-| Java | 88.721 | 157.539 | 2126.424 | 4.03x |
-| Cython | 26.995 | 110.410 | 1945.029 | 3.69x |
-| WebAssembly (Rust / Node.js) | 184.037 | 234.441 | 1628.472 | 3.09x |
+| Assembly (ARM64) | 5.754 | 26.123 | 522.618 | 1.00x |
+| C | 4.520 | 26.809 | 542.510 | 1.04x |
+| Rust (native) | 4.631 | 30.944 | 671.129 | 1.28x |
+| Go | 5.679 | 32.179 | 679.985 | 1.30x |
+| Swift | 4.670 | 36.424 | 797.346 | 1.53x |
+| Objective-C | 7.280 | 29.495 | 547.629 | 1.05x |
+| Python (decimal digits) | 38.537 | 1345.218 | 33155.856 | 63.44x |
+| JavaScript (Node.js) | 164.805 | 267.108 | 2391.072 | 4.58x |
+| Java | 77.477 | 150.399 | 2163.180 | 4.14x |
+| Cython | 28.398 | 104.418 | 1943.855 | 3.72x |
+| WebAssembly (Rust / Node.js) | 177.980 | 220.042 | 1600.471 | 3.06x |
 
 <details>
 <summary>Minimum, median and maximum for every measured entry</summary>
@@ -463,49 +462,49 @@ index-50,000 median by assembly's median (assembly = 1.00x).
 
 | Implementation | Min, ms | Median, ms | Max, ms |
 | --- | ---: | ---: | ---: |
-| Assembly (ARM64) | 6.185 | 6.797 | 7.887 |
-| C | 4.845 | 5.708 | 6.712 |
-| Rust (native) | 5.144 | 5.971 | 7.400 |
-| Go | 6.375 | 6.749 | 24.155 |
-| Swift | 5.361 | 6.884 | 8.606 |
-| Objective-C | 7.868 | 9.184 | 14.378 |
-| Python (decimal digits) | 35.940 | 36.937 | 44.991 |
-| JavaScript (Node.js) | 158.490 | 178.003 | 207.105 |
-| Java | 79.518 | 88.721 | 104.043 |
-| Cython | 24.724 | 26.995 | 36.503 |
-| WebAssembly (Rust / Node.js) | 172.746 | 184.037 | 340.585 |
+| Assembly (ARM64) | 5.335 | 5.754 | 7.432 |
+| C | 4.035 | 4.520 | 5.992 |
+| Rust (native) | 4.178 | 4.631 | 19.127 |
+| Go | 5.440 | 5.679 | 8.040 |
+| Swift | 4.231 | 4.670 | 12.759 |
+| Objective-C | 6.657 | 7.280 | 17.618 |
+| Python (decimal digits) | 36.441 | 38.537 | 51.461 |
+| JavaScript (Node.js) | 158.838 | 164.805 | 180.781 |
+| Java | 70.361 | 77.477 | 118.472 |
+| Cython | 27.980 | 28.398 | 39.616 |
+| WebAssembly (Rust / Node.js) | 164.025 | 177.980 | 206.942 |
 
 #### F(10,000) — 2,090 digits
 
 | Implementation | Min, ms | Median, ms | Max, ms |
 | --- | ---: | ---: | ---: |
-| Assembly (ARM64) | 24.985 | 27.293 | 29.377 |
-| C | 25.413 | 26.734 | 28.548 |
-| Rust (native) | 30.579 | 31.716 | 36.901 |
-| Go | 32.066 | 33.183 | 45.044 |
-| Swift | 36.137 | 38.287 | 61.144 |
-| Objective-C | 28.974 | 30.667 | 35.036 |
-| Python (decimal digits) | 1308.419 | 1347.559 | 1408.439 |
-| JavaScript (Node.js) | 249.800 | 264.072 | 384.848 |
-| Java | 148.536 | 157.539 | 288.495 |
-| Cython | 102.328 | 110.410 | 325.917 |
-| WebAssembly (Rust / Node.js) | 219.093 | 234.441 | 345.126 |
+| Assembly (ARM64) | 24.689 | 26.123 | 27.251 |
+| C | 24.605 | 26.809 | 27.875 |
+| Rust (native) | 30.172 | 30.944 | 34.304 |
+| Go | 31.314 | 32.179 | 37.118 |
+| Swift | 35.481 | 36.424 | 40.902 |
+| Objective-C | 28.145 | 29.495 | 37.145 |
+| Python (decimal digits) | 1292.372 | 1345.218 | 1354.588 |
+| JavaScript (Node.js) | 253.472 | 267.108 | 281.517 |
+| Java | 142.068 | 150.399 | 170.083 |
+| Cython | 101.391 | 104.418 | 107.463 |
+| WebAssembly (Rust / Node.js) | 215.873 | 220.042 | 237.043 |
 
 #### F(50,000) — 10,450 digits
 
 | Implementation | Min, ms | Median, ms | Max, ms |
 | --- | ---: | ---: | ---: |
-| Assembly (ARM64) | 522.508 | 527.356 | 537.017 |
-| C | 539.226 | 541.596 | 575.014 |
-| Rust (native) | 664.136 | 670.854 | 685.314 |
-| Go | 677.953 | 681.641 | 690.790 |
-| Swift | 797.736 | 801.519 | 834.920 |
-| Objective-C | 545.578 | 551.195 | 577.766 |
-| Python (decimal digits) | 32562.027 | 33149.938 | 34043.719 |
-| JavaScript (Node.js) | 2307.350 | 2338.284 | 2402.070 |
-| Java | 2027.694 | 2126.424 | 2276.035 |
-| Cython | 1924.419 | 1945.029 | 1966.768 |
-| WebAssembly (Rust / Node.js) | 1519.747 | 1628.472 | 1702.197 |
+| Assembly (ARM64) | 520.621 | 522.618 | 530.281 |
+| C | 538.763 | 542.510 | 561.547 |
+| Rust (native) | 663.388 | 671.129 | 679.606 |
+| Go | 675.901 | 679.985 | 697.837 |
+| Swift | 793.784 | 797.346 | 810.439 |
+| Objective-C | 546.599 | 547.629 | 557.673 |
+| Python (decimal digits) | 32869.775 | 33155.856 | 33328.131 |
+| JavaScript (Node.js) | 2377.625 | 2391.072 | 2424.045 |
+| Java | 2072.831 | 2163.180 | 2438.747 |
+| Cython | 1938.447 | 1943.855 | 1960.696 |
+| WebAssembly (Rust / Node.js) | 1445.892 | 1600.471 | 1635.717 |
 
 </details>
 
@@ -533,16 +532,19 @@ instantiating the prebuilt module. Warmup processes do not preserve JIT state
 for measured processes. Small-input timings are especially sensitive to
 startup overhead and system noise. No GPU is used.
 
-Run a new full comparison using the current Python 3.15 environment (the
-original full record used Python 3.9.6; the focused rerun command is below):
+Reproduce the full run (about ten minutes on the measured Apple M4):
 
 ```sh
-make -s benchmark BENCH_ARGS='--runs 11 --warmups 1 --json'
+make -s benchmark BENCH_ARGS='--runs 11 --warmups 1 --json' > benchmarks/all-implementations-new.json
 ```
 
 ### Python 3.15 versus the previous 3.9.6 results
 
-Medians below compare the focused rerun with the archived full run.
+Medians below compare the focused Python 3.15.2 rerun
+([python-3.15.json](benchmarks/python-3.15.json)) with the archived 3.9.6 full
+run ([all-implementations.json](benchmarks/all-implementations.json)). The
+single full run above agrees with the focused rerun to within 0.2% at
+F(50,000).
 
 | Implementation | Index | Python 3.9.6, ms | Python 3.15.2, ms | Change |
 | --- | ---: | ---: | ---: | ---: |

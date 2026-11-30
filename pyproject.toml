@@ -17,6 +17,9 @@ accelerators = [
 test = [
     "pytest==9.2.0",
 ]
+docs = [
+    "matplotlib==3.11.2",
+]
 
 [tool.uv]
 package = false

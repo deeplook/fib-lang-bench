@@ -20,14 +20,14 @@ LABELS = {
     'cython': 'Cython / 3.3.2', 'wasm': 'WebAssembly / Node.js',
 }
 
+CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01.json'
+
 
 def main():
-    original = json.loads((ROOT / 'benchmarks/all-implementations.json').read_text())
-    focused = json.loads((ROOT / 'benchmarks/python-3.15.json').read_text())
-    old = next(r for r in original['results'] if r['n'] == 50000)
-    new = next(r for r in focused['results'] if r['n'] == 50000)
-    values = {name: (new if name in ('python', 'cython') else old)[name]['median_ms'] / 1000
-              for name in LABELS}
+    # One single-session run of all eleven base implementations.
+    record = json.loads((ROOT / CROSS_LANGUAGE_RECORD).read_text())
+    row = next(r for r in record['results'] if r['n'] == 50000)
+    values = {name: row[name]['median_ms'] / 1000 for name in LABELS}
     labels = dict(LABELS)
     runtime_path = ROOT / 'benchmarks/python-runtimes.json'
     if runtime_path.exists():

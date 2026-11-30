@@ -35,6 +35,16 @@ class ToolchainPreflightTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_successful_preflights_keep_stdout_clean_for_json(self):
+        # `make -s benchmark BENCH_ARGS=--json > file` must produce valid JSON.
+        result = subprocess.run(
+            ["make", "-s", "check-runtime-toolchain", "check-build-toolchain", "check-asm-host"],
+            cwd=ROOT, text=True, capture_output=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("preflight passed", result.stderr)
+
     def test_missing_runtime_is_checked_only_for_runtime_profile(self):
         build = subprocess.run(
             ["make", "check-build-toolchain", "NODE=hermes-missing-node-for-test"],

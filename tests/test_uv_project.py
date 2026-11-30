@@ -27,6 +27,17 @@ class UvProjectSetupTests(unittest.TestCase):
         for line in syncs:
             self.assertIn("--locked --inexact --group build --group test", line)
 
+    def test_charts_use_pinned_docs_group_and_keep_optional_packages(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+        self.assertEqual(project["dependency-groups"]["docs"], ["matplotlib==3.11.2"])
+        result = subprocess.run(
+            ["make", "-n", "charts"],
+            cwd=ROOT, text=True, capture_output=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--locked --inexact --group build --group test --group docs", result.stdout)
+        self.assertIn("tools/render_benchmark_chart.py", result.stdout)
+
     def test_project_dependencies_are_build_only_and_remain_pinned(self):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())
         self.assertEqual(project["project"]["dependencies"], [])

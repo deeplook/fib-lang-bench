@@ -64,7 +64,7 @@ def main(argv=None):
         if "PYTHON" in {name for name, _ in missing}:
             print("For PYTHON, run `make setup` to create the project environment first.", file=sys.stderr)
         return 1
-    print("Toolchain preflight passed ({}).".format(profile))
+    print("Toolchain preflight passed ({}).".format(profile), file=sys.stderr)
     return 0
 
 

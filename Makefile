@@ -73,6 +73,13 @@ setup-accelerators: check-setup-toolchain
 	$(UV) sync --project . --locked --group build --group test --group accelerators --python "$(BOOTSTRAP_PYTHON)"
 	$(UV) python install pypy@3.11
 
+# Render docs/images/*.svg|png from the saved benchmark records.
+# --inexact keeps optional packages (e.g. the accelerators group) installed.
+.PHONY: charts
+charts: check-setup-toolchain
+	$(UV) sync --project . --locked --inexact --group build --group test --group docs --python "$(BOOTSTRAP_PYTHON)"
+	$(PYTHON) tools/render_benchmark_chart.py
+
 # Like setup, but --inexact keeps optional packages (e.g. the accelerators group).
 .PHONY: release-env
 release-env: check-setup-toolchain

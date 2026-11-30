@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     except RuntimeError as exc:
         print(f"Assembly target error: {exc}", file=sys.stderr)
         return 2
-    print(f"Assembly target supported: {target} (universal macOS binary)")
+    print(f"Assembly target supported: {target} (universal macOS binary)", file=sys.stderr)
     return 0
 
 
