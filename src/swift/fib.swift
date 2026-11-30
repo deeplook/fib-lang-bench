@@ -57,14 +57,16 @@ func fibonacci(_ index: UInt64) throws -> [UInt8] {
             sum.append(contentsOf: repeatElement(0, count: next - capacity))
             capacity = next
         }
-        var carry: UInt8 = 0
+        // Sum in UInt32 like C's `unsigned`: a UInt8 sum adds a wrap-around
+        // mask to the loop-carried carry chain and costs ~20% (see README).
+        var carry: UInt32 = 0
         for i in 0..<length {
-            let value = carry + (i < aLength ? a[i] : 0) + (i < bLength ? b[i] : 0)
+            let value = carry + (i < aLength ? UInt32(a[i]) : 0) + (i < bLength ? UInt32(b[i]) : 0)
             carry = value >= 10 ? 1 : 0
-            sum[i] = value - (carry != 0 ? 10 : 0)
+            sum[i] = UInt8(truncatingIfNeeded: value - (carry != 0 ? 10 : 0))
         }
         if carry != 0 {
-            sum[length] = carry
+            sum[length] = 1
             length += 1
         }
         swap(&a, &b)

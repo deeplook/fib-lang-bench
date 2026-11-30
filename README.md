@@ -79,7 +79,10 @@ All eleven versions use the same iterative algorithm and representation: three
 rotating little-endian base-10 digit buffers, 32-byte initial capacity,
 doubling growth. Python's explicit version uses `bytearray`; JavaScript uses
 `Uint8Array`; Java uses `byte[]`; Cython uses typed C loops/memoryviews over
-bytearrays with bounds checks enabled. JavaScript uses `BigInt` only for the
+bytearrays with bounds checks enabled. Digits are stored one per byte, but
+each digit sum and carry is computed in at least 32 bits in every
+implementation, as C's `unsigned` does (see [Effect of the 32-bit digit
+sum](#effect-of-the-32-bit-digit-sum)). JavaScript uses `BigInt` only for the
 uint64 **index**, not the Fibonacci values. No external bigint libraries are
 used.
 
@@ -414,9 +417,10 @@ Saved baselines are preserved in `benchmarks/`: `baseline.json` (ASM/C),
 comparison). Historical artifacts are retained unchanged even when a runnable
 implementation is removed. `cpu-comparison.json` records a focused
 ASM/C/Rust/Swift/Objective-C/JavaScript/Wasm run. `python-3.15.json` contains
-a focused Python/Cython rerun on 3.15.2. `all-implementations-2026-12-01.json`
+a focused Python/Cython rerun on 3.15.2. `all-implementations-2026-12-01-u32.json`
 is the current single-session run of all eleven entries used in the tables
-below. Refer to each
+below; `all-implementations-2026-12-01.json` is the same run before Rust, Go,
+Swift and Wasm switched to a 32-bit digit sum. Refer to each
 artifact's actual run counts, interpreter paths, versions, and hashes rather
 than combining rows from different runs into one fresh result.
 
@@ -425,14 +429,14 @@ than combining rows from different runs into one fresh result.
 
 All rows come from one full run with Python 3.15.2.
 
-- **Start (UTC):** `2026-11-30T23:09:11.231270+00:00`.
+- **Start (UTC):** `2026-11-30T23:40:34.949810+00:00`.
 - **Machine:** Apple M4; `arm64`; `macOS-27.0.1-arm64-arm-64bit-Mach-O`.
 - **Method:** End-to-end subprocess wall time; stdout to /dev/null; rotating order.
 - **Trials:** 11 measured runs and 1 unmeasured warmup per implementation/index;
   rotating invocation order. Outputs were checked byte-for-byte before timing.
 - **Workload:** CPU-only iterative Fibonacci with decimal-digit buffers for every row.
 - **Results:** 209 digits at index 1,000; 2,090 at 10,000; 10,450 at 50,000.
-- **Record:** [all-implementations-2026-12-01.json](benchmarks/all-implementations-2026-12-01.json)
+- **Record:** [all-implementations-2026-12-01-u32.json](benchmarks/all-implementations-2026-12-01-u32.json)
   includes raw samples, ranges, versions and artifact hashes. Earlier records
   remain in `benchmarks/` unchanged.
 
@@ -443,17 +447,41 @@ index-50,000 median by assembly's median (assembly = 1.00x).
 
 | Implementation | F(1,000), ms | F(10,000), ms | F(50,000), ms | Time / ASM at 50,000 |
 | --- | ---: | ---: | ---: | ---: |
-| Assembly (ARM64) | 5.754 | 26.123 | 522.618 | 1.00x |
-| C | 4.520 | 26.809 | 542.510 | 1.04x |
-| Rust (native) | 4.631 | 30.944 | 671.129 | 1.28x |
-| Go | 5.679 | 32.179 | 679.985 | 1.30x |
-| Swift | 4.670 | 36.424 | 797.346 | 1.53x |
-| Objective-C | 7.280 | 29.495 | 547.629 | 1.05x |
-| Python (decimal digits) | 38.537 | 1345.218 | 33155.856 | 63.44x |
-| JavaScript (Node.js) | 164.805 | 267.108 | 2391.072 | 4.58x |
-| Java | 77.477 | 150.399 | 2163.180 | 4.14x |
-| Cython | 28.398 | 104.418 | 1943.855 | 3.72x |
-| WebAssembly (Rust / Node.js) | 177.980 | 220.042 | 1600.471 | 3.06x |
+| Assembly (ARM64) | 5.343 | 25.007 | 522.773 | 1.00x |
+| C | 4.195 | 25.565 | 539.168 | 1.03x |
+| Rust (native) | 4.373 | 25.658 | 544.834 | 1.04x |
+| Go | 5.316 | 27.825 | 560.174 | 1.07x |
+| Swift | 4.478 | 31.864 | 644.706 | 1.23x |
+| Objective-C | 6.769 | 30.984 | 548.335 | 1.05x |
+| Python (decimal digits) | 36.787 | 1348.661 | 33104.604 | 63.33x |
+| JavaScript (Node.js) | 161.442 | 271.571 | 2382.684 | 4.56x |
+| Java | 74.507 | 146.765 | 2142.460 | 4.10x |
+| Cython | 28.271 | 104.705 | 1950.558 | 3.73x |
+| WebAssembly (Rust / Node.js) | 165.125 | 219.433 | 1495.243 | 2.86x |
+
+### Effect of the 32-bit digit sum
+
+Rust, Go, Swift and the Rust-built Wasm module originally added digits in 8-bit
+types (`u8`, `byte`, `UInt8`), while assembly, C and Objective-C used 32-bit
+registers or `unsigned`. Wrapping an 8-bit sum adds a mask to the carry that
+every digit depends on, so each digit waits one extra instruction. Widening
+only the sum and carry to 32 bits (digits are still stored one per byte, and
+all bounds and overflow checks remain) changed F(50,000) medians as follows.
+The 8-bit run is kept as
+[all-implementations-2026-12-01.json](benchmarks/all-implementations-2026-12-01.json);
+unchanged implementations moved by at most 1.0%.
+
+| Implementation | 8-bit sum, ms | 32-bit sum, ms | Change | Time / ASM, 8-bit → 32-bit |
+| --- | ---: | ---: | ---: | ---: |
+| Rust (native) | 671.129 | 544.834 | -18.8% | 1.28x → 1.04x |
+| Go | 679.985 | 560.174 | -17.6% | 1.30x → 1.07x |
+| Swift | 797.346 | 644.706 | -19.1% | 1.53x → 1.23x |
+| WebAssembly (Rust / Node.js) | 1600.471 | 1495.243 | -6.6% | 3.06x → 2.86x |
+
+Removing Rust's bounds checks with `unsafe` code made no measurable difference;
+the checks are always-correct branches outside the carry chain. Swift's
+remaining gap comes from its runtime overflow and bounds checks, which the
+CLI keeps.
 
 <details>
 <summary>Minimum, median and maximum for every measured entry</summary>
@@ -462,49 +490,49 @@ index-50,000 median by assembly's median (assembly = 1.00x).
 
 | Implementation | Min, ms | Median, ms | Max, ms |
 | --- | ---: | ---: | ---: |
-| Assembly (ARM64) | 5.335 | 5.754 | 7.432 |
-| C | 4.035 | 4.520 | 5.992 |
-| Rust (native) | 4.178 | 4.631 | 19.127 |
-| Go | 5.440 | 5.679 | 8.040 |
-| Swift | 4.231 | 4.670 | 12.759 |
-| Objective-C | 6.657 | 7.280 | 17.618 |
-| Python (decimal digits) | 36.441 | 38.537 | 51.461 |
-| JavaScript (Node.js) | 158.838 | 164.805 | 180.781 |
-| Java | 70.361 | 77.477 | 118.472 |
-| Cython | 27.980 | 28.398 | 39.616 |
-| WebAssembly (Rust / Node.js) | 164.025 | 177.980 | 206.942 |
+| Assembly (ARM64) | 4.696 | 5.343 | 5.749 |
+| C | 3.996 | 4.195 | 5.440 |
+| Rust (native) | 4.151 | 4.373 | 4.860 |
+| Go | 5.079 | 5.316 | 5.523 |
+| Swift | 4.266 | 4.478 | 5.702 |
+| Objective-C | 6.561 | 6.769 | 8.838 |
+| Python (decimal digits) | 36.057 | 36.787 | 37.492 |
+| JavaScript (Node.js) | 159.373 | 161.442 | 171.583 |
+| Java | 69.144 | 74.507 | 103.012 |
+| Cython | 26.512 | 28.271 | 33.919 |
+| WebAssembly (Rust / Node.js) | 162.453 | 165.125 | 175.657 |
 
 #### F(10,000) — 2,090 digits
 
 | Implementation | Min, ms | Median, ms | Max, ms |
 | --- | ---: | ---: | ---: |
-| Assembly (ARM64) | 24.689 | 26.123 | 27.251 |
-| C | 24.605 | 26.809 | 27.875 |
-| Rust (native) | 30.172 | 30.944 | 34.304 |
-| Go | 31.314 | 32.179 | 37.118 |
-| Swift | 35.481 | 36.424 | 40.902 |
-| Objective-C | 28.145 | 29.495 | 37.145 |
-| Python (decimal digits) | 1292.372 | 1345.218 | 1354.588 |
-| JavaScript (Node.js) | 253.472 | 267.108 | 281.517 |
-| Java | 142.068 | 150.399 | 170.083 |
-| Cython | 101.391 | 104.418 | 107.463 |
-| WebAssembly (Rust / Node.js) | 215.873 | 220.042 | 237.043 |
+| Assembly (ARM64) | 24.558 | 25.007 | 27.328 |
+| C | 24.815 | 25.565 | 32.176 |
+| Rust (native) | 24.948 | 25.658 | 28.158 |
+| Go | 26.835 | 27.825 | 45.944 |
+| Swift | 29.407 | 31.864 | 36.403 |
+| Objective-C | 28.416 | 30.984 | 40.016 |
+| Python (decimal digits) | 1292.645 | 1348.661 | 1401.687 |
+| JavaScript (Node.js) | 253.231 | 271.571 | 370.487 |
+| Java | 144.082 | 146.765 | 166.975 |
+| Cython | 103.466 | 104.705 | 108.085 |
+| WebAssembly (Rust / Node.js) | 213.330 | 219.433 | 240.327 |
 
 #### F(50,000) — 10,450 digits
 
 | Implementation | Min, ms | Median, ms | Max, ms |
 | --- | ---: | ---: | ---: |
-| Assembly (ARM64) | 520.621 | 522.618 | 530.281 |
-| C | 538.763 | 542.510 | 561.547 |
-| Rust (native) | 663.388 | 671.129 | 679.606 |
-| Go | 675.901 | 679.985 | 697.837 |
-| Swift | 793.784 | 797.346 | 810.439 |
-| Objective-C | 546.599 | 547.629 | 557.673 |
-| Python (decimal digits) | 32869.775 | 33155.856 | 33328.131 |
-| JavaScript (Node.js) | 2377.625 | 2391.072 | 2424.045 |
-| Java | 2072.831 | 2163.180 | 2438.747 |
-| Cython | 1938.447 | 1943.855 | 1960.696 |
-| WebAssembly (Rust / Node.js) | 1445.892 | 1600.471 | 1635.717 |
+| Assembly (ARM64) | 520.314 | 522.773 | 534.321 |
+| C | 536.216 | 539.168 | 546.625 |
+| Rust (native) | 538.368 | 544.834 | 555.027 |
+| Go | 550.413 | 560.174 | 571.356 |
+| Swift | 642.049 | 644.706 | 700.424 |
+| Objective-C | 536.960 | 548.335 | 552.050 |
+| Python (decimal digits) | 32834.454 | 33104.604 | 33389.571 |
+| JavaScript (Node.js) | 2355.422 | 2382.684 | 2414.560 |
+| Java | 1863.449 | 2142.460 | 2207.880 |
+| Cython | 1939.420 | 1950.558 | 1972.180 |
+| WebAssembly (Rust / Node.js) | 1450.289 | 1495.243 | 1561.812 |
 
 </details>
 

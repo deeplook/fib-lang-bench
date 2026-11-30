@@ -13,7 +13,7 @@ func mainWorker() throws {
   for b in 0..<3 { buffers[b].withUnsafeMutableBufferPointer { $0.initialize(repeating:0) } }
   buffers[1][0]=1;var ai=0,bi=1,si=2,al=1,bl=1
   let start=DispatchTime.now().uptimeNanoseconds
-  for _ in 0..<n { let l=max(al,bl);var carry:UInt8=0;for i in 0..<l { var v=carry;if i<al {v += buffers[ai][i]};if i<bl {v += buffers[bi][i]};carry=v>=10 ? 1:0;buffers[si][i]=v-(carry == 1 ? 10:0) };var next=l;if carry != 0 {if next>=c {throw NSError(domain:"worker",code:1,userInfo:[NSLocalizedDescriptionKey:"insufficient capacity"])};buffers[si][next]=carry;next += 1};let old=ai;ai=bi;bi=si;si=old;al=bl;bl=next }
+  for _ in 0..<n { let l=max(al,bl);var carry:UInt32=0;for i in 0..<l { var v=carry;if i<al {v += UInt32(buffers[ai][i])};if i<bl {v += UInt32(buffers[bi][i])};carry=v>=10 ? 1:0;buffers[si][i]=UInt8(truncatingIfNeeded: v-(carry == 1 ? 10:0)) };var next=l;if carry != 0 {if next>=c {throw NSError(domain:"worker",code:1,userInfo:[NSLocalizedDescriptionKey:"insufficient capacity"])};buffers[si][next]=1;next += 1};let old=ai;ai=bi;bi=si;si=old;al=bl;bl=next }
   let elapsed=DispatchTime.now().uptimeNanoseconds-start
   result=String((0..<al).reversed().map{String(buffers[ai][$0])}.joined())
   guard result==oracle else {throw NSError(domain:"worker",code:1,userInfo:[NSLocalizedDescriptionKey:"oracle mismatch"])}

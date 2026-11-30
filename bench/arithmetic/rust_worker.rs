@@ -8,7 +8,7 @@ fn main(){
  let oracle=fs::read(&a[4]).unwrap_or_else(|_|fail());if oracle.is_empty()||oracle.iter().any(|b|!b.is_ascii_digit()){fail()}
  let mut x=vec![0u8;cap];let mut y=vec![0u8;cap];let mut z=vec![0u8;cap];y[0]=1;let(mut lx,mut ly);
  let execute=|x:&mut Vec<u8>,y:&mut Vec<u8>,z:&mut Vec<u8>,lx:&mut usize,ly:&mut usize|->bool{
- for _ in 0..n {let mut len=(*lx).max(*ly);if len>=cap{return false}let mut c=0u8;for i in 0..len{let v=c+if i<*lx{x[i]}else{0}+if i<*ly{y[i]}else{0};c=u8::from(v>=10);z[i]=v-if c>0{10}else{0};}if c>0{z[len]=c;len+=1}std::mem::swap(x,y);std::mem::swap(y,z);*lx=*ly;*ly=len;}true};
+ for _ in 0..n {let mut len=(*lx).max(*ly);if len>=cap{return false}let mut c=0u32;for i in 0..len{let v=c+if i<*lx{u32::from(x[i])}else{0}+if i<*ly{u32::from(y[i])}else{0};c=u32::from(v>=10);z[i]=(v-if c>0{10}else{0}) as u8;}if c>0{z[len]=1;len+=1}std::mem::swap(x,y);std::mem::swap(y,z);*lx=*ly;*ly=len;}true};
  let result=|x:&[u8],lx:usize|->Vec<u8>{x[..lx].iter().rev().map(|d|b'0'+d).collect()};let mut verified=0;
  for _ in 0..warm {x.fill(0);y.fill(0);z.fill(0);y[0]=1;lx=1;ly=1;if !execute(&mut x,&mut y,&mut z,&mut lx,&mut ly)||result(&x,lx)!=oracle{fail()}verified+=1;}
  let mut samples=Vec::new();let mut final_result=Vec::new();for _ in 0..runs{x.fill(0);y.fill(0);z.fill(0);y[0]=1;lx=1;ly=1;let start=Instant::now();let ok=execute(&mut x,&mut y,&mut z,&mut lx,&mut ly);let elapsed=start.elapsed().as_nanos();if !ok{fail()}samples.push(elapsed);final_result=result(&x,lx);if final_result!=oracle{fail()}verified+=1;}

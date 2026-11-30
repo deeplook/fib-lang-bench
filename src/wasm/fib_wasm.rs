@@ -35,9 +35,9 @@ pub extern "C" fn run(n:u64)->u32 {
         for _ in 0..n {
             let (a,b)=(x[0],x[1]); let mut len=x[0].max(x[1]);
             if len >= cap { lens.set([0,0,0]); return 1; }
-            let mut carry=0u8;
-            for i in 0..len { let v=carry+(if i<a {d[0][i]}else{0})+(if i<b {d[1][i]}else{0}); carry=u8::from(v>=10); d[2][i]=v-if carry>0{10}else{0}; }
-            if carry>0 { if len>=cap{return 1} d[2][len]=carry;len+=1; }
+            let mut carry=0u32;
+            for i in 0..len { let v=carry+(if i<a {u32::from(d[0][i])}else{0})+(if i<b {u32::from(d[1][i])}else{0}); carry=u32::from(v>=10); d[2][i]=(v-if carry>0{10}else{0}) as u8; }
+            if carry>0 { if len>=cap{return 1} d[2][len]=1;len+=1; }
             d.swap(0,1);d.swap(1,2); x=[x[1],len,x[0]];
         }
         lens.set(x);0
@@ -73,15 +73,17 @@ fn compute(mut remaining: u64) -> Result<Vec<u8>, &'static str> {
             grow_buffer(&mut b, capacity)?;
             grow_buffer(&mut sum, capacity)?;
         }
-        let mut carry = 0_u8;
+        // Sum in u32 like C's `unsigned` (a u8 sum lengthens the carry chain).
+        let mut carry = 0_u32;
         for i in 0..length {
-            let value =
-                carry + if i < a_length { a[i] } else { 0 } + if i < b_length { b[i] } else { 0 };
-            carry = u8::from(value >= 10);
-            sum[i] = value - if carry != 0 { 10 } else { 0 };
+            let value = carry
+                + if i < a_length { u32::from(a[i]) } else { 0 }
+                + if i < b_length { u32::from(b[i]) } else { 0 };
+            carry = u32::from(value >= 10);
+            sum[i] = (value - if carry != 0 { 10 } else { 0 }) as u8;
         }
         if carry != 0 {
-            sum[length] = carry;
+            sum[length] = 1;
             length += 1;
         }
         std::mem::swap(&mut a, &mut b);

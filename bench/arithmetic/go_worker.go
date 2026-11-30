@@ -35,27 +35,27 @@ func run(n int, x [3][]byte) (int, int) {
 		if bl > l {
 			l = bl
 		}
-		carry := byte(0)
+		carry := uint32(0)
 		for i := 0; i < l; i++ {
 			v := carry
 			if i < al {
-				v += x[ai][i]
+				v += uint32(x[ai][i])
 			}
 			if i < bl {
-				v += x[bi][i]
+				v += uint32(x[bi][i])
 			}
 			carry = 0
 			if v >= 10 {
 				v -= 10
 				carry = 1
 			}
-			x[si][i] = v
+			x[si][i] = byte(v)
 		}
 		if carry != 0 {
 			if l >= len(x[0]) {
 				return -1, ai
 			}
-			x[si][l] = carry
+			x[si][l] = 1
 			l++
 		}
 		ai, bi, si = bi, si, ai

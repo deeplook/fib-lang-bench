@@ -48,24 +48,26 @@ func fibonacci(n uint64) []byte {
 			copy(grownB, b[:bLength])
 			a, b, sum = grownA, grownB, grownSum
 		}
-		var carry byte
+		// Sum in uint32 like C's `unsigned`: a byte sum adds a wrap-around
+		// mask to the loop-carried carry chain and costs ~20% (see README).
+		var carry uint32
 		for i := 0; i < length; i++ {
 			value := carry
 			if i < aLength {
-				value += a[i]
+				value += uint32(a[i])
 			}
 			if i < bLength {
-				value += b[i]
+				value += uint32(b[i])
 			}
 			carry = 0
 			if value >= 10 {
 				value -= 10
 				carry = 1
 			}
-			sum[i] = value
+			sum[i] = byte(value)
 		}
 		if carry != 0 {
-			sum[length] = carry
+			sum[length] = 1
 			length++
 		}
 		a, b, sum = b, sum, a

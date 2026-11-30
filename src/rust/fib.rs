@@ -57,15 +57,18 @@ fn fibonacci(mut remaining: u64) -> Result<Vec<u8>, &'static str> {
             grow_buffer(&mut b, capacity)?;
             grow_buffer(&mut sum, capacity)?;
         }
-        let mut carry = 0_u8;
+        // Sum in u32 like C's `unsigned`: a u8 sum adds a wrap-around mask
+        // to the loop-carried carry chain and costs ~20% (see README).
+        let mut carry = 0_u32;
         for i in 0..length {
-            let value =
-                carry + if i < a_length { a[i] } else { 0 } + if i < b_length { b[i] } else { 0 };
-            carry = u8::from(value >= 10);
-            sum[i] = value - if carry != 0 { 10 } else { 0 };
+            let value = carry
+                + if i < a_length { u32::from(a[i]) } else { 0 }
+                + if i < b_length { u32::from(b[i]) } else { 0 };
+            carry = u32::from(value >= 10);
+            sum[i] = (value - if carry != 0 { 10 } else { 0 }) as u8;
         }
         if carry != 0 {
-            sum[length] = carry;
+            sum[length] = 1;
             length += 1;
         }
         std::mem::swap(&mut a, &mut b);
