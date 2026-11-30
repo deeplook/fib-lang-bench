@@ -16,6 +16,17 @@ class UvProjectSetupTests(unittest.TestCase):
         self.assertIn("uv sync --project . --locked --group build", result.stdout)
         self.assertNotIn("requirements-build.txt", result.stdout)
 
+    def test_make_release_keeps_optional_packages(self):
+        result = subprocess.run(
+            ["make", "-n", "release"],
+            cwd=ROOT, text=True, capture_output=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        syncs = [line for line in result.stdout.splitlines() if "uv sync" in line]
+        self.assertTrue(syncs, result.stdout)
+        for line in syncs:
+            self.assertIn("--locked --inexact --group build --group test", line)
+
     def test_project_dependencies_are_build_only_and_remain_pinned(self):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())
         self.assertEqual(project["project"]["dependencies"], [])

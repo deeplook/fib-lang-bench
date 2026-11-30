@@ -744,7 +744,9 @@ Build release assets locally with all toolchains installed:
 make release
 ```
 
-This rebuilds every implementation, runs `make test`, and creates versioned
+This syncs the locked build and test packages without removing optional ones
+(installed Numba/NumPy stay, so their contracts are tested too), rebuilds
+every implementation, runs `make test`, and creates versioned
 assets under `dist/fib-lang-bench-0.1.0/` using the version in
 `pyproject.toml`:
 

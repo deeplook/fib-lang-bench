@@ -73,7 +73,12 @@ setup-accelerators: check-setup-toolchain
 	$(UV) sync --project . --locked --group build --group test --group accelerators --python "$(BOOTSTRAP_PYTHON)"
 	$(UV) python install pypy@3.11
 
-release: setup
+# Like setup, but --inexact keeps optional packages (e.g. the accelerators group).
+.PHONY: release-env
+release-env: check-setup-toolchain
+	$(UV) sync --project . --locked --inexact --group build --group test --python "$(BOOTSTRAP_PYTHON)"
+
+release: release-env
 	$(PYTHON) tools/package_release.py $(RELEASE_ARGS)
 
 # Short target names build into $(BIN)/; e.g. `make fib_c` writes bin/fib_c.
