@@ -113,6 +113,8 @@ an existing final result. Partial checkpoints are not complete results.
 - **Started (UTC):** `2026-11-30T15:03:57.894455+00:00`.
 - **Completed (UTC):** `2026-11-30T15:15:49.878445+00:00`.
 - **Machine:** Apple M4; `macOS-27.0.1-arm64-arm-64bit-Mach-O`.
-- **Tests:** [additional-runtime full-suite log](../test-results/python-accelerators-tests.log).
+- **Tests:** a full-suite log with PyPy and Numba installed was kept in
+  `test-results/` until that directory was removed (see the CHANGELOG); run
+  `make test` after `make setup-accelerators` to reproduce it.
 - **Source integrity:** source/interpreter/extension hashes are in the JSON,
   including the Cython extension actually selected by its arithmetic worker.

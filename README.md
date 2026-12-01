@@ -96,64 +96,10 @@ Java's F(50,000) runs spread from 966 to 1366 ms; see the Java finding.
 F(1,000) has 209 digits, F(10,000) 2,090 and F(50,000) 10,450. At F(1,000)
 the times are mostly process startup.
 
-### Fortran
-
-Optional entry, built when gfortran is installed, measured in its own session
-next to assembly, C and Rust ([`fortran.json`](benchmarks/fortran.json),
-[`fortran-arithmetic.json`](benchmarks/fortran-arithmetic.json)). It stores
-one byte per digit like C and is the only entry compiled by GCC (gfortran
-16.2.0) rather than LLVM or Go's compiler. Milliseconds, medians of 11 runs:
-
-| Implementation | CLI F(1,000) | CLI F(50,000) | Warmed kernel F(50,000) | CLI vs ASM at 50,000 |
-| --- | ---: | ---: | ---: | ---: |
-| Assembly | 4.552 | 521.457 | 515.900 | 1.00x |
-| Rust | 4.892 | 537.466 | 537.576 | 1.03x |
-| C | 4.484 | 537.778 | 538.369 | 1.03x |
-| Fortran | 5.152 | 552.922 | 546.001 | 1.06x |
-
-### Lua and LuaJIT
-
-Optional entries, measured in their own session next to C, CPython and PyPy
-([`lua.json`](benchmarks/lua.json),
-[`lua-arithmetic.json`](benchmarks/lua-arithmetic.json)). Both runtimes run the
-same `src/lua/fib.lua`, with digits in Lua tables rather than byte arrays.
-Milliseconds, medians of 11 runs:
-
-| Implementation | CLI F(1,000) | CLI F(50,000) | Warmed kernel F(50,000) | CLI vs C at 50,000 |
-| --- | ---: | ---: | ---: | ---: |
-| C | 4.061 | 539.427 | 538.437 | 1.00x |
-| LuaJIT 2.1 | 6.121 | 2318.838 | 2430.127 | 4.30x |
-| PyPy 8.0.1 | 43.655 | 3661.415 | 3506.167 | 6.79x |
-| Lua 5.5.1 | 10.213 | 10466.994 | 10497.209 | 19.40x |
-| CPython 3.15.2 | 37.023 | 32932.577 | 33269.840 | 61.05x |
-
-The Lua worker times with `os.clock` (process CPU time), the only sub-second
-clock in standard Lua.
-
-### Ruby: interpreter, YJIT and ZJIT
-
-Optional entries: one `src/ruby/fib.rb` run by Ruby 4.0.10 as the
-interpreter, with YJIT and with ZJIT, measured in one session with C and the
-other interpreter/JIT pairs ([`ruby.json`](benchmarks/ruby.json),
-[`ruby-arithmetic.json`](benchmarks/ruby-arithmetic.json)). Digits are one byte
-each in binary strings. Milliseconds, medians of 11 runs:
-
-| Implementation | CLI F(1,000) | CLI F(50,000) | Warmed kernel F(50,000) | CLI vs C at 50,000 |
-| --- | ---: | ---: | ---: | ---: |
-| C | 5.168 | 539.902 | 538.336 | 1.00x |
-| LuaJIT 2.1 | 6.546 | 2321.793 | 2326.655 | 4.30x |
-| PyPy 8.0.1 | 44.366 | 3675.716 | 3531.786 | 6.81x |
-| Ruby 4.0.10 + YJIT | 66.774 | 8744.057 | 8493.126 | 16.20x |
-| Lua 5.5.1 | 10.262 | 10502.526 | 10456.671 | 19.45x |
-| Ruby 4.0.10 + ZJIT | 63.919 | 11431.919 | 11375.521 | 21.17x |
-| CPython 3.15.2 | 38.709 | 33264.128 | 32887.918 | 61.61x |
-| Ruby 4.0.10 | 74.083 | 43346.251 | 43320.204 | 80.29x |
-
-At F(1,000) about 40 ms of each Ruby run is loading RubyGems, which Ruby does
-by default.
-
 More results:
 
+- [Optional entries](benchmarks/OPTIONAL-ENTRIES.md): Fortran, Lua, LuaJIT and
+  Ruby (interpreter, YJIT, ZJIT), each measured in its own session.
 - [CPython 3.9 to 3.15](benchmarks/PYTHON-VERSIONS.md), identical source,
   with Cython.
 - [CPython, PyPy, Cython and Numba](benchmarks/PYTHON-RUNTIMES.md), including
@@ -167,112 +113,23 @@ described in the findings, with the earlier kernels.
 
 ## Findings
 
-**The direct assembly source is a reference, not a ceiling.** It is 3% faster than
-C at F(50,000) (522.0 ms vs 539.4 ms), and 4–5% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
-Clang's output for the C loop is nearly as good as the assembly source's loop.
+The short version; each item links to its evidence in
+[docs/FINDINGS.md](docs/FINDINGS.md).
 
-**All compiled languages finish within 8% of assembly.** C, Rust,
-Objective-C, Swift and Go land between 1.03x and 1.08x, with Rust and Swift
-keeping all their bounds and overflow checks.
-
-**The type of the digit sum mattered more than bounds checks.** Objective-C
-used to beat safe Rust (1.05x vs 1.28x) and Swift (1.53x). Removing Rust's
-bounds checks with `unsafe` made no difference: the checks are branches that
-are always predicted correctly and sit outside the critical path. The cause
-was that Rust, Go and Swift added digits in 8-bit types, which makes the
-compiler mask the sum with `and #0xff`. That puts a fifth dependent
-instruction into the four-instruction carry chain every digit waits on, and
-5/4 matches the ~1.25x gap. Computing the sum in 32 bits, as C does, brought
-Rust and Go within 8% of assembly. In the
-[warmed-kernel benchmark](#warmed-kernel-benchmark), the 32-bit Rust kernel now
-takes the same time as C's (537.5 vs 539.2 ms), down from 654.8 ms with 8-bit
-sums. Details in the
-[CHANGELOG](CHANGELOG.md#32-bit-digit-sums-in-rust-go-swift-and-wasm).
-
-**GCC pays for 8-bit sums too, and more.** Built with gfortran, an experimental
-8-bit-sum variant of the Fortran kernel ran 1.42x slower than the 32-bit
-production kernel: GCC sign-extends (`sxtb`) after each 8-bit add, six steps
-in the carry chain instead of four, where LLVM added one mask. The same GCC
-version compiles the C file 3% faster than Clang (524 vs 539 ms), level with
-the direct assembly source. It emits the digit loop twice, one copy per order of
-the two operand lengths, so each copy checks only one length per digit. Details
-in the [CHANGELOG](CHANGELOG.md#optional-fortran-entry).
-
-**Swift hit the same problem a second time, through inlining.** After the
-32-bit change Swift still took 1.23x, while its warmed kernel ran at 1.04x C.
-The checks were not the cause: they compile to the same instructions in both.
-When the digit loop is inlined into `fibonacci()`, LLVM keeps the carry as a
-1-bit boolean and re-masks it (`and #0x1`) on every digit, again a fifth step
-in the carry chain. Moving the loop into an `@inline(never)` function removes
-the mask and brought the CLI from 644.7 to 550.6 ms (1.05x), checks still on.
-Details in the [CHANGELOG](CHANGELOG.md#swift-cli-digit-loop-in-a-non-inlined-function).
-
-**Java's speed hinges on how HotSpot compiles one loop, and on unrelated
-code.** The original Java loop (three swapped arrays, `if` statements) took
-about 1.5 s even once warmed. Rewritten with the three buffers in one array
-rotated by index and conditional expressions, the same work runs at 661 ms
-(1.23x C): only that shape triggers C2's split-if optimization. The CLI
-dropped from 2114 to 1202 ms (2.23x C), though its runs spread from 0.97 to
-1.37 s. Even code outside the digit loop decides: with
-`k < buffers.length` instead of `k < 3` in the buffer-growth loop, which runs
-about nine times per call, the CLI took 2.24 s instead of 0.94 s. About half
-of Java's CLI time at F(50,000) is the arithmetic, the rest startup and JIT
-warmup. Details in the [CHANGELOG](CHANGELOG.md#java-c2-split-if-and-python-locals).
-
-**JavaScript was losing to one branch, not to V8.** Its digit step was
-written as `if (value >= 10) { value -= 10; carry = 1; } else carry = 0;`.
-Whether a digit sum reaches 10 is close to random, so V8's branch for it was
-probably mispredicted often. Writing the same compare and select the way C
-does, `carry = (value >= 10) | 0; total[i] = value - 10 * carry;`, made the
-CLI 3.2x faster (2360 → 739 ms, 1.42x assembly), and the warmed V8 kernel
-now runs level with C (541.8 vs 539.5 ms). The remaining CLI gap is Node
-startup and JIT warmup.
-
-**For Wasm, startup costs more than the arithmetic.** Wasm's warmed kernel is
-1.15x native Rust, but its CLI takes 2.82x as long: about 60% of the CLI time
-is Node startup and module compilation.
-
-**Small changes to how Python code is written still matter.** Binding the
-three buffers and their lengths to local variables instead of reading
-`self.a[i]` on every digit made pure Python 17% faster (33.1 → 27.6 s) and
-Cython 16% faster (1.95 → 1.64 s), with the same work per digit and Cython's
-bounds checks still on.
-
-**Cython is 17x faster than pure Python on 3.15.** At F(50,000) Cython takes
-1.64 s and pure Python 27.6 s. An earlier README showed Cython 22% slower on
-3.15 than on 3.9.6; that was not a CPython regression. The same Cython source
-ran at 1.94 s on every CPython from 3.9 to 3.15 (before the local-variable
-change). The old number came from a
-different `.pyx` file and a different interpreter build. Pure Python itself is
-1.59x faster on 3.15 than on 3.9 (and fastest on 3.11 and 3.12).
-
-**Plain Lua is 3.1x faster than CPython; LuaJIT is 1.6x faster than PyPy.**
-Measured before the Python change above, so against the slower Python
-kernel. Both Lua runtimes run one source file. PUC Lua 5.5 takes 10.5 s at F(50,000),
-against CPython's 32.9 s. LuaJIT gains another 4.5x over plain Lua, a smaller
-step than PyPy's 9.0x over CPython because the Lua interpreter starts out
-faster, and lands at 2.32 s: 4.3x C, close to Node.js and Java. It also
-starts quickly: 6.1 ms at F(1,000) against PyPy's 43.7 ms.
-
-**Three interpreter/JIT pairs, three different gains.** In one session at
-F(50,000), before the Python change above, PyPy runs the unchanged Python 9.0x faster than CPython, YJIT
-makes Ruby 5.0x faster than its interpreter, and LuaJIT is 4.5x faster than
-plain Lua. Plain Ruby is the slowest entry (1.30x CPython's time); with YJIT
-it lands between PyPy and plain Lua. The fastest JIT, LuaJIT, has the
-smallest gain over its interpreter because plain Lua starts out 3.2x faster
-than CPython.
-
-**Ruby's established JIT beats its new one.** YJIT compiles small blocks
-lazily; ZJIT, newer and described by Ruby's own docs as a prototype,
-compiles whole methods. On this loop ZJIT is 3.8x faster than the
-interpreter but still 31% slower than YJIT (34% once warmed). Both only
-compile code that runs repeatedly: with the digit loop as a plain `while`
-inside a method called once, neither compiled it at all, and moving the loop
-into its own method made ZJIT 1.6x slower. Details in the
-[CHANGELOG](CHANGELOG.md#optional-ruby-entries-interpreter-yjit-zjit).
-
-**PyPy runs the unchanged Python 9.4x faster than CPython 3.15** (3.54 s vs
-33.2 s warmed, before the Python change above), but still about 1.8–1.9x slower than Cython or Numba.
+- [The direct assembly source is a reference, not a ceiling](docs/FINDINGS.md#the-direct-assembly-source-is-a-reference-not-a-ceiling)
+- [All compiled languages finish within 8% of assembly](docs/FINDINGS.md#all-compiled-languages-finish-within-8-of-assembly)
+- [The type of the digit sum mattered more than bounds checks](docs/FINDINGS.md#the-type-of-the-digit-sum-mattered-more-than-bounds-checks)
+- [GCC pays for 8-bit sums too, and more](docs/FINDINGS.md#gcc-pays-for-8-bit-sums-too-and-more)
+- [Swift hit the same problem a second time, through inlining](docs/FINDINGS.md#swift-hit-the-same-problem-a-second-time-through-inlining)
+- [Java's speed hinges on how HotSpot compiles one loop, and on unrelated code](docs/FINDINGS.md#javas-speed-hinges-on-how-hotspot-compiles-one-loop-and-on-unrelated-code)
+- [JavaScript was losing to one branch, not to V8](docs/FINDINGS.md#javascript-was-losing-to-one-branch-not-to-v8)
+- [For Wasm, startup costs more than the arithmetic](docs/FINDINGS.md#for-wasm-startup-costs-more-than-the-arithmetic)
+- [Small changes to how Python code is written still matter](docs/FINDINGS.md#small-changes-to-how-python-code-is-written-still-matter)
+- [Cython is 17x faster than pure Python on 3.15](docs/FINDINGS.md#cython-is-17x-faster-than-pure-python-on-315)
+- [Plain Lua is 3.1x faster than CPython; LuaJIT is 1.6x faster than PyPy](docs/FINDINGS.md#plain-lua-is-31x-faster-than-cpython-luajit-is-16x-faster-than-pypy)
+- [Three interpreter/JIT pairs, three different gains](docs/FINDINGS.md#three-interpreterjit-pairs-three-different-gains)
+- [Ruby's established JIT beats its new one](docs/FINDINGS.md#rubys-established-jit-beats-its-new-one)
+- [PyPy runs the unchanged Python 9.4x faster than CPython 3.15](docs/FINDINGS.md#pypy-runs-the-unchanged-python-94x-faster-than-cpython-315)
 
 ## How the entries were tuned
 
@@ -324,7 +181,8 @@ Medians at F(50,000) from
 ² Above 100%: the worker ran slightly slower than the CLI. They are separate
 programs and runs, so differences of a few percent are noise.
 
-What this shows is summarized under [Findings](#findings).
+What this shows is summarized under [Findings](#findings) and explained in
+[docs/FINDINGS.md](docs/FINDINGS.md).
 
 ## Caveats
 
@@ -365,6 +223,7 @@ What this shows is summarized under [Findings](#findings).
   benchmark times, how to reproduce the records
 - [docs/BUILDING.md](docs/BUILDING.md): requirements, Make targets, flags,
   toolchain checks, tests
+- [docs/FINDINGS.md](docs/FINDINGS.md): what the measurements show, with the evidence
 - [docs/TUNING.md](docs/TUNING.md): every tuning step, why it was made, and what was not tuned
 - [docs/USAGE.md](docs/USAGE.md): input rules, limits, exit codes and errors
 - [docs/RELEASING.md](docs/RELEASING.md): local release bundles

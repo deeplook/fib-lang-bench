@@ -6,6 +6,14 @@ below names the record it produced.
 
 ## Unreleased
 
+### README split
+
+- The findings moved to [`docs/FINDINGS.md`](docs/FINDINGS.md), one heading
+  per finding; the README keeps a linked one-line list.
+- The Fortran, Lua/LuaJIT and Ruby result tables moved to
+  [`benchmarks/OPTIONAL-ENTRIES.md`](benchmarks/OPTIONAL-ENTRIES.md), linked
+  under "More results".
+
 ### README charts
 
 - New lean teaser chart at the top of the README
