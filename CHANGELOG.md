@@ -42,6 +42,10 @@ below names the record it produced.
 - Tuning comments in every tuned source and worker now point to
   [`docs/TUNING.md`](docs/TUNING.md); the Wasm module, Fortran kernel and the
   Rust and Java workers gained comments they lacked.
+- [`docs/TUNING.md`](docs/TUNING.md) adds the Swift variants that were
+  tried (a shift-based carry as fast as the adopted fix, a select that was
+  slower, growth and rotation without effect), the C2 optimizations that were
+  ruled out for Java, and a list of open questions.
 
 ### Java: C2 split-if, and Python locals
 

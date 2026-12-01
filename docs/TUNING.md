@@ -28,7 +28,7 @@ this page exists.
 | Swift | `UInt32` instead of `UInt8` | same as Rust | 797 → 645 ms | high |
 | WebAssembly | `u32` in the Rust-built module | same as Rust; less effect behind Node's compiler | 1600 → 1495 ms | high |
 | Swift | digit loop in an `@inline(never)` function | inlined into `fibonacci()`, LLVM keeps the carry as a boolean and re-masks it (`and #0x1`) on every digit | 645 → 551 ms | medium: depends on LLVM's inlining and the attribute |
-| Java | buffers in one array rotated by index, conditional expressions, and a literal bound in the growth loop | only this shape triggers HotSpot C2's split-if optimization; `-XX:-SplitIfBlocks` removes the gain | 2114 → 1231 ms | low: one bound in code that runs ~9 times decided between 0.94 and 2.24 s; runs spread from 0.98 to 1.38 s; may change with any JDK |
+| Java | buffers in one array rotated by index, conditional expressions, and a literal bound in the growth loop | only this shape triggers HotSpot C2's split-if optimization: `-XX:-SplitIfBlocks` removes the gain (1604 ms warmed), while switching off auto-vectorization, loop predication, partial peeling or unrolling leaves it fast (660–708 ms); forcing conditional moves changes nothing | 2114 → 1231 ms | low: one bound in code that runs ~9 times decided between 0.94 and 2.24 s; runs spread from 0.98 to 1.38 s; may change with any JDK |
 | Python | buffers and lengths in local variables instead of `self.*` per digit | removes two attribute lookups per digit and operand | 33.1 → 27.5 s | high: a well-known CPython cost |
 | JavaScript | locals instead of `this.*` per digit, and the carry as a number (`carry = (value >= 10) \| 0; total[i] = value - 10 * carry`, as C writes it) instead of `if`/`else` | V8 compiled the `if`/`else` to a branch, and whether a digit sum reaches 10 is close to random, so it was often mispredicted (probable; V8's code was not inspected). Locals alone gave 7%, conditional expressions nothing | 2350 → 724 ms; warmed kernel 2383 → 542 ms, level with C | medium-high: the form matches C's and removes the branch; depends on V8 keeping it branch-free |
 | Cython | the same with typed local memoryviews | the C code no longer reloads the memoryview fields on every digit (probable; the generated C was not inspected) | 1945 → 1638 ms | medium-high |
@@ -58,6 +58,9 @@ versions already follow the lessons:
 | --- | --- | --- |
 | Rust without bounds checks (`get_unchecked`) | no measurable gain (242 vs 243 ms at F(30,000)) | not allowed, and pointless: the checks are predictable branches off the carry chain |
 | Swift `-Ounchecked` | brought the 32-bit Swift CLI to C's speed (1.00x) | not allowed (switches off default checks); the real cause was the carry mask |
+| Swift carry as `(value + 6) >> 4` (1 exactly when the sum is 10–19), loop inlined | 557 ms, as fast as the adopted fix (546–562 ms) | its arithmetic differs from every other entry; the non-inlined function keeps the common form |
+| Swift digit as `value >= 10 ? value - 10 : value` | 764 ms, slower than the 643 ms it replaced | the mask stays and the extra select lengthens the loop |
+| Swift: buffers preallocated (no growth), or rotated with one tuple assignment instead of two `swap`s | 643 ms each, unchanged | not the cause |
 | Swift wrapping `&+`/`&-`, unsafe buffer pointers | at most ~6% | the first is cosmetic, the second unsafe; the 32-bit sum fixed the cause |
 | "Split loop" using B ≥ A (one length check per digit) | not measured | not allowed: removes work the algorithm defines; would be a separate, labelled entry. GCC does a version of this on its own (see below) |
 | Python: explicit branch or arithmetic carry instead of locals only | smaller gains than locals alone | kept the simplest change |
@@ -91,6 +94,37 @@ operand lengths, so each copy checks only one length per digit, the "split
 loop" that is not allowed by hand. Java's C2 does something similar only when
 the code has the right shape. These are reported as findings about the
 compilers, not counted as tuning.
+
+## Open questions
+
+These results are inferred or unexplained. Contributions that settle them
+are welcome.
+
+- **Does GCC's loop duplication explain its lead?** GCC compiles the C file 3%
+  faster than Clang, level with the assembly, and emits the digit loop twice.
+  Splitting the loop by hand and compiling it with Clang would test whether
+  the duplication is the whole reason. Under the contract this would be an
+  experiment, not a production change.
+- **Why is ZJIT 1.6x slower with a separate digit method?** `--zjit-stats`
+  shows the method and block shapes both fully compiled, with no side exits
+  and `getbyte`/`setbyte` inlined in both. The difference needs a look at
+  ZJIT's generated code.
+- **Mechanisms not confirmed in machine code.** Java's split-if explanation
+  rests on switching optimizations off, since the `hsdis` disassembler plugin
+  was not installed. JavaScript's mispredicted branch and Cython's reloaded
+  memoryview fields are inferred from timings; V8's code and the generated C
+  were not inspected.
+- **Objective-C's gap to C.** Objective-C trails C by about 1.5% (about 8 ms
+  at F(50,000)); loading Foundation explains roughly 3 ms of it.
+- **Branch-free carry elsewhere.** It made JavaScript 3x faster. It has not
+  been tried for the Lua, Ruby or CPython interpreters. (In a CPython
+  experiment the arithmetic carry was slower than locals alone, but that was
+  measured together with other changes.)
+- **Fortran buffer rotation.** Rotating by index instead of `move_alloc` was
+  not tested; with Fortran at 1.03x C the room is small.
+- **Java's run-to-run spread.** Its CLI runs spread over about 0.4 s
+  (0.97–1.37 s) within one session, far more than any other entry; why some
+  runs get the fast compilation later or not at all is not known.
 
 ## How to read the results
 
