@@ -88,6 +88,7 @@ Per-language buffer types:
 | Cython | typed C loops over `bytearray` memoryviews, `boundscheck=True` |
 | Wasm | Rust compiled to `wasm32-unknown-unknown`; buffers in linear memory |
 | Numba | NumPy `uint8` arrays, CPU nopython mode, bounds checks on |
+| Lua, LuaJIT | Lua tables (1-based), one Lua number per digit; no byte arrays in standard Lua |
 
 Matching the algorithm does not make the runtime work identical. ASM and C
 manage memory by hand; managed languages initialize buffers, keep their
@@ -223,6 +224,31 @@ PyPy is likewise warmed inside its worker process. Defaults: indices `1000`,
 make cython
 .venv/bin/python bench/python_runtime_benchmark.py \
   --output benchmarks/python-runtimes-new.json
+```
+
+## Lua and LuaJIT
+
+Optional entries, like PyPy and Numba: `lua` and `luajit` run the same
+[`src/lua/fib.lua`](../src/lua/fib.lua), which uses only Lua 5.1 syntax.
+
+- **Digits live in tables, not bytes.** Standard Lua has no byte array.
+  LuaJIT's FFI `uint8_t[]` would make the two entries different programs, so
+  both use plain tables, one Lua number per digit slot. Everything else is
+  the shared algorithm.
+- **uint64 index as two 32-bit halves.** LuaJIT numbers are doubles, exact
+  only up to 2^53, so the parser keeps the index as a high and low 32-bit
+  half (every intermediate stays below 2^36) and the CLI runs the additions
+  in up to 2^32-step chunks. The digit loop itself is unaffected.
+- **Warmed-kernel clock.** [`bench/arithmetic/lua_worker.lua`](../bench/arithmetic/lua_worker.lua)
+  calls the CLI's own kernel and times it with `os.clock`, the only
+  sub-second clock in standard Lua. It measures process CPU time, which
+  tracks wall time for this single-threaded, CPU-bound loop. Both runtimes
+  use the same clock.
+
+```sh
+make setup-lua    # checks for lua and luajit; on macOS: brew install lua luajit
+make benchmark BENCH_ARGS='--implementations c python pypy lua luajit --runs 11 --warmups 1'
+make arithmetic-benchmark BENCH_ARGS='--implementations c python pypy lua luajit --runs 11 --warmups 1'
 ```
 
 ## Saved records

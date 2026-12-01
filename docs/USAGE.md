@@ -16,6 +16,8 @@ node src/js/fib.js 10
 node src/wasm/fib_wasm.js 10
 .venv/bin/python src/python/fib.py 10
 .venv/bin/python src/python/fib_cython.py 10
+lua src/lua/fib.lua 10                       # optional
+luajit src/lua/fib.lua 10                    # optional
 ```
 
 Each prints `55`. `F(0) = 0`, `F(1) = 1`. Leading zeroes are accepted; signs,

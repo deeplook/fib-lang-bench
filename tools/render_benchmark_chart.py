@@ -21,6 +21,7 @@ LABELS = {
 }
 
 CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01-swift.json'
+LUA_RECORD = 'benchmarks/lua.json'
 
 
 def main():
@@ -36,6 +37,14 @@ def main():
         labels.update(pypy='PyPy / 8.0.1', numba='Numba / 0.68.1')
         values.update(pypy=cli['pypy']['median_ms']/1000,
                       numba=cli['numba_cold']['median_ms']/1000)
+    lua_path = ROOT / LUA_RECORD
+    if lua_path.exists():
+        lua = json.loads(lua_path.read_text())
+        lua_row = next(r for r in lua['results'] if r['n'] == 50000)
+        lua_version = lua['build']['lua_version'].split()[1]
+        luajit_version = '.'.join(lua['build']['luajit_version'].split()[1].split('.')[:2])
+        labels.update(lua='Lua / ' + lua_version, luajit='LuaJIT / ' + luajit_version)
+        values.update(lua=lua_row['lua']['median_ms']/1000, luajit=lua_row['luajit']['median_ms']/1000)
     names = sorted(values, key=values.get)
     ink, muted, rule = '#172d3a', '#526774', '#d9e3e9'
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'svg.fonttype': 'path',
@@ -75,9 +84,10 @@ def main():
     for spine in ax.spines.values():
         spine.set_visible(False)
     ax.grid(axis='x', color=rule, linewidth=.7, zorder=1)
-    fig.text(.285, .15, 'Lower is faster. Medians of 5–11 measured runs, after 1 warmup.',
+    fig.text(.285, .15, 'Lower is faster. Medians of 5–11 measured runs, after 1 warmup. '
+             'PyPy, Numba and Lua from separate runs.',
              fontsize=12, color=muted)
-    fig.text(.05, .090, 'Same iterative algorithm and decimal-digit buffers. Numba CLI includes JIT compilation.',
+    fig.text(.05, .090, 'Same iterative algorithm and decimal digits (Lua: tables). Numba CLI includes JIT compilation.',
              fontsize=12, color=muted)
     fig.text(.05, .052, 'Fresh-process CLI wall time includes startup, allocation, arithmetic, formatting and output.',
              fontsize=12, color=muted)

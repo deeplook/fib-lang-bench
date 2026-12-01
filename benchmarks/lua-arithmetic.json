@@ -1,0 +1,386 @@
+{
+  "benchmark_kind": "arithmetic-only",
+  "timestamp_utc": "2026-12-01T08:32:46.226652+00:00",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
+  "timing_boundary": "preloaded worker in-process clock",
+  "included": [
+    "iterative digit addition, carry propagation, and loop control"
+  ],
+  "excluded": [
+    "process startup",
+    "explicit buffer allocation",
+    "buffer reset",
+    "result validation/conversion",
+    "output",
+    "WebAssembly module loading/compilation/instantiation"
+  ],
+  "method": "Each worker warms and measures the production digit kernel in one process; oracle validation occurs outside each timed interval.",
+  "runs": 11,
+  "warmups": 1,
+  "implementations": [
+    "c",
+    "python",
+    "pypy",
+    "lua",
+    "luajit"
+  ],
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "c": {
+        "samples_ns": [
+          203000,
+          201000,
+          201000,
+          200000,
+          201000,
+          201000,
+          200000,
+          201000,
+          201000,
+          200000,
+          201000
+        ],
+        "median_ms": 0.201,
+        "min_ms": 0.2,
+        "max_ms": 0.203,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          13142792,
+          12880084,
+          13092583,
+          13029667,
+          12832541,
+          12958417,
+          13255875,
+          12830000,
+          12999208,
+          12944917,
+          13027334
+        ],
+        "median_ms": 12.999208,
+        "min_ms": 12.83,
+        "max_ms": 13.255875,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "pypy": {
+        "samples_ns": [
+          6356625,
+          4114541,
+          2081875,
+          2144875,
+          1219375,
+          1224666,
+          1105167,
+          1075125,
+          1170792,
+          1465500,
+          1372917
+        ],
+        "median_ms": 1.372917,
+        "min_ms": 1.075125,
+        "max_ms": 6.356625,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "lua": {
+        "samples_ns": [
+          4248000,
+          4267000,
+          4436000,
+          4399000,
+          4255000,
+          4261000,
+          4256000,
+          4261000,
+          4404000,
+          4254000,
+          4303000
+        ],
+        "median_ms": 4.261,
+        "min_ms": 4.248,
+        "max_ms": 4.436,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "luajit": {
+        "samples_ns": [
+          833000,
+          753000,
+          709000,
+          683000,
+          667000,
+          666000,
+          654000,
+          655000,
+          695000,
+          661000,
+          650000
+        ],
+        "median_ms": 0.667,
+        "min_ms": 0.65,
+        "max_ms": 0.833,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      }
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "c": {
+        "samples_ns": [
+          21373000,
+          21394000,
+          21528000,
+          21461000,
+          21459000,
+          21402000,
+          21396000,
+          21384000,
+          21370000,
+          21377000,
+          21445000
+        ],
+        "median_ms": 21.396,
+        "min_ms": 21.37,
+        "max_ms": 21.528,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          1281974833,
+          1282344791,
+          1279616375,
+          1281272792,
+          1282239750,
+          1285432333,
+          1278242125,
+          1281023000,
+          1279473084,
+          1280129625,
+          1275989417
+        ],
+        "median_ms": 1281.023,
+        "min_ms": 1275.989417,
+        "max_ms": 1285.432333,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "pypy": {
+        "samples_ns": [
+          141220583,
+          141639917,
+          141144084,
+          140779125,
+          141049875,
+          141565625,
+          141038000,
+          140741000,
+          140787583,
+          141135209,
+          140732958
+        ],
+        "median_ms": 141.049875,
+        "min_ms": 140.732958,
+        "max_ms": 141.639917,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "lua": {
+        "samples_ns": [
+          414822000,
+          412756000,
+          412688000,
+          412455000,
+          413893000,
+          416865000,
+          412094000,
+          422216000,
+          414399000,
+          413262000,
+          411404000
+        ],
+        "median_ms": 413.262,
+        "min_ms": 411.404,
+        "max_ms": 422.216,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "luajit": {
+        "samples_ns": [
+          92616000,
+          92683000,
+          92815000,
+          92749000,
+          93185000,
+          92577000,
+          92593000,
+          92583000,
+          92750000,
+          92644000,
+          92461000
+        ],
+        "median_ms": 92.644,
+        "min_ms": 92.461,
+        "max_ms": 93.185,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      }
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "c": {
+        "samples_ns": [
+          537900000,
+          538229000,
+          538437000,
+          537670000,
+          538033000,
+          538465000,
+          536612000,
+          539046000,
+          539270000,
+          539604000,
+          538911000
+        ],
+        "median_ms": 538.437,
+        "min_ms": 536.612,
+        "max_ms": 539.604,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          33286067625,
+          33318007375,
+          33273865000,
+          33259251666,
+          33280456125,
+          33269840375,
+          33252547083,
+          33273664417,
+          33264870666,
+          33245813041,
+          33243049583
+        ],
+        "median_ms": 33269.840375,
+        "min_ms": 33243.049583,
+        "max_ms": 33318.007375,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "pypy": {
+        "samples_ns": [
+          3506167292,
+          3502734292,
+          3508301667,
+          3503321750,
+          3499896708,
+          3513746375,
+          3504785709,
+          3505979333,
+          3508306833,
+          3510341875,
+          3506574125
+        ],
+        "median_ms": 3506.167292,
+        "min_ms": 3499.896708,
+        "max_ms": 3513.746375,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "lua": {
+        "samples_ns": [
+          10497209000,
+          10512460000,
+          10556150000,
+          10498047000,
+          10482896000,
+          10497263000,
+          10489029000,
+          10487255000,
+          10516477000,
+          10467269000,
+          10482321000
+        ],
+        "median_ms": 10497.209,
+        "min_ms": 10467.269,
+        "max_ms": 10556.15,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "luajit": {
+        "samples_ns": [
+          2431010000,
+          2431819000,
+          2426288000,
+          2428835000,
+          2427303000,
+          2434446000,
+          2430127000,
+          2432080000,
+          2421409000,
+          2431473000,
+          2427760000
+        ],
+        "median_ms": 2430.127,
+        "min_ms": 2421.409,
+        "max_ms": 2434.446,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      }
+    }
+  ],
+  "worker_commands": {
+    "c": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/c"
+    ],
+    "python": [
+      "/Users/dinugherman/dev/fib-lang-bench/.venv/bin/python",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/python_worker.py"
+    ],
+    "pypy": [
+      "/Users/dinugherman/.local/bin/pypy3.11",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/python_worker.py"
+    ],
+    "lua": [
+      "/opt/homebrew/bin/lua",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/lua_worker.lua"
+    ],
+    "luajit": [
+      "/opt/homebrew/bin/luajit",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/lua_worker.lua"
+    ]
+  },
+  "runtime_versions": {
+    "pypy": "Python 3.11.17 (ec82f20141cf, Oct 13 2026, 15:03:01)\n[PyPy 8.0.1 with GCC Apple LLVM 16.0.0 (clang-1600.0.26.6)]",
+    "lua": "Lua 5.5.1  Copyright (C) 1994-2026 Lua.org, PUC-Rio",
+    "luajit": "LuaJIT 2.1.1795877850 -- Copyright (C) 2005-2026 Mike Pall. https://luajit.org/"
+  },
+  "numba_compilation": null
+}

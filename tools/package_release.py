@@ -124,7 +124,7 @@ def main():
     for filename in (*(f"bin/{name}" for name in NATIVE), "bin/fib.wasm", "bin/Fib.class",
                      "src/python/fib.py", "src/python/fib_cython.py", f"src/python/{extension}",
                      "src/python/fib_numba.py", "src/python/fib_numba_kernel.py",
-                     "src/js/fib.js", "src/wasm/fib_wasm.js", "README.md"):
+                     "src/js/fib.js", "src/wasm/fib_wasm.js", "src/lua/fib.lua", "README.md"):
         (payload / filename).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / filename, payload / filename)
     for directory in ("benchmarks", "test-results", "docs"):
@@ -164,6 +164,8 @@ Optional variants: run `pypy3.11 src/python/fib.py 10` with a PyPy interpreter, 
 `python3.15 src/python/fib_numba.py 10` after installing Numba 0.68.1 and NumPy 2.5.5
 for CPython. These extra runtimes/dependencies are not bundled. Numba
 compiles locally on first use; it is not a precompiled release executable.
+Lua: run `lua src/lua/fib.lua 10` (PUC Lua 5.1 or newer) or
+`luajit src/lua/fib.lua 10`; neither interpreter is bundled.
 
 Verify the extracted files with `shasum -a 256 -c SHA256SUMS`.
 `TESTS.log` is the fresh full-suite output from this release build;

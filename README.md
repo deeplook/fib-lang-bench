@@ -3,11 +3,11 @@
 The same arbitrary-precision Fibonacci algorithm in eleven implementations
 (hand-written assembly, C, Rust, Go, Swift, Objective-C, Java, JavaScript,
 WebAssembly, Python and Cython), with shared correctness tests and
-end-to-end benchmarks. Optional PyPy and Numba variants extend the Python
-comparison.
+end-to-end benchmarks. Optional PyPy, Numba, Lua and LuaJIT entries add more
+interpreters and JITs.
 
 <p>
-  <a href="docs/images/benchmark-landscape.svg"><img src="docs/images/benchmark-landscape.svg" width="49%" alt="Fibonacci across thirteen implementations, including PyPy and Numba: median CLI times at F(50,000), logarithmic scale."></a>
+  <a href="docs/images/benchmark-landscape.svg"><img src="docs/images/benchmark-landscape.svg" width="49%" alt="Fibonacci across fifteen implementations, including PyPy, Numba, Lua and LuaJIT: median CLI times at F(50,000), logarithmic scale."></a>
   <a href="docs/images/python-versions-landscape.svg"><img src="docs/images/python-versions-landscape.svg" width="49%" alt="Fibonacci across seven CPython versions plus PyPy and Numba, with Cython comparisons at F(50,000)."></a>
 </p>
 
@@ -52,6 +52,8 @@ make benchmark      # several minutes, mostly the pure-Python loop
 | Cython | [`src/python/_fib_cython.pyx`](src/python/_fib_cython.pyx) | `.venv/bin/python src/python/fib_cython.py 10` |
 | PyPy (optional) | `src/python/fib.py`, unchanged | `uv run --no-project --python pypy@3.11 python src/python/fib.py 10` |
 | Numba (optional) | [`src/python/fib_numba.py`](src/python/fib_numba.py) | `.venv/bin/python src/python/fib_numba.py 10` |
+| Lua (optional) | [`src/lua/fib.lua`](src/lua/fib.lua) | `lua src/lua/fib.lua 10` |
+| LuaJIT (optional) | `src/lua/fib.lua`, unchanged | `luajit src/lua/fib.lua 10` |
 
 Input rules, limits and error handling: [USAGE.md](docs/USAGE.md).
 
@@ -78,6 +80,25 @@ faster. Raw samples, ranges, toolchain versions and hashes are in
 
 F(1,000) has 209 digits, F(10,000) 2,090 and F(50,000) 10,450. At F(1,000)
 the times are mostly process startup.
+
+### Lua and LuaJIT
+
+Optional entries, measured in their own session next to C, CPython and PyPy
+([`lua.json`](benchmarks/lua.json),
+[`lua-arithmetic.json`](benchmarks/lua-arithmetic.json)). Both runtimes run the
+same `src/lua/fib.lua`, with digits in Lua tables rather than byte arrays.
+Milliseconds, medians of 11 runs:
+
+| Implementation | CLI F(1,000) | CLI F(50,000) | Warmed kernel F(50,000) | CLI vs C at 50,000 |
+| --- | ---: | ---: | ---: | ---: |
+| C | 4.061 | 539.427 | 538.437 | 1.00x |
+| LuaJIT 2.1 | 6.121 | 2318.838 | 2430.127 | 4.30x |
+| PyPy 8.0.1 | 43.655 | 3661.415 | 3506.167 | 6.79x |
+| Lua 5.5.1 | 10.213 | 10466.994 | 10497.209 | 19.40x |
+| CPython 3.15.2 | 37.023 | 32932.577 | 33269.840 | 61.05x |
+
+The Lua worker times with `os.clock` (process CPU time), the only sub-second
+clock in standard Lua.
 
 More results:
 
@@ -135,6 +156,13 @@ runs at 1.94 s on every CPython from 3.9 to 3.15. The old number came from a
 different `.pyx` file and a different interpreter build. Pure Python itself is
 1.59x faster on 3.15 than on 3.9 (and fastest on 3.11 and 3.12).
 
+**Plain Lua is 3.1x faster than CPython; LuaJIT is 1.6x faster than PyPy.**
+Both Lua runtimes run one source file. PUC Lua 5.5 takes 10.5 s at F(50,000),
+against CPython's 32.9 s. LuaJIT gains another 4.5x over plain Lua, a smaller
+step than PyPy's 9.0x over CPython because the Lua interpreter starts out
+faster, and lands at 2.32 s: 4.3x C, close to Node.js and Java. It also
+starts quickly: 6.1 ms at F(1,000) against PyPy's 43.7 ms.
+
 **PyPy runs the unchanged Python 9.4x faster than CPython 3.15** (3.54 s vs
 33.2 s warmed), but still about 1.8–1.9x slower than Cython or Numba.
 
@@ -187,6 +215,8 @@ What this shows is summarized under [Findings](#findings).
   Cython share their kernel with the CLI. The others use benchmark-specific
   kernels (the Swift and Go ones mirror their CLI loops), and the
   Objective-C worker runs the C kernel.
+- **Lua stores digits in tables.** Standard Lua has no byte array, so each
+  digit is a Lua number in a table slot instead of a byte.
 - **Same algorithm, different runtime work.** Managed languages keep their
   bounds checks, overflow checks, buffer initialization and GC; that is part
   of what is measured.

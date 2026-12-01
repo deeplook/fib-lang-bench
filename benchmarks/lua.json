@@ -1,0 +1,420 @@
+{
+  "timestamp_utc": "2026-12-01T08:21:19.279731+00:00",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M4"
+  },
+  "comparison_note": "All selected implementations use explicit decimal-digit buffers. Timings include fresh-process startup/JIT and, for Wasm, Node startup, module loading, compilation and instantiation.",
+  "build": {
+    "cc": "clang",
+    "cflags": "-O3 -std=c11 -Wall -Wextra -Werror",
+    "rustc": "rustc",
+    "rustflags": "--edition=2021 -O -D warnings",
+    "swiftc": "swiftc",
+    "swiftflags": "-parse-as-library -O -warnings-as-errors",
+    "objcflags": "-O3 -fobjc-arc -std=gnu11 -Wall -Wextra -Werror",
+    "objcldflags": "-framework Foundation",
+    "wasm_rustflags": "--edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -O -D warnings -C panic=abort",
+    "go": "go",
+    "goflags": "-trimpath",
+    "python_version": "Python 3.15.2",
+    "pypy_version": "Python 3.11.17 (ec82f20141cf, Oct 13 2026, 15:03:01)\n[PyPy 8.0.1 with GCC Apple LLVM 16.0.0 (clang-1600.0.26.6)]",
+    "numba_version": null,
+    "lua_version": "Lua 5.5.1  Copyright (C) 1994-2026 Lua.org, PUC-Rio",
+    "luajit_version": "LuaJIT 2.1.1795877850 -- Copyright (C) 2005-2026 Mike Pall. https://luajit.org/",
+    "numba_mode": null,
+    "node_version": null,
+    "java_version": null,
+    "javac": "javac",
+    "javacflags": "-Xlint:all -Werror",
+    "cython_version": "3.3.2",
+    "cython_flags": "-O3; boundscheck=True; wraparound=False"
+  },
+  "runs": 11,
+  "warmups": 1,
+  "binaries": {
+    "c": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/bin/fib_c",
+      "sha256": "a329dd4d28d15cccdf3af94a790d7e7517442fc27de48d82f3d268b2b14220f7",
+      "command": [
+        "/Users/dinugherman/dev/fib-lang-bench/bin/fib_c"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "python": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/src/python/fib.py",
+      "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93",
+      "command": [
+        "/Users/dinugherman/dev/fib-lang-bench/.venv/bin/python",
+        "/Users/dinugherman/dev/fib-lang-bench/src/python/fib.py"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/Users/dinugherman/dev/fib-lang-bench/.venv/bin/python",
+        "sha256": "4e15a990f1c2d4536bf6692e3dea24a57318690ecfbad78d9086602fdbb96693"
+      }
+    },
+    "pypy": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/src/python/fib.py",
+      "sha256": "76dee4210af82475157a6590ac5615fc54296dc9c07775be271e864348b83e93",
+      "command": [
+        "/Users/dinugherman/.local/bin/pypy3.11",
+        "/Users/dinugherman/dev/fib-lang-bench/src/python/fib.py"
+      ],
+      "representation": "decimal-digit-buffers",
+      "interpreter": {
+        "path": "/Users/dinugherman/.local/bin/pypy3.11",
+        "sha256": "e1c80947ce6cca2f994360abc624e961cc0c6ae34b4b5f58f4b9669688dc4501"
+      }
+    },
+    "lua": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/src/lua/fib.lua",
+      "sha256": "1e2ee2a41e8895d506dc64873b31ab92050ca26219f12aff75f08b2212789136",
+      "command": [
+        "/opt/homebrew/bin/lua",
+        "/Users/dinugherman/dev/fib-lang-bench/src/lua/fib.lua"
+      ],
+      "representation": "decimal-digit-tables",
+      "interpreter": {
+        "path": "/opt/homebrew/Cellar/lua/5.5.1/bin/lua",
+        "sha256": "601e42a949ca869487d8c99b565c7fb9329309df4de5b8b2f16eb155903a06a8"
+      }
+    },
+    "luajit": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/src/lua/fib.lua",
+      "sha256": "1e2ee2a41e8895d506dc64873b31ab92050ca26219f12aff75f08b2212789136",
+      "command": [
+        "/opt/homebrew/bin/luajit",
+        "/Users/dinugherman/dev/fib-lang-bench/src/lua/fib.lua"
+      ],
+      "representation": "decimal-digit-tables",
+      "interpreter": {
+        "path": "/opt/homebrew/Cellar/luajit/2.1.1795877850/bin/luajit-2.1.1795877850",
+        "sha256": "d54647d47d735af55c18ee2477088e36ce356cb715545f54eb6f83c8ec088502"
+      }
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "c": {
+        "median_ms": 4.061375,
+        "min_ms": 3.775792,
+        "max_ms": 8.939417,
+        "samples_ms": [
+          5.350459,
+          4.499375,
+          4.028292,
+          4.001666,
+          3.867833,
+          4.061375,
+          4.388667,
+          3.775792,
+          4.28125,
+          8.939417,
+          3.96475
+        ]
+      },
+      "python": {
+        "median_ms": 37.022541,
+        "min_ms": 36.042375,
+        "max_ms": 40.452209,
+        "samples_ms": [
+          40.286125,
+          37.597167,
+          38.051292,
+          37.022541,
+          36.087625,
+          37.735625,
+          36.042375,
+          36.446625,
+          36.508083,
+          40.452209,
+          36.099167
+        ]
+      },
+      "pypy": {
+        "median_ms": 43.654917,
+        "min_ms": 41.600916,
+        "max_ms": 57.129708,
+        "samples_ms": [
+          57.129708,
+          52.923584,
+          43.654917,
+          41.916875,
+          43.849541,
+          42.885875,
+          41.747834,
+          41.600916,
+          47.273,
+          47.938875,
+          41.80675
+        ]
+      },
+      "lua": {
+        "median_ms": 10.2135,
+        "min_ms": 9.360334,
+        "max_ms": 11.18775,
+        "samples_ms": [
+          11.18775,
+          11.1045,
+          10.8415,
+          10.2135,
+          10.568833,
+          10.756042,
+          9.797875,
+          9.789625,
+          9.360334,
+          9.906833,
+          9.859625
+        ]
+      },
+      "luajit": {
+        "median_ms": 6.121416,
+        "min_ms": 5.40425,
+        "max_ms": 7.023334,
+        "samples_ms": [
+          6.519583,
+          6.148166,
+          6.093291,
+          5.991125,
+          6.142916,
+          6.121416,
+          6.289417,
+          5.40425,
+          5.879667,
+          7.023334,
+          6.07725
+        ]
+      },
+      "c_over_python": 0.10970006083591076,
+      "c_over_pypy": 0.0930336209320934,
+      "c_over_lua": 0.39764772115337543,
+      "c_over_luajit": 0.6634698573009905,
+      "python_over_pypy": 0.8480726466620014,
+      "python_over_lua": 3.624863269202526,
+      "python_over_luajit": 6.04803545454189,
+      "pypy_over_lua": 4.274236745483918,
+      "pypy_over_luajit": 7.131506337749305,
+      "lua_over_luajit": 1.6684865070434685
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "c": {
+        "median_ms": 26.854209,
+        "min_ms": 25.662041,
+        "max_ms": 28.27025,
+        "samples_ms": [
+          26.797083,
+          26.49625,
+          28.120375,
+          28.27025,
+          26.984959,
+          27.842416,
+          26.886417,
+          26.854209,
+          25.662041,
+          26.214875,
+          25.939417
+        ]
+      },
+      "python": {
+        "median_ms": 1336.547917,
+        "min_ms": 1306.223584,
+        "max_ms": 1350.750541,
+        "samples_ms": [
+          1309.415083,
+          1345.517209,
+          1336.547917,
+          1329.1185,
+          1308.487625,
+          1348.176958,
+          1350.750541,
+          1341.336083,
+          1345.869959,
+          1306.223584,
+          1319.419209
+        ]
+      },
+      "pypy": {
+        "median_ms": 196.44975,
+        "min_ms": 190.910459,
+        "max_ms": 201.946833,
+        "samples_ms": [
+          197.5265,
+          196.44975,
+          198.8975,
+          197.6955,
+          201.946833,
+          192.997167,
+          200.400792,
+          195.732125,
+          190.910459,
+          192.860667,
+          194.743833
+        ]
+      },
+      "lua": {
+        "median_ms": 422.042667,
+        "min_ms": 419.154791,
+        "max_ms": 429.146625,
+        "samples_ms": [
+          419.154791,
+          422.469833,
+          420.923875,
+          423.50725,
+          429.146625,
+          426.909959,
+          424.068292,
+          422.042667,
+          419.22575,
+          421.982875,
+          420.783125
+        ]
+      },
+      "luajit": {
+        "median_ms": 98.06825,
+        "min_ms": 96.887375,
+        "max_ms": 102.933334,
+        "samples_ms": [
+          96.887375,
+          98.605625,
+          98.466959,
+          102.933334,
+          99.159333,
+          97.235583,
+          97.55725,
+          98.06825,
+          98.55425,
+          97.626,
+          97.738083
+        ]
+      },
+      "c_over_python": 0.020092215668763038,
+      "c_over_pypy": 0.1366975982407715,
+      "c_over_lua": 0.06362913302317844,
+      "c_over_luajit": 0.27383183650162,
+      "python_over_pypy": 6.803510398969712,
+      "python_over_lua": 3.1668549687181273,
+      "python_over_luajit": 13.628752598318009,
+      "pypy_over_lua": 0.4654736721204541,
+      "pypy_over_luajit": 2.0031942040364745,
+      "lua_over_luajit": 4.30356070389754
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "c": {
+        "median_ms": 539.427166,
+        "min_ms": 537.119375,
+        "max_ms": 542.494958,
+        "samples_ms": [
+          539.900916,
+          539.427166,
+          538.862334,
+          537.403416,
+          539.098125,
+          540.4245,
+          539.055875,
+          537.119375,
+          539.504584,
+          542.494958,
+          540.464417
+        ]
+      },
+      "python": {
+        "median_ms": 32932.577291,
+        "min_ms": 32731.429083,
+        "max_ms": 33299.044791,
+        "samples_ms": [
+          33222.914417,
+          32932.577291,
+          32878.395291,
+          33299.044791,
+          32885.093417,
+          33250.345959,
+          32937.8295,
+          32905.807833,
+          32884.628292,
+          33140.507125,
+          32731.429083
+        ]
+      },
+      "pypy": {
+        "median_ms": 3661.415166,
+        "min_ms": 3549.042333,
+        "max_ms": 3694.376875,
+        "samples_ms": [
+          3694.376875,
+          3648.022,
+          3690.139333,
+          3672.639667,
+          3674.904875,
+          3608.810208,
+          3661.415166,
+          3549.042333,
+          3647.677833,
+          3675.504958,
+          3639.9235
+        ]
+      },
+      "lua": {
+        "median_ms": 10466.9935,
+        "min_ms": 10434.151,
+        "max_ms": 10511.62225,
+        "samples_ms": [
+          10467.262,
+          10443.883625,
+          10511.62225,
+          10465.387875,
+          10474.055875,
+          10484.8665,
+          10449.29875,
+          10434.151,
+          10466.9935,
+          10471.091375,
+          10453.991417
+        ]
+      },
+      "luajit": {
+        "median_ms": 2318.837834,
+        "min_ms": 2304.955291,
+        "max_ms": 2374.556833,
+        "samples_ms": [
+          2374.556833,
+          2321.11425,
+          2317.476833,
+          2322.378542,
+          2304.955291,
+          2316.990625,
+          2321.573792,
+          2316.775,
+          2323.736084,
+          2306.333917,
+          2318.837834
+        ]
+      },
+      "c_over_python": 0.016379743414355174,
+      "c_over_pypy": 0.14732750631753952,
+      "c_over_lua": 0.051536018055232384,
+      "c_over_luajit": 0.2326282407896921,
+      "python_over_pypy": 8.994494149915804,
+      "python_over_lua": 3.146326334395832,
+      "python_over_luajit": 14.202190773380318,
+      "pypy_over_lua": 0.3498058125286884,
+      "pypy_over_luajit": 1.5789871599964589,
+      "lua_over_luajit": 4.513896291723175
+    }
+  ],
+  "toolchain_versions": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+    "rust": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0\nswift-driver version: 1.168.6",
+    "go": "go version go1.27.4 darwin/arm64",
+    "javac": "javac 21.0.12.1"
+  }
+}

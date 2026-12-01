@@ -10,12 +10,16 @@ import sys
 
 import pytest
 
-from benchmark import default_pypy, executable_available
+from benchmark import default_lua, default_pypy, executable_available
+
+
+def lua_interpreter(name):
+    return str(default_lua(name))
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'src'
 RUNTIMES = ('asm', 'asm-x86_64', 'c', 'rust', 'go', 'swift', 'objc',
-            'python', 'node', 'java', 'cython', 'wasm', 'pypy', 'numba')
+            'python', 'node', 'java', 'cython', 'wasm', 'pypy', 'numba', 'lua', 'luajit')
 OBJC_FLAGS = ('-O3', '-fobjc-arc', '-std=gnu11', '-Wall', '-Wextra', '-Werror',
               '-framework', 'Foundation')
 
@@ -101,6 +105,11 @@ def program_factory(tmp_path_factory):
             if not executable_available([str(interpreter)]):
                 pytest.skip('optional PyPy interpreter is not installed')
             command = (str(interpreter), str(SRC/'python/fib.py'))
+        elif name in ('lua', 'luajit'):
+            interpreter = lua_interpreter(name)
+            if not executable_available([interpreter]):
+                pytest.skip(f'optional {name} interpreter is not installed')
+            command = (interpreter, str(SRC/'lua/fib.lua'))
         elif name in ('node', 'wasm'):
             script = 'js/fib.js' if name == 'node' else 'wasm/fib_wasm.js'
             command = ('node', str(SRC/script))

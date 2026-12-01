@@ -41,8 +41,9 @@ never overwritten.
 Only the assembly `bin/fib` is universal (ARM64 + x86-64); other native
 programs match the build host. No compilers are needed. Python and Cython
 need CPython 3.15, Java needs a Java 21+ runtime, and JavaScript and Wasm need
-Node.js. Interpreters are not bundled, and the bundle is not signed with a
-Developer ID or notarized.
+Node.js. The optional `src/lua/fib.lua` runs on Lua or LuaJIT. Interpreters
+are not bundled, and the bundle is not signed with a Developer ID or
+notarized.
 
 ## Options
 

@@ -22,7 +22,7 @@ SRC = ROOT / "src"
 PY_SRC = SRC / "python"
 IMPLEMENTATIONS = ("asm", "c", "rust", "go", "swift", "objc", "python", "node", "java", "cython", "wasm")
 
-OPTIONAL_IMPLEMENTATIONS = ("pypy", "numba")
+OPTIONAL_IMPLEMENTATIONS = ("pypy", "numba", "lua", "luajit")
 
 
 def default_pypy():
@@ -35,6 +35,13 @@ def default_pypy():
         if found.returncode == 0:
             return Path(found.stdout.strip())
     return Path("pypy3.11")
+
+
+def default_lua(name):
+    """Interpreter for the optional `lua` or `luajit` entry: BENCH_LUA /
+    BENCH_LUAJIT (set by make), else the executable of that name on PATH."""
+    configured = os.environ.get("BENCH_" + name.upper(), name)
+    return Path(shutil.which(configured) or configured)
 
 
 def index_value(text):
@@ -102,7 +109,8 @@ def benchmark(args):
              "node": args.node_script.resolve(),
              "java": args.java_class_dir.resolve() / "Fib.class",
              "cython": args.cython_script.resolve(), "wasm": args.wasm_script.resolve(),
-             "pypy": args.python_script.resolve(), "numba": args.numba_script.resolve()}
+             "pypy": args.python_script.resolve(), "numba": args.numba_script.resolve(),
+             "lua": args.lua_script.resolve(), "luajit": args.lua_script.resolve()}
     interpreter = args.python.absolute()
     node_interpreter = args.node.resolve()
     java_interpreter = args.java.absolute()
@@ -114,13 +122,16 @@ def benchmark(args):
     commands["java"] = [str(java_interpreter), "-cp", str(args.java_class_dir.resolve()), "Fib"]
     commands["pypy"] = [str(args.pypy.absolute()), str(paths["pypy"])]
     commands["numba"] = [str(interpreter), str(paths["numba"])]
+    commands["lua"] = [str(args.lua.absolute()), str(paths["lua"])]
+    commands["luajit"] = [str(args.luajit.absolute()), str(paths["luajit"])]
     names = args.implementations or list(IMPLEMENTATIONS)
     if len(names) != len(set(names)):
         raise ValueError("implementations must not contain duplicates")
     commands = {name: commands[name] for name in names}
     labels = {"python": "Python interpreter", "cython": "Python interpreter",
               "node": "Node.js interpreter", "wasm": "Node.js interpreter",
-              "java": "Java runtime", "pypy": "PyPy interpreter", "numba": "Numba Python interpreter"}
+              "java": "Java runtime", "pypy": "PyPy interpreter", "numba": "Numba Python interpreter",
+              "lua": "Lua interpreter", "luajit": "LuaJIT interpreter"}
     for name, command in commands.items():
         if not executable_available(command):
             label = labels.get(name, "executable")
@@ -140,6 +151,9 @@ def benchmark(args):
             artifacts[name]["interpreter"] = artifact(node_interpreter)
         elif name == "java":
             artifacts[name]["interpreter"] = artifact(java_interpreter)
+        elif name in ("lua", "luajit"):
+            artifacts[name]["interpreter"] = artifact(getattr(args, name).absolute().resolve())
+            artifacts[name]["representation"] = "decimal-digit-tables"
     if "numba" in names:
         settings = {"FIB_NUMBA_CACHE": "0", "NUMBA_DISABLE_JIT": "0", "NUMBA_BOUNDSCHECK": "1"}
         artifacts["numba"]["environment"] = settings
@@ -176,6 +190,8 @@ def benchmark(args):
     java_version = version([str(java_interpreter), "--version"]) if "java" in names else None
     pypy_version = version([str(args.pypy.absolute()), "--version"]) if "pypy" in names else None
     numba_version = version([str(interpreter), "-c", "import numba; print(numba.__version__)"]) if "numba" in names else None
+    lua_version = version([str(args.lua.absolute()), "-v"]) if "lua" in names else None
+    luajit_version = version([str(args.luajit.absolute()), "-v"]) if "luajit" in names else None
     report = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
@@ -193,7 +209,8 @@ def benchmark(args):
                   "go": os.environ.get("BENCH_GO"),
                   "goflags": os.environ.get("BENCH_GOFLAGS"),
                   "python_version": python_version, "pypy_version": pypy_version,
-                  "numba_version": numba_version, "numba_mode": "cold JIT; cache disabled" if "numba" in names else None,
+                  "numba_version": numba_version, "lua_version": lua_version,
+                  "luajit_version": luajit_version, "numba_mode": "cold JIT; cache disabled" if "numba" in names else None,
                   "node_version": node_version,
                   "java_version": java_version,
                   "javac": os.environ.get("BENCH_JAVAC"),
@@ -274,6 +291,12 @@ def main():
     parser.add_argument("--wasm-module", type=Path, default=BIN / "fib.wasm")
     parser.add_argument("--pypy", type=Path, default=default_pypy(), help="PyPy interpreter for the unchanged Python CLI")
     parser.add_argument("--numba-script", type=Path, default=PY_SRC / "fib_numba.py")
+    parser.add_argument("--lua", type=Path, default=default_lua("lua"),
+                        help="PUC Lua interpreter (default: LUA from make, or lua on PATH)")
+    parser.add_argument("--luajit", type=Path, default=default_lua("luajit"),
+                        help="LuaJIT interpreter (default: LUAJIT from make, or luajit on PATH)")
+    parser.add_argument("--lua-script", type=Path, default=SRC / "lua/fib.lua",
+                        help="Lua Fibonacci source for both Lua entries (default: src/lua/fib.lua)")
     parser.add_argument("--implementations", nargs="+", choices=IMPLEMENTATIONS + OPTIONAL_IMPLEMENTATIONS,
                         help="benchmark only selected implementations (default: all eleven)")
     parser.add_argument("--indices", nargs="+", type=index_value,

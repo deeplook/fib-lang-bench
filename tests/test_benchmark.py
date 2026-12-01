@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -180,6 +181,27 @@ class BenchmarkTests(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertEqual(list(report["binaries"]), ["asm", "c"])
         self.assertIsNone(report["build"]["node_version"])
+
+    def test_optional_lua_entries_record_interpreter_and_version(self):
+        for runtime in ("lua", "luajit"):
+            with self.subTest(runtime=runtime):
+                if shutil.which(runtime) is None:
+                    self.skipTest(f"optional {runtime} interpreter is not installed")
+                result = self.run_benchmark("--implementations", "c", runtime, "--indices", "10", "100",
+                                            "--runs", "2", "--warmups", "0", "--json")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertEqual(list(report["binaries"]), ["c", runtime])
+                self.assertEqual(report["binaries"][runtime]["representation"], "decimal-digit-tables")
+                self.assertIn("interpreter", report["binaries"][runtime])
+                self.assertIn("Lua", report["build"][f"{runtime}_version"])
+
+    def test_missing_lua_interpreter_is_reported_before_process_launch(self):
+        result = self.run_benchmark("--implementations", "lua", "--lua", "/missing/lua",
+                                    "--indices", "10", "--runs", "1", "--json")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("lua interpreter", result.stderr.lower())
+        self.assertEqual(result.stdout, "")
 
     def test_removed_bigint_variant_is_unavailable(self):
         self.assertFalse((ROOT / "fib_bigint.py").exists())

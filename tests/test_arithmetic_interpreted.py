@@ -2,6 +2,7 @@
 import importlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -37,6 +38,9 @@ class SharedStateTests(unittest.TestCase):
         commands = [([sys.executable], 'python_worker.py'),
                     (['node'], 'node_worker.js'),
                     ([sys.executable], 'cython_worker.py')]
+        # Optional Lua runtimes run the same worker; skipped when not installed.
+        commands += [([runtime], 'lua_worker.lua') for runtime in ('lua', 'luajit')
+                     if shutil.which(runtime)]
         with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
             expected = Path(directory) / 'oracle'
             for command, worker in commands:

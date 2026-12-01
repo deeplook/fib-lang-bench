@@ -4,6 +4,25 @@ Notable changes to the implementations, benchmarks and repository. Saved
 benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
 below names the record it produced.
 
+## Unreleased
+
+### Optional Lua and LuaJIT entries
+
+- New [`src/lua/fib.lua`](src/lua/fib.lua) runs unchanged on PUC Lua (5.1+)
+  and LuaJIT. Digits live in Lua tables (standard Lua has no byte array); the
+  uint64 index is kept as two 32-bit halves so LuaJIT's doubles stay exact.
+- `lua` and `luajit` are optional entries in both benchmark drivers, the
+  shared CLI contracts and the warmed-kernel worker
+  (`bench/arithmetic/lua_worker.lua`, timed with `os.clock`). Tests skip when
+  the interpreters are missing. `make setup-lua` checks for them; `LUA` and
+  `LUAJIT` select them.
+- Focused runs against C, CPython and PyPy:
+  [`lua.json`](benchmarks/lua.json) and
+  [`lua-arithmetic.json`](benchmarks/lua-arithmetic.json). At F(50,000): Lua
+  5.5.1 10.47 s, LuaJIT 2.1 2.32 s, PyPy 3.66 s, CPython 32.93 s, C 0.54 s.
+- The release bundle includes `src/lua/fib.lua`; release verification still
+  covers the eleven default entries only.
+
 ## 0.1.1 (2026-12-01)
 
 ### Swift CLI: digit loop in a non-inlined function
@@ -170,3 +189,5 @@ Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 | `arithmetic-only-2026-12-01.json` | 2026-12-01 07:15 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, old Swift/Go workers |
 | `arithmetic-only-2026-12-01-v2.json` | 2026-12-01 07:41 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, fixed Swift/Go workers (current) |
 | `all-implementations-2026-12-01-swift.json` | 2026-12-01 08:01 | All eleven, Python 3.15.2, Swift digit loop not inlined (current) |
+| `lua.json` | 2026-12-01 08:21 | C, CPython, PyPy, Lua, LuaJIT |
+| `lua-arithmetic.json` | 2026-12-01 08:32 | Warmed-kernel workers for the same five |

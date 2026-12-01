@@ -21,6 +21,8 @@ PYTHON = $(CURDIR)/.venv/bin/python
 BOOTSTRAP_PYTHON = python3.15
 UV = uv
 NODE = node
+LUA = lua
+LUAJIT = luajit
 HOST_ARCH ?= $(shell uname -m)
 ifeq ($(HOST_ARCH),arm64)
 ARITH_ASM_KERNEL_SOURCE = bench/arithmetic/asm_worker.s
@@ -72,6 +74,13 @@ setup: check-setup-toolchain
 setup-accelerators: check-setup-toolchain
 	$(UV) sync --project . --locked --group build --group test --group accelerators --python "$(BOOTSTRAP_PYTHON)"
 	$(UV) python install pypy@3.11
+
+# Optional Lua entries use system interpreters; Make does not install them.
+.PHONY: setup-lua
+setup-lua:
+	@command -v $(LUA) >/dev/null && command -v $(LUAJIT) >/dev/null || \
+		{ echo "Optional Lua runtimes not found (LUA=$(LUA), LUAJIT=$(LUAJIT)). On macOS: brew install lua luajit" >&2; exit 1; }
+	@echo "Found $$($(LUA) -v 2>&1) and $$($(LUAJIT) -v 2>&1)"
 
 # Render docs/images/*.svg|png from the saved benchmark records.
 # --inexact keeps optional packages (e.g. the accelerators group) installed.
@@ -141,7 +150,7 @@ cython: | check-toolchain-cython
 	cd $(CYTHON_DIR) && $(PYTHON) setup_cython.py build_ext --inplace --build-temp "$(CYTHON_BUILD_TEMP)" --build-lib "$(CYTHON_BUILD_TEMP)/lib" >&2
 
 test: check-runtime-toolchain all arithmetic-workers
-	$(PYTHON) -m pytest --durations=10 --junitxml="$(TEST_REPORT)" $(TEST_ARGS)
+	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" $(PYTHON) -m pytest --durations=10 --junitxml="$(TEST_REPORT)" $(TEST_ARGS)
 
 arithmetic-workers: check-runtime-toolchain check-asm-host fib.wasm fib_rust fib_go fib_swift Fib.class cython
 	mkdir -p $(ARITH_BIN)/java $(ARITH_BIN)/cython
@@ -156,10 +165,10 @@ arithmetic-workers: check-runtime-toolchain check-asm-host fib.wasm fib_rust fib
 	cd $(CYTHON_DIR) && $(PYTHON) setup_cython.py build_ext --build-lib "$(CURDIR)/$(ARITH_BIN)/cython" --build-temp "$(CURDIR)/build/arithmetic-cython" >&2
 
 arithmetic-benchmark: check-runtime-toolchain arithmetic-workers
-	$(PYTHON) bench/arithmetic_benchmark.py $(BENCH_ARGS)
+	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" $(PYTHON) bench/arithmetic_benchmark.py $(BENCH_ARGS)
 
 benchmark: check-runtime-toolchain all
-	BENCH_CC="$(CC)" BENCH_CFLAGS="$(CFLAGS)" BENCH_RUSTC="$(RUSTC)" BENCH_RUSTFLAGS="$(RUSTFLAGS)" BENCH_SWIFTC="$(SWIFTC)" BENCH_SWIFTFLAGS="$(SWIFTFLAGS)" BENCH_OBJCFLAGS="$(OBJCFLAGS)" BENCH_OBJCLDFLAGS="$(OBJCLDFLAGS)" BENCH_WASM_RUSTFLAGS="$(WASM_RUSTFLAGS)" BENCH_GO="$(GO)" BENCH_GOFLAGS="$(GOFLAGS)" BENCH_NODE="$(NODE)" BENCH_JAVA="$(JAVA)" BENCH_JAVAC="$(JAVAC)" BENCH_JAVACFLAGS="$(JAVACFLAGS)" BENCH_CYTHON_VERSION="$$($(PYTHON) -c 'import Cython; print(Cython.__version__)')" $(PYTHON) bench/benchmark.py $(BENCH_ARGS)
+	BENCH_CC="$(CC)" BENCH_CFLAGS="$(CFLAGS)" BENCH_RUSTC="$(RUSTC)" BENCH_RUSTFLAGS="$(RUSTFLAGS)" BENCH_SWIFTC="$(SWIFTC)" BENCH_SWIFTFLAGS="$(SWIFTFLAGS)" BENCH_OBJCFLAGS="$(OBJCFLAGS)" BENCH_OBJCLDFLAGS="$(OBJCLDFLAGS)" BENCH_WASM_RUSTFLAGS="$(WASM_RUSTFLAGS)" BENCH_GO="$(GO)" BENCH_GOFLAGS="$(GOFLAGS)" BENCH_NODE="$(NODE)" BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_JAVA="$(JAVA)" BENCH_JAVAC="$(JAVAC)" BENCH_JAVACFLAGS="$(JAVACFLAGS)" BENCH_CYTHON_VERSION="$$($(PYTHON) -c 'import Cython; print(Cython.__version__)')" $(PYTHON) bench/benchmark.py $(BENCH_ARGS)
 
 clean:
 	rm -rf $(BIN)
