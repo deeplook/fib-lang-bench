@@ -15,10 +15,36 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = {
     'asm': 'Assembly / ARM64', 'c': 'C', 'rust': 'Rust', 'go': 'Go',
-    'swift': 'Swift', 'objc': 'Objective-C', 'python': 'Python / 3.15.2',
-    'node': 'JavaScript / Node.js', 'java': 'Java',
-    'cython': 'Cython / 3.3.2', 'wasm': 'WebAssembly / Node.js',
+    'swift': 'Swift', 'objc': 'Objective-C', 'python': 'Python',
+    'node': 'JavaScript', 'java': 'Java', 'cython': 'Cython', 'wasm': 'WebAssembly',
 }
+
+
+def first_version(text, pattern):
+    """First match of `pattern` (one group) in a recorded version string."""
+    match = re.search(pattern, text or '')
+    if not match:
+        raise ValueError(f'no version matching {pattern!r} in {text!r}')
+    return match.group(1)
+
+
+def toolchain_labels(record):
+    """Compiler or runtime version per entry, read from a cross-language record."""
+    tools, build = record['toolchain_versions'], record['build']
+    clang = 'Clang ' + first_version(tools['clang'], r'clang version (\S+)')
+    rustc = first_version(tools['rust'], r'rustc (\S+)')
+    node = first_version(build['node_version'], r'v(\S+)')
+    return {
+        'asm': clang, 'c': clang, 'objc': clang,
+        'rust': 'rustc ' + rustc,
+        'go': 'Go ' + first_version(tools['go'], r'go version go(\S+)'),
+        'swift': 'Swift ' + first_version(tools['swift'], r'Swift version (\S+)'),
+        'java': 'OpenJDK ' + first_version(build['java_version'], r'openjdk (\S+)'),
+        'node': 'Node.js ' + node,
+        'wasm': f'rustc {rustc} + Node.js {node}',
+        'python': 'CPython ' + first_version(build['python_version'], r'Python (\S+)'),
+        'cython': 'Cython ' + build['cython_version'],
+    }
 
 CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01-swift.json'
 LUA_RECORD = 'benchmarks/lua.json'
@@ -30,20 +56,24 @@ def main():
     row = next(r for r in record['results'] if r['n'] == 50000)
     values = {name: row[name]['median_ms'] / 1000 for name in LABELS}
     labels = dict(LABELS)
+    versions = toolchain_labels(record)
     runtime_path = ROOT / 'benchmarks/python-runtimes.json'
     if runtime_path.exists():
         runtime = json.loads(runtime_path.read_text())
         cli = next(r for r in runtime['cli'] if r['n'] == 50000)['implementations']
-        labels.update(pypy='PyPy / 8.0.1', numba='Numba / 0.68.1')
+        numba_version = runtime['versions']['numba_numpy_cython'].split()[0]
+        labels.update(pypy='PyPy', numba='Numba')
+        versions.update(pypy='PyPy ' + first_version(runtime['versions']['pypy'], r'PyPy (\S+)'),
+                        numba='Numba ' + numba_version)
         values.update(pypy=cli['pypy']['median_ms']/1000,
                       numba=cli['numba_cold']['median_ms']/1000)
     lua_path = ROOT / LUA_RECORD
     if lua_path.exists():
         lua = json.loads(lua_path.read_text())
         lua_row = next(r for r in lua['results'] if r['n'] == 50000)
-        lua_version = lua['build']['lua_version'].split()[1]
-        luajit_version = '.'.join(lua['build']['luajit_version'].split()[1].split('.')[:2])
-        labels.update(lua='Lua / ' + lua_version, luajit='LuaJIT / ' + luajit_version)
+        labels.update(lua='Lua', luajit='LuaJIT')
+        versions.update(lua='Lua ' + first_version(lua['build']['lua_version'], r'Lua (\S+)'),
+                        luajit='LuaJIT ' + first_version(lua['build']['luajit_version'], r'LuaJIT (\d+\.\d+)'))
         values.update(lua=lua_row['lua']['median_ms']/1000, luajit=lua_row['luajit']['median_ms']/1000)
     names = sorted(values, key=values.get)
     ink, muted, rule = '#172d3a', '#526774', '#d9e3e9'
@@ -56,10 +86,11 @@ def main():
              color=ink, weight='bold')
     fig.text(.05, .834, 'F(50,000)  /  10,450 decimal digits  /  CPU only', fontsize=17, color=muted)
     fig.text(.05, .769, 'IMPLEMENTATION', fontsize=11.5, color=muted, weight='bold')
-    fig.text(.285, .769, 'ELAPSED TIME  /  LOG SCALE', fontsize=11.5, color=muted, weight='bold')
+    fig.text(.205, .769, 'COMPILER / RUNTIME', fontsize=11.5, color=muted, weight='bold')
+    fig.text(.40, .769, 'ELAPSED TIME  /  LOG SCALE', fontsize=11.5, color=muted, weight='bold')
     fig.text(.865, .769, 'MEDIAN, s', fontsize=11.5, ha='right', color=muted, weight='bold')
     fig.text(.955, .769, 'TIME / ASM', fontsize=11.5, ha='right', color=muted, weight='bold')
-    ax = fig.add_axes([.285, .217, .455, .526])
+    ax = fig.add_axes([.40, .217, .34, .526])
     ax.set_xscale('log')
     ax.set_xlim(.4, 40)
     ax.set_ylim(len(names)-.45, -.55)
@@ -71,6 +102,7 @@ def main():
         y = fig.transFigure.inverted().transform(ax.transData.transform((1, i)))[1]
         fig.text(.05, y, labels[name], va='center', fontsize=15, color=ink,
                  weight='bold' if name == 'asm' else 'normal')
+        fig.text(.205, y, versions[name], va='center', fontsize=12.5, color=muted)
         fig.text(.865, y, f'{values[name]:.3f}', va='center', ha='right',
                  fontsize=16, family='DejaVu Sans Mono', color=ink)
         fig.text(.955, y, f'{values[name]/values["asm"]:.2f}x', va='center', ha='right',
@@ -83,7 +115,7 @@ def main():
     for spine in ax.spines.values():
         spine.set_visible(False)
     ax.grid(axis='x', color=rule, linewidth=.7, zorder=1)
-    fig.text(.285, .15, 'Lower is faster. Medians of 5–11 measured runs, after 1 warmup. '
+    fig.text(.05, .128, 'Lower is faster. Medians of 5–11 measured runs, after 1 warmup. '
              'PyPy, Numba and Lua from separate runs.',
              fontsize=12, color=muted)
     fig.text(.05, .090, 'Same iterative algorithm and decimal digits (Lua: tables). Numba CLI includes JIT compilation.',
