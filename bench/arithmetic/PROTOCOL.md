@@ -83,7 +83,7 @@ the CLI's own kernel; "mirrors" means a worker-local copy of the CLI loop.
 | rust | `rust_worker.rs` | worker-local | `std::time::Instant` |
 | go | `go_worker.go` | mirrors `src/go/fib.go` | `time.Now` (monotonic) |
 | swift | `swift_worker.swift` | mirrors `src/swift/fib.swift` | `DispatchTime` |
-| java | `java_worker.java` | worker-local; buffers in a `byte[][]` | `System.nanoTime` |
+| java | `java_worker.java` | mirrors `src/java/Fib.java` | `System.nanoTime` |
 | node | `js_worker.js` (`node_worker.js` is an alias used by tests) | shared with `src/js/fib.js` | `process.hrtime.bigint` |
 | wasm | `wasm_worker.js` | the module's kernel, one call per iteration | `process.hrtime.bigint` |
 | python, pypy | `python_worker.py` | shared with `src/python/fib.py` | `time.perf_counter_ns` |
@@ -100,10 +100,12 @@ for this single-threaded, CPU-bound loop.
 ## Adding a worker
 
 - Read the five arguments, validate them, and fail as described above.
-- Prefer calling the CLI's own kernel. If a worker needs its own copy, keep
-  the same buffer layout as the CLI: three separate buffers rotated by
-  swapping, not an array of buffers indexed by a rotating position (that
-  layout made the Swift and Go workers up to 1.8x slower than their CLIs).
+- Prefer calling the CLI's own kernel. If a worker needs its own copy, match
+  the CLI's code shape exactly: buffer layout, loop shape and how each digit
+  step is written. Compilers react strongly to these details, in opposite
+  directions: an array of buffers indexed by a rotating position made the
+  Swift and Go workers up to 1.8x slower than their CLIs, but is the shape
+  HotSpot compiles about 2x faster for Java.
 - JIT runtimes compile code that runs repeatedly. Make sure the timed kernel
   is something the JIT will compile during warmup (see the Ruby notes in the
   CHANGELOG).

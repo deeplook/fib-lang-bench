@@ -97,6 +97,53 @@ manage memory by hand; managed languages initialize buffers, keep their
 safety checks, and have their own allocation and GC behavior. Those costs are
 part of what is measured.
 
+## Comparability contract
+
+Every implementation is tuned only within these rules. They separate how code
+is *written* (allowed to differ, because compilers react to it) from what
+work it *does* (must be the same).
+
+**Fixed for every implementation:**
+
+1. The iterative algorithm above: `n` additions, A, B = B, A + B.
+2. One decimal digit per buffer element, least significant first. Lua is the
+   documented exception: it has no byte array, so digits sit in tables.
+3. Three buffers whose roles rotate after each addition; none is copied.
+4. A 32-digit initial capacity and doubling growth.
+5. Per digit: load the A digit if the index is below A's length, load the B
+   digit if it is below B's length, add both and the carry, compare with 10,
+   store the digit. Both length checks stay, even though B ≥ A always holds.
+6. The language's default safety stays on: bounds checks, overflow traps and
+   similar runtime checks are not switched off by code (`unsafe`,
+   `get_unchecked`) or by flags (`-Ounchecked`, `-fno-bounds-check`,
+   `-XX:-UseRangeCheck`).
+7. Normal optimizing builds only (`-O3`, `-O`, default JVM/V8/interpreter
+   settings); no profile-guided builds, no hand-written SIMD.
+
+**Allowed, because it changes how the code is written, not the work done:**
+
+- integer types of temporaries, as long as digits stay one per element (the
+  32-bit digit sum);
+- how the same comparisons and selections are written (`if` vs conditional
+  expressions);
+- function boundaries and inlining hints (Swift's `@inline(never)`);
+- whether the buffers are held in separate variables or in an array indexed
+  by a rotating position (Java);
+- binding buffers and lengths to local variables instead of looking them up
+  on an object per digit (Python);
+- loop shapes a JIT needs in order to compile the loop at all (Ruby).
+
+**Not allowed (would be a separate, labelled entry):** removing a length check
+by exploiting B ≥ A (a "split loop"), larger digits (base 10⁹ limbs),
+preallocating the final size, SIMD intrinsics, switching off default checks,
+or a different algorithm such as fast doubling.
+
+**Reporting rule.** Every tuning step is recorded in the
+[CHANGELOG](../CHANGELOG.md) with the time before and after, from a measurement
+of the untuned code. Tuning has gone further for some languages (Rust, Go,
+Swift, Java, Python, Ruby, Fortran) than for others, so part of the
+remaining spread reflects how closely each implementation was examined.
+
 ## End-to-end CLI benchmark
 
 Driver: [`bench/benchmark.py`](../bench/benchmark.py), run by
