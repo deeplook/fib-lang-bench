@@ -140,7 +140,15 @@ or a different algorithm such as fast doubling.
 
 **Reporting rule.** Every tuning step is recorded in the
 [CHANGELOG](../CHANGELOG.md) with the time before and after, from a measurement
-of the untuned code. Tuning has gone further for some languages (Rust, Go,
+of the untuned code, and summarized in [TUNING.md](TUNING.md). The README's
+results table marks tuned entries and shows their first-version times.
+
+**How this contract came about.** It was written on 2026-12-01, after several
+tuning steps had already been made, and partly together with them: the clause
+allowing buffers in an array indexed by a rotating position was added in the
+same change that adopted that shape for Java. The earlier steps (32-bit sums,
+Swift's non-inlined loop, Ruby's loop shape) were checked against it
+afterwards. Changes to the contract itself are recorded in the CHANGELOG. Tuning has gone further for some languages (Rust, Go,
 Swift, Java, Python, Ruby, Fortran) than for others, so part of the
 remaining spread reflects how closely each implementation was examined.
 

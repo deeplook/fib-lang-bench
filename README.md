@@ -67,19 +67,27 @@ Median of 11 fresh-process runs after 1 warmup, in milliseconds; lower is
 faster. Raw samples, ranges, toolchain versions and hashes are in
 [`all-implementations-2026-12-01-tuned.json`](benchmarks/all-implementations-2026-12-01-tuned.json).
 
-| Implementation | F(1,000) | F(10,000) | F(50,000) | vs ASM at 50,000 |
-| --- | ---: | ---: | ---: | ---: |
-| Assembly (ARM64) | 5.046 | 25.374 | 522.432 | 1.00x |
-| C | 4.024 | 25.783 | 541.703 | 1.04x |
-| Rust | 4.521 | 27.278 | 543.085 | 1.04x |
-| Objective-C | 6.886 | 30.005 | 548.169 | 1.05x |
-| Swift | 4.357 | 27.307 | 559.520 | 1.07x |
-| Go | 5.054 | 29.014 | 564.088 | 1.08x |
-| Java | 77.576 | 132.091 | 1231.479 | 2.36x |
-| WebAssembly (Rust / Node.js) | 164.401 | 221.057 | 1492.188 | 2.86x |
-| Cython | 26.238 | 92.310 | 1637.970 | 3.14x |
-| JavaScript (Node.js) | 167.567 | 256.401 | 2359.510 | 4.52x |
-| Python | 35.007 | 1113.177 | 27547.427 | 52.73x |
+| Implementation | F(1,000) | F(10,000) | F(50,000) | vs ASM at 50,000 | First version, F(50,000) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Assembly (ARM64) | 5.046 | 25.374 | 522.432 | 1.00x | 522.618 |
+| C | 4.024 | 25.783 | 541.703 | 1.04x | 542.510 |
+| Rust † | 4.521 | 27.278 | 543.085 | 1.04x | 671.129 |
+| Objective-C | 6.886 | 30.005 | 548.169 | 1.05x | 547.629 |
+| Swift † | 4.357 | 27.307 | 559.520 | 1.07x | 797.346 |
+| Go † | 5.054 | 29.014 | 564.088 | 1.08x | 679.985 |
+| Java † | 77.576 | 132.091 | 1231.479 | 2.36x | 2163.180 |
+| WebAssembly (Rust / Node.js) † | 164.401 | 221.057 | 1492.188 | 2.86x | 1600.471 |
+| Cython † | 26.238 | 92.310 | 1637.970 | 3.14x | 1943.855 |
+| JavaScript (Node.js) | 167.567 | 256.401 | 2359.510 | 4.52x | 2391.072 |
+| Python † | 35.007 | 1113.177 | 27547.427 | 52.73x | 33155.856 |
+
+† Tuned after its first version, within the
+[comparability contract](docs/METHODOLOGY.md#comparability-contract). The last
+column is the first single-session run of all eleven
+([`all-implementations-2026-12-01.json`](benchmarks/all-implementations-2026-12-01.json)),
+before any tuning; untuned rows moved by at most 1.3% between the two runs.
+What was changed, why, and what was left alone:
+[how the entries were tuned](docs/TUNING.md).
 
 Java's F(50,000) runs spread from 981 to 1383 ms; see the Java finding.
 
@@ -252,6 +260,21 @@ into its own method made ZJIT 1.6x slower. Details in the
 **PyPy runs the unchanged Python 9.4x faster than CPython 3.15** (3.54 s vs
 33.2 s warmed, before the Python change above), but still about 1.8–1.9x slower than Cython or Numba.
 
+## How the entries were tuned
+
+Seven of the eleven default entries were changed after their first version,
+each within the [comparability contract](docs/METHODOLOGY.md#comparability-contract):
+same algorithm, same work per digit, default safety checks on. The changes
+were in how the code is written: integer widths (Rust, Go, Swift, Wasm),
+function boundaries (Swift), buffer layout and expression form (Java) and
+local variables (Python, Cython). Some gains have a clear mechanism, such as
+an extra instruction in the carry chain or attribute lookups per digit.
+Java's depends on one compiler heuristic and is fragile. Assembly, C,
+Objective-C and JavaScript were not tuned at all, and some entries were looked
+at more closely than others. [docs/TUNING.md](docs/TUNING.md) lists every
+change with its reason, its effect and how robust it is, plus the changes that
+were tried and rejected.
+
 ## Warmed-kernel benchmark
 
 The CLI table includes process startup, JIT warmup, formatting and output.
@@ -327,6 +350,7 @@ What this shows is summarized under [Findings](#findings).
   benchmark times, how to reproduce the records
 - [docs/BUILDING.md](docs/BUILDING.md): requirements, Make targets, flags,
   toolchain checks, tests
+- [docs/TUNING.md](docs/TUNING.md): every tuning step, why it was made, and what was not tuned
 - [docs/USAGE.md](docs/USAGE.md): input rules, limits, exit codes and errors
 - [docs/RELEASING.md](docs/RELEASING.md): local release bundles
 - [CHANGELOG.md](CHANGELOG.md): changes and historical results

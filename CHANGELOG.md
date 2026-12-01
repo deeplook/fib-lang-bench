@@ -13,6 +13,12 @@ below names the record it produced.
   representation, rotation, growth, per-digit work, default safety checks,
   normal optimizing builds), which source-level changes are allowed, which are
   not, and that every tuning step is recorded here with before/after times.
+- New [`docs/TUNING.md`](docs/TUNING.md): every tuning step with its
+  mechanism, effect and robustness, the ideas tried and rejected, and what was
+  not tuned. The README's results table marks tuned entries (†) with their
+  first-version times, and a short README section summarizes the tuning. The
+  contract records that it was written after, and partly together with, the
+  tuning it allows.
 
 ### Java: C2 split-if, and Python locals
 
