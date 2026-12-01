@@ -4,7 +4,7 @@ Notable changes to the implementations, benchmarks and repository. Saved
 benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
 below names the record it produced.
 
-## Unreleased
+## 0.1.4 (2026-12-01)
 
 ### Optional Ruby entries (interpreter, YJIT, ZJIT)
 
