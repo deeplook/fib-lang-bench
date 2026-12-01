@@ -13,9 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class BenchmarkTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        scratch = Path.home() / ".hermes/cache/scratch"
-        scratch.mkdir(parents=True, exist_ok=True)
-        cls.temp_dir = tempfile.TemporaryDirectory(dir=scratch)
+        cls.temp_dir = tempfile.TemporaryDirectory(prefix="fib-lang-bench-")
         cls.addClassCleanup(cls.temp_dir.cleanup)
         cls.asm = Path(cls.temp_dir.name) / "fib"
         cls.c = Path(cls.temp_dir.name) / "fib_c"

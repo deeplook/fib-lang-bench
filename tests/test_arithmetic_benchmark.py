@@ -96,9 +96,7 @@ class ArithmeticDriverIntegrationTests(unittest.TestCase):
         self.assertIn("explicit buffer allocation", report["excluded"])
 
     def test_atomic_separate_output_and_no_accidental_overwrite(self):
-        scratch = Path.home() / ".hermes/cache/scratch"
-        scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+        with tempfile.TemporaryDirectory(prefix="fib-lang-bench-") as directory:
             target = Path(directory) / "arithmetic.json"
             result = self.run_driver("--implementations", "python", "--indices", "10",
                                      "--runs", "2", "--warmups", "0", "--output", str(target))
@@ -114,7 +112,7 @@ class ArithmeticDriverIntegrationTests(unittest.TestCase):
 
     def test_missing_selected_runtime_is_reported_before_worker_launch(self):
         result = self.run_driver("--implementations", "node", "--worker-dir", "/nonexistent/workers",
-                                 "--indices", "10", "--node", "hermes-missing-node-for-test")
+                                 "--indices", "10", "--node", "missing-node-for-test")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("node.js runtime not found", result.stderr.lower())
         self.assertEqual(result.stdout, "")

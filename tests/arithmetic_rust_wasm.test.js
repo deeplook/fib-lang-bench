@@ -2,6 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const os=require('node:os');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
@@ -18,7 +19,7 @@ test('prepared standalone ABI resets, rejects insufficient space, returns raw di
  assert.notEqual(e.prepare(31),0);
 });
 test('real workers validate all iterations, report elapsed ns and reject bad inputs',()=>{
- const dir=fs.mkdtempSync(path.join(process.env.HOME,'.hermes/cache/scratch/rust-wasm-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fib-lang-bench-rust-wasm-'));
  try{for(const n of [0,1,2,1000,10000,50000]){
   const file=path.join(dir,'oracle');fs.writeFileSync(file,oracle(n));let capacity=32;while(capacity<=oracle(n+1).length)capacity*=2;
   for(const cmd of [[path.join(root,'bin/arithmetic/rust')],[process.execPath,path.join(root,'bench/arithmetic/wasm_worker.js')]]){

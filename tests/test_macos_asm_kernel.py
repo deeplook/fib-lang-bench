@@ -21,9 +21,7 @@ class X8664AssemblyKernelTests(unittest.TestCase):
             if probe.returncode != 0:
                 self.skipTest("x86-64 execution requires Rosetta on Apple Silicon")
             run_prefix = ["arch", "-x86_64"]
-        scratch = Path.home() / ".hermes/cache/scratch"
-        scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=scratch) as temp:
+        with tempfile.TemporaryDirectory(prefix="fib-lang-bench-") as temp:
             binary = Path(temp) / "asm-x86_64"
             oracle = Path(temp) / "oracle"
             subprocess.run(

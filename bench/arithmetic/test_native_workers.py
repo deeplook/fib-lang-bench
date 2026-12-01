@@ -12,7 +12,7 @@ sys.set_int_max_str_digits(0)
 
 class NativeWorkers(unittest.TestCase):
     def test_real_workers(self):
-        with tempfile.TemporaryDirectory(dir=Path.home()/'.hermes/cache/scratch') as temp:
+        with tempfile.TemporaryDirectory(prefix='fib-lang-bench-') as temp:
             oracle = Path(temp)/'oracle'
             for name in ('asm', 'c', 'objc'):
                 binary = ROOT/'bin/arithmetic'/name

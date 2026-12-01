@@ -12,7 +12,6 @@ from benchmark import RUBY_MODES, default_ruby, ruby_mode_available
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src" / "python"))
-SCRATCH = Path.home() / '.hermes/cache/scratch'
 
 
 def oracle(n):
@@ -47,7 +46,7 @@ class SharedStateTests(unittest.TestCase):
         ruby = default_ruby()
         commands += [([str(ruby), *flags], 'ruby_worker.rb') for mode, flags in RUBY_MODES.items()
                      if ruby_mode_available(ruby, mode)]
-        with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
+        with tempfile.TemporaryDirectory(prefix='fib-lang-bench-') as directory:
             expected = Path(directory) / 'oracle'
             for command, worker in commands:
                 for n in (0, 1, 2, 1000, 10000):

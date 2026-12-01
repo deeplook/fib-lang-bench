@@ -4,6 +4,17 @@ Notable changes to the implementations, benchmarks and repository. Saved
 benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
 below names the record it produced.
 
+## Unreleased
+
+### Housekeeping
+
+- Tests and the warmed-kernel driver use the system temp directory instead of
+  `~/.hermes/cache/scratch`, a path left over from the tool that generated parts
+  of the project; fake tool names in tests drop the `hermes-` prefix.
+- [`bench/arithmetic/PROTOCOL.md`](bench/arithmetic/PROTOCOL.md) lists every
+  worker with its kernel and clock and adds notes for new workers, replacing
+  the ownership notes from the original multi-agent build.
+
 ## 0.1.4 (2026-12-01)
 
 ### Optional Ruby entries (interpreter, YJIT, ZJIT)

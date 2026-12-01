@@ -14,7 +14,7 @@ class ManagedWorkers(unittest.TestCase):
         commands = [[str(ROOT / 'bin/arithmetic/go')],
                     ['java', '-cp', str(ROOT / 'bin/arithmetic/java'), 'FibArithmetic'],
                     [str(ROOT / 'bin/arithmetic/swift')]]
-        with tempfile.TemporaryDirectory(dir=pathlib.Path.home()/'.hermes/cache/scratch') as tmp:
+        with tempfile.TemporaryDirectory(prefix='fib-lang-bench-') as tmp:
             oracle = pathlib.Path(tmp)/'oracle'
             for n in (0, 1, 2, 1000, 10000, 50000):
                 a, b = 0, 1

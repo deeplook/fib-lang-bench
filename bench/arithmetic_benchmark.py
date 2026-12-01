@@ -45,8 +45,7 @@ def main():
    probe=subprocess.run([workers[name][0],"-v" if name in ("lua","luajit",*RUBY_MODES) else "--version"],capture_output=True,text=True,check=True)
    report["runtime_versions"][name]=(probe.stdout+probe.stderr).strip()
  report["numba_compilation"]="signature compiled before timing; bounds checks enabled" if "numba" in args.implementations else None
- scratch=Path.home()/".hermes/cache/scratch"; scratch.mkdir(parents=True,exist_ok=True)
- with tempfile.TemporaryDirectory(prefix="arithmetic-benchmark-",dir=scratch) as td:
+ with tempfile.TemporaryDirectory(prefix="fib-lang-bench-arithmetic-") as td:
   oracle_file=Path(td)/"oracle"
   for n in args.indices:
    expected,capacity=make_input(n); oracle_file.write_text(expected); row={"n":n,"digits":len(expected)}

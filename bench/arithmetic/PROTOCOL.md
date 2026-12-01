@@ -1,9 +1,11 @@
 # Arithmetic-only benchmark contract
 
-This benchmark complements, not replaces, the existing end-to-end CLI benchmark.
-All eleven current implementations must use their real shared decimal-digit
-arithmetic, not a native-bigint substitution or a separate faster shadow loop.
-Public CLI arguments, exact diagnostics and results remain compatible.
+This benchmark complements, not replaces, the end-to-end CLI benchmark. Every
+worker, for the eleven default implementations and the optional ones, must run
+the same decimal-digit arithmetic as its CLI, not a native-bigint substitution
+or a separate faster shadow loop. Public CLI arguments, exact diagnostics and
+results stay compatible. The driver is `bench/arithmetic_benchmark.py`
+(`make arithmetic-benchmark`).
 
 ## Timed region
 
@@ -66,25 +68,48 @@ is the last actual result, not an echo of the oracle. `buffer_growths` must be
 zero and reflect a real invariant/check. Zero ns at timer resolution is allowed;
 do not invent minimum timing values. Diagnostics go to stderr, status nonzero.
 
-## Source ownership and build integration
+## Workers
 
-- Parent owns bench/arithmetic_benchmark.py, Makefile, README, shared Python CLI
-  and benchmark test integration, bench/arithmetic/PROTOCOL.md, and .gitignore.
-- ASM/C/Objective-C worker sources and any common native support belong to the
-  native worker group. Report exact build commands and any required asm include
-  paths/source dependencies; avoid changing shared Python test files yourself.
-- Rust/Wasm group owns Rust kernel source(s), src/rust/fib.rs and src/wasm/fib_wasm.rs
-  changes, bench/arithmetic/rust_worker.rs and bench/arithmetic/wasm_worker.js.
-  Keep normal bin/fib.wasm
-  standalone (no new host clock imports). Report added exports/build commands.
-- Go/Java/Swift group owns those language source changes and their workers.
-- Python/JS/Cython group owns those sources and their workers; use the existing
-  project .venv for the Cython build, with bounds checks retained.
-- Compiled worker executables/class files go under bin/arithmetic/ (ignored).
-  Temporary probes and tests go under ~/.hermes/cache/scratch, not system temp.
-- Do not change public CLI benchmark artifacts. New results will be staged in
-  scratch and published separately as benchmarks/arithmetic-only.json.
+Compiled workers are built by `make arithmetic-workers` into `bin/arithmetic/`
+(ignored by Git); the Fortran worker only when gfortran is installed.
+Interpreted workers run from this directory. "Shared" means the worker calls
+the CLI's own kernel; "mirrors" means a worker-local copy of the CLI loop.
 
-Each group must use strict TDD, exercise actual compiled/interpreted worker
-processes (including wrong-oracle rejection), run the relevant existing public
-CLI/native contract tests, and report verifiable commands/results. No commits.
+| Entry | Worker | Kernel | Clock |
+| --- | --- | --- | --- |
+| asm | `c_worker.c` + `asm_worker.s` / `asm_worker_x86_64.s` | C harness around an assembly add routine | `clock_gettime(CLOCK_MONOTONIC)` |
+| c | `c_worker.c` | worker-local C kernel | `clock_gettime(CLOCK_MONOTONIC)` |
+| objc | `objc_worker.m` | includes `c_worker.c`: times the C kernel | `clock_gettime(CLOCK_MONOTONIC)` |
+| rust | `rust_worker.rs` | worker-local | `std::time::Instant` |
+| go | `go_worker.go` | mirrors `src/go/fib.go` | `time.Now` (monotonic) |
+| swift | `swift_worker.swift` | mirrors `src/swift/fib.swift` | `DispatchTime` |
+| java | `java_worker.java` | worker-local; buffers in a `byte[][]` | `System.nanoTime` |
+| node | `js_worker.js` (`node_worker.js` is an alias used by tests) | shared with `src/js/fib.js` | `process.hrtime.bigint` |
+| wasm | `wasm_worker.js` | the module's kernel, one call per iteration | `process.hrtime.bigint` |
+| python, pypy | `python_worker.py` | shared with `src/python/fib.py` | `time.perf_counter_ns` |
+| cython | `cython_worker.py` | shared with the Cython extension | `time.perf_counter_ns` |
+| numba | `numba_worker.py` | shared production kernel | `time.perf_counter_ns` |
+| fortran | `fortran_worker.f90` | shared `fib_digits` module | `system_clock` (int64 counts) |
+| lua, luajit | `lua_worker.lua` | shared with `src/lua/fib.lua` | `os.clock` (process CPU time) |
+| ruby, ruby-yjit, ruby-zjit | `ruby_worker.rb` | shared with `src/ruby/fib.rb` | `Process.clock_gettime(CLOCK_MONOTONIC)` |
+
+The Lua worker is the one exception to a monotonic wall clock: standard Lua
+has no sub-second wall clock, so it reports `os.clock`, which tracks wall time
+for this single-threaded, CPU-bound loop.
+
+## Adding a worker
+
+- Read the five arguments, validate them, and fail as described above.
+- Prefer calling the CLI's own kernel. If a worker needs its own copy, keep
+  the same buffer layout as the CLI: three separate buffers rotated by
+  swapping, not an array of buffers indexed by a rotating position (that
+  layout made the Swift and Go workers up to 1.8x slower than their CLIs).
+- JIT runtimes compile code that runs repeatedly. Make sure the timed kernel
+  is something the JIT will compile during warmup (see the Ruby notes in the
+  CHANGELOG).
+- Add tests that run the real worker process, including wrong-oracle and
+  insufficient-capacity rejection, and register the entry in
+  `bench/arithmetic_benchmark.py`.
+- Temporary files belong in the system temp directory
+  (`tempfile.TemporaryDirectory`); results are published only through the
+  driver's `--output`, which never overwrites an existing record.
