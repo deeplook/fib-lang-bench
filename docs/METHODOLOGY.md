@@ -10,7 +10,7 @@ The project looks at how languages, runtimes and compilers run a small
 arithmetic kernel that is easy to inspect. The algorithm is fixed and every
 value is stored as one byte per decimal digit, so the cost of loops, carry
 propagation, buffer access, bounds checks and memory management shows up
-directly. Hand-written assembly gives a low-level reference. Shared CLI
+directly. Direct assembly source gives a low-level reference. Shared CLI
 contracts and independent integer oracles check that every entry is correct.
 
 ### Why not bigint libraries
@@ -118,7 +118,7 @@ work it *does* (must be the same).
    `get_unchecked`) or by flags (`-Ounchecked`, `-fno-bounds-check`,
    `-XX:-UseRangeCheck`).
 7. Normal optimizing builds only (`-O3`, `-O`, default JVM/V8/interpreter
-   settings); no profile-guided builds, no hand-written SIMD.
+   settings); no profile-guided builds, no explicit SIMD.
 
 **Allowed, because it changes how the code is written, not the work done:**
 

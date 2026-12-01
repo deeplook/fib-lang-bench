@@ -20,14 +20,14 @@ class AssemblyTargetTests(unittest.TestCase):
     def test_assembly_backend_registry_names_current_macos_sources(self):
         self.assertEqual(assembly_source_for("macos-arm64"), "src/asm/fib_arm64.s")
         self.assertEqual(assembly_source_for("macos-x86_64"), "src/asm/fib_x86_64.s")
-        with self.assertRaisesRegex(RuntimeError, "no hand-written assembly backend"):
+        with self.assertRaisesRegex(RuntimeError, "no assembly source backend"):
             assembly_source_for("linux-x86_64")
 
     def test_current_assembly_host_guard_accepts_only_supported_macos_hosts(self):
         for arch in ("arm64", "x86_64"):
             with self.subTest(arch=arch):
                 self.assertEqual(require_supported_host("Darwin", arch), f"macos-{arch}")
-        with self.assertRaisesRegex(RuntimeError, "no hand-written assembly backend"):
+        with self.assertRaisesRegex(RuntimeError, "no assembly source backend"):
             require_supported_host("Linux", "x86_64")
         with self.assertRaisesRegex(RuntimeError, "unsupported CPU"):
             require_supported_host("Darwin", "i386")

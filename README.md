@@ -1,18 +1,13 @@
 # fib-lang-bench
 
 The same arbitrary-precision Fibonacci algorithm in eleven implementations
-(hand-written assembly, C, Rust, Go, Swift, Objective-C, Java, JavaScript,
+(direct assembly source, C, Rust, Go, Swift, Objective-C, Java, JavaScript,
 WebAssembly, Python and Cython), with shared correctness tests and
 end-to-end benchmarks. Optional Fortran, PyPy, Numba, Lua, LuaJIT and Ruby
 (interpreter, YJIT, ZJIT) entries add a GCC-compiled language and more
 interpreters and JITs.
 
-<p>
-  <a href="docs/images/benchmark-landscape.svg"><img src="docs/images/benchmark-landscape.svg" width="49%" alt="Fibonacci across nineteen implementations, including Fortran, PyPy, Numba, Lua, LuaJIT and Ruby with YJIT and ZJIT, with compiler and runtime versions: median CLI times at F(50,000), logarithmic scale."></a>
-  <a href="docs/images/python-versions-landscape.svg"><img src="docs/images/python-versions-landscape.svg" width="49%" alt="Fibonacci across seven CPython versions plus PyPy and Numba, with Cython comparisons at F(50,000)."></a>
-</p>
-
-Median CLI times at F(50,000) on an Apple M4. Click a chart to enlarge it.
+<a href="#results"><img src="docs/images/teaser.svg" width="100%" alt="The same Fibonacci algorithm in 12 languages at F(50,000), time relative to direct assembly source: Assembly 1.00x, C 1.03x, Rust 1.04x, Objective-C 1.05x, Swift 1.07x, Go 1.08x, JavaScript 1.42x, Java 2.30x, WebAssembly 2.93x, Cython 3.14x, Python 52.91x, Ruby 83.04x (Ruby from a separate session)."></a>
 
 Every entry uses the same iterative algorithm and stores numbers the same
 way: one byte per decimal digit, in three rotating buffers that start at 32
@@ -61,6 +56,12 @@ make benchmark      # several minutes, mostly the pure-Python loop
 Input rules, limits and error handling: [USAGE.md](docs/USAGE.md).
 
 ## Results
+
+<a href="docs/images/benchmark-landscape.svg"><img src="docs/images/benchmark-landscape.svg" width="100%" alt="Fibonacci across nineteen implementations, including Fortran, PyPy, Numba, Lua, LuaJIT and Ruby with YJIT and ZJIT, with compiler and runtime versions: median CLI times at F(50,000), logarithmic scale."></a>
+
+All nineteen entries, including the optional ones (from separate sessions),
+with compiler and runtime versions. Click the chart to enlarge it. The table
+below covers the eleven default entries from one session.
 
 End-to-end CLI wall time, one session, Python 3.15.2, Apple M4, macOS 27.0.1.
 Median of 11 fresh-process runs after 1 warmup, in milliseconds; lower is
@@ -159,11 +160,16 @@ More results:
   warmed and cached timings.
 - [Earlier runs](CHANGELOG.md#historical-benchmark-records), kept unchanged.
 
+<a href="docs/images/python-versions-landscape.svg"><img src="docs/images/python-versions-landscape.svg" width="100%" alt="Fibonacci across seven CPython versions plus PyPy and Numba, with Cython comparisons at F(50,000)."></a>
+
+The Python version comparison ran before the Python and Cython changes
+described in the findings, with the earlier kernels.
+
 ## Findings
 
-**Hand-written assembly is a reference, not a ceiling.** It is 3% faster than
+**The direct assembly source is a reference, not a ceiling.** It is 3% faster than
 C at F(50,000) (522.0 ms vs 539.4 ms), and 4–5% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
-Clang's output for the C loop is nearly as good as the hand-written loop.
+Clang's output for the C loop is nearly as good as the assembly source's loop.
 
 **All compiled languages finish within 8% of assembly.** C, Rust,
 Objective-C, Swift and Go land between 1.03x and 1.08x, with Rust and Swift
@@ -188,7 +194,7 @@ sums. Details in the
 production kernel: GCC sign-extends (`sxtb`) after each 8-bit add, six steps
 in the carry chain instead of four, where LLVM added one mask. The same GCC
 version compiles the C file 3% faster than Clang (524 vs 539 ms), level with
-the hand-written assembly. It emits the digit loop twice, one copy per order of
+the direct assembly source. It emits the digit loop twice, one copy per order of
 the two operand lengths, so each copy checks only one length per digit. Details
 in the [CHANGELOG](CHANGELOG.md#optional-fortran-entry).
 

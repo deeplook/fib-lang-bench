@@ -6,6 +6,25 @@ below names the record it produced.
 
 ## Unreleased
 
+### README charts
+
+- New lean teaser chart at the top of the README
+  ([`docs/images/teaser.svg`](docs/images/teaser.svg)): the eleven default
+  entries relative to assembly, sized for the README column. The two detailed
+  charts were shown side by side at half width, where their text was about
+  5 px tall; the 19-row chart now sits at full width in the Results section
+  and the Python version chart under "More results". `make charts` renders
+  the teaser; its alt text in the README lists the ratios and needs updating
+  by hand after a rerun.
+- The teaser also shows the plain Ruby interpreter (from its own session,
+  noted in the caption), and uses two decimals for every ratio, like the full
+  chart.
+- The teaser's bars are drawn in units of the assembly time, with labelled
+  gridlines at 1x, 2x, 5x, 10x, 20x, 50x and 100x, so the log scale is visible.
+- "Hand-written assembly" is now "direct assembly source" in the teaser, the
+  README, the docs, the assembly target registry's error message and its
+  tests. ("No hand-written SIMD" in the contract became "no explicit SIMD".)
+
 ### Comparability contract
 
 - [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md#comparability-contract) now

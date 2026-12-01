@@ -1,4 +1,4 @@
-"""Host and backend registry for native hand-written assembly targets."""
+"""Host and backend registry for native direct-assembly-source targets."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def assembly_source_for(target: str) -> str:
         return _ASSEMBLY_SOURCES[target]
     except KeyError as exc:
         raise RuntimeError(
-            f"no hand-written assembly backend registered for {target}; "
+            f"no assembly source backend registered for {target}; "
             "add its source and build rule to the target registry"
         ) from exc
 

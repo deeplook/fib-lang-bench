@@ -105,7 +105,7 @@ scripts run the same check for the implementations you select.
 (`src/asm/fib_x86_64.s`). `make fib` assembles both and combines them with
 `lipo`; macOS picks the matching slice at launch, and on Apple Silicon the
 x86-64 slice can also run under Rosetta. Other OS/CPU pairs fail with a clear
-"no hand-written assembly backend registered" message.
+"no assembly source backend registered" message.
 
 ### Optional: PyPy and Numba
 

@@ -158,10 +158,74 @@ def main():
     fig.savefig(destination / 'benchmark-landscape.png', facecolor='white', dpi=180,
                 metadata={'Software': 'Matplotlib'})
     plt.close(fig)
+    render_teaser()
     render_python_versions()
     if (ROOT / 'benchmarks/python-runtimes.json').exists():
         render_python_runtimes()
     print('Rendered landscape charts as SVG and PNG from saved benchmark records.')
+
+
+def render_teaser():
+    """Lean README header chart: the eleven default entries from one session,
+    plus the plain Ruby interpreter from its own record, sized for a ~880 px
+    README column, without versions or footnotes. Ratios use the same assembly
+    time as the full chart, so both charts show the same numbers."""
+    record = json.loads((ROOT / CROSS_LANGUAGE_RECORD).read_text())
+    row = next(r for r in record['results'] if r['n'] == 50000)
+    labels = {'asm': 'Assembly', 'c': 'C', 'rust': 'Rust', 'go': 'Go', 'swift': 'Swift',
+              'objc': 'Objective-C', 'python': 'Python', 'node': 'JavaScript', 'java': 'Java',
+              'cython': 'Cython', 'wasm': 'WebAssembly'}
+    values = {name: row[name]['median_ms'] / 1000 for name in labels}
+    ruby_path = ROOT / RUBY_RECORD
+    if ruby_path.exists():
+        ruby = json.loads(ruby_path.read_text())
+        ruby_row = next(r for r in ruby['results'] if r['n'] == 50000)
+        labels['ruby'] = 'Ruby'
+        values['ruby'] = ruby_row['ruby']['median_ms'] / 1000
+    names = sorted(values, key=values.get)
+    ink, muted, rule, color, accent = '#172d3a', '#526774', '#d9e3e9', '#1c536b', '#b5542c'
+    fig = plt.figure(figsize=(10, 5.6), facecolor='white')
+    fig.text(.05, .915, f'Same Fibonacci, same digits, {len(names)} languages', fontsize=22,
+             color=ink, weight='bold')
+    fig.text(.05, .855, 'F(50,000): 10,450 decimal digits, one byte each. '
+             'Time relative to direct assembly source.', fontsize=12.5, color=muted)
+    ax = fig.add_axes([.215, .2, .62, .6])
+    # Bars in units of the assembly time, so the gridlines read as ratios.
+    ratios = {name: values[name] / values['asm'] for name in names}
+    lower, upper = .75, 160
+    ax.set_xscale('log')
+    ax.set_xlim(lower, upper)
+    ax.set_ylim(len(names) - .5, -.6)
+    for tick in (1, 2, 5, 10, 20, 50, 100):
+        ax.axvline(tick, color=rule, linewidth=.9, zorder=1)
+    for i, name in enumerate(names):
+        bar = accent if name == 'asm' else color
+        ratio = ratios[name]
+        ax.barh(i, ratio - lower, left=lower, height=.58, color=bar, zorder=3)
+        # Same formatting as the TIME / ASM column of the full chart.
+        ax.text(ratio * 1.06, i, f'{ratio:.2f}x',
+                va='center', fontsize=12.5, family='DejaVu Sans Mono', color=ink)
+        y = fig.transFigure.inverted().transform(ax.transData.transform((1, i)))[1]
+        fig.text(.05, y, labels[name], va='center', fontsize=13.5, color=ink,
+                 weight='bold' if name == 'asm' else 'normal')
+    ax.xaxis.set_major_locator(FixedLocator([1, 2, 5, 10, 20, 50, 100]))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g}x'))
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.tick_params(axis='x', labelsize=10.5, colors=muted, length=0, pad=6)
+    ax.set_yticks([])
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    caption = ('Bars on a log scale. Fresh-process CLI, median of 11 runs, Apple M4. '
+               'Lower is faster.')
+    if 'ruby' in values:
+        caption += ' Ruby from a separate session.'
+    fig.text(.05, .075, caption, fontsize=10.5, color=muted)
+    fig.text(.05, .03, REFERENCE, fontsize=10.5, color=muted, url=REFERENCE)
+    destination = ROOT / 'docs/images'
+    fig.savefig(destination / 'teaser.svg', facecolor='white', metadata={'Date': None})
+    fig.savefig(destination / 'teaser.png', facecolor='white', dpi=180,
+                metadata={'Software': 'Matplotlib'})
+    plt.close(fig)
 
 
 def render_python_versions():

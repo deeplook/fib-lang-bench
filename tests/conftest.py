@@ -99,7 +99,7 @@ def program_factory(tmp_path_factory):
         environment = None
         if name in ('asm', 'asm-x86_64'):
             if sys.platform != 'darwin':
-                pytest.skip('hand-written assembly CLI tests require macOS')
+                pytest.skip('direct assembly source CLI tests require macOS')
             architecture = 'arm64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x86_64'
             if name == 'asm-x86_64':
                 if architecture != 'arm64':
