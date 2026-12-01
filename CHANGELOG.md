@@ -4,7 +4,7 @@ Notable changes to the implementations, benchmarks and repository. Saved
 benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
 below names the record it produced.
 
-## Unreleased
+## 0.1.1 (2026-12-01)
 
 ### Swift CLI: digit loop in a non-inlined function
 
@@ -43,6 +43,8 @@ longer sets B = 1 inside the timed region. Record:
   were checked afterwards and match the versions in
   `all-implementations-2026-12-01-u32.json`.
 
+## 0.1.0 (2026-12-01)
+
 ### Documentation
 
 - README slimmed down to pitch, charts, quick start, results, findings and
@@ -50,7 +52,6 @@ longer sets B = 1 inside the timed region. Record:
   [`docs/BUILDING.md`](docs/BUILDING.md), [`docs/USAGE.md`](docs/USAGE.md),
   [`docs/RELEASING.md`](docs/RELEASING.md) and this changelog.
 
-## 2026-12-01
 
 ### 32-bit digit sums in Rust, Go, Swift and Wasm
 
@@ -107,7 +108,7 @@ sources remain unchanged" no longer holds for Rust.
 - The Go contract test is still copied into a scratch package with
   `src/go/fib.go`, because Go test files must share the package directory.
 
-## 2026-11-30
+## Before 0.1.0 (2026-11-30)
 
 ### Housekeeping
 
@@ -147,7 +148,7 @@ identical Cython source is flat across CPython 3.9.25–3.15.2 (1.942 s vs
 from an earlier `.pyx` (sha256 `f18aa8f8…`) that no longer exists, so its
 speed difference cannot be traced further.
 
-### Historical benchmark records
+## Historical benchmark records
 
 Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 
