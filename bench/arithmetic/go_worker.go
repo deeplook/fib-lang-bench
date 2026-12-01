@@ -26,42 +26,47 @@ func digits(s string) []byte {
 	}
 	return b
 }
-func run(n int, x [3][]byte) (int, int) {
-	ai, bi, si, al, bl := 0, 1, 2, 1, 1
-	x[0][0] = 0
-	x[1][0] = 1
-	for step := 0; step < n; step++ {
-		l := al
-		if bl > l {
-			l = bl
+
+// run mirrors fibonacci() in src/go/fib.go: three separate slices rotated by
+// assignment, uint32 sum and carry. Buffers are preallocated, so the capacity
+// check replaces the CLI's growth; the caller sets b = 1 before timing. It
+// returns the result slice and its length, or length -1 when the capacity is
+// too small.
+func run(n int, a, b, sum []byte) ([]byte, int) {
+	capacity := len(a)
+	aLength, bLength := 1, 1
+	for ; n != 0; n-- {
+		length := aLength
+		if bLength > length {
+			length = bLength
 		}
-		carry := uint32(0)
-		for i := 0; i < l; i++ {
-			v := carry
-			if i < al {
-				v += uint32(x[ai][i])
+		var carry uint32
+		for i := 0; i < length; i++ {
+			value := carry
+			if i < aLength {
+				value += uint32(a[i])
 			}
-			if i < bl {
-				v += uint32(x[bi][i])
+			if i < bLength {
+				value += uint32(b[i])
 			}
 			carry = 0
-			if v >= 10 {
-				v -= 10
+			if value >= 10 {
+				value -= 10
 				carry = 1
 			}
-			x[si][i] = byte(v)
+			sum[i] = byte(value)
 		}
 		if carry != 0 {
-			if l >= len(x[0]) {
-				return -1, ai
+			if length >= capacity {
+				return a, -1
 			}
-			x[si][l] = 1
-			l++
+			sum[length] = 1
+			length++
 		}
-		ai, bi, si = bi, si, ai
-		al, bl = bl, l
+		a, b, sum = b, sum, a
+		aLength, bLength = bLength, length
 	}
-	return al, ai
+	return a, aLength
 }
 func text(a []byte, n int) string {
 	out := make([]byte, n)
@@ -98,13 +103,14 @@ func main() {
 		for j := range x {
 			clear(x[j])
 		}
+		x[1][0] = 1
 		start := time.Now()
-		length, ai := run(n, x)
+		res, length := run(n, x[0], x[1], x[2])
 		elapsed := time.Since(start).Nanoseconds()
 		if length < 0 {
 			fail(errors.New("insufficient capacity"))
 		}
-		result = text(x[ai], length)
+		result = text(res, length)
 		if result != want {
 			fail(errors.New("oracle mismatch"))
 		}

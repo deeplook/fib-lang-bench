@@ -1,0 +1,787 @@
+{
+  "benchmark_kind": "arithmetic-only",
+  "timestamp_utc": "2026-12-01T07:41:47.913443+00:00",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
+  "timing_boundary": "preloaded worker in-process clock",
+  "included": [
+    "iterative digit addition, carry propagation, and loop control"
+  ],
+  "excluded": [
+    "process startup",
+    "explicit buffer allocation",
+    "buffer reset",
+    "result validation/conversion",
+    "output",
+    "WebAssembly module loading/compilation/instantiation"
+  ],
+  "method": "Each worker warms and measures the production digit kernel in one process; oracle validation occurs outside each timed interval.",
+  "runs": 11,
+  "warmups": 1,
+  "implementations": [
+    "asm",
+    "c",
+    "rust",
+    "go",
+    "swift",
+    "objc",
+    "python",
+    "node",
+    "java",
+    "cython",
+    "wasm"
+  ],
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "asm": {
+        "samples_ns": [
+          193000,
+          191000,
+          190000,
+          190000,
+          191000,
+          190000,
+          190000,
+          190000,
+          191000,
+          190000,
+          191000
+        ],
+        "median_ms": 0.19,
+        "min_ms": 0.19,
+        "max_ms": 0.193,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "c": {
+        "samples_ns": [
+          202000,
+          201000,
+          201000,
+          201000,
+          200000,
+          200000,
+          201000,
+          201000,
+          201000,
+          213000,
+          201000
+        ],
+        "median_ms": 0.201,
+        "min_ms": 0.2,
+        "max_ms": 0.213,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "rust": {
+        "samples_ns": [
+          231500,
+          239542,
+          229958,
+          246458,
+          233166,
+          214584,
+          223459,
+          228042,
+          243250,
+          270250,
+          235250
+        ],
+        "median_ms": 0.233166,
+        "min_ms": 0.214584,
+        "max_ms": 0.27025,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "std::time::Instant"
+      },
+      "go": {
+        "samples_ns": [
+          214750,
+          213625,
+          213416,
+          213166,
+          213333,
+          212625,
+          213209,
+          212750,
+          213000,
+          213000,
+          212708
+        ],
+        "median_ms": 0.213166,
+        "min_ms": 0.212625,
+        "max_ms": 0.21475,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Go time.Now monotonic clock"
+      },
+      "swift": {
+        "samples_ns": [
+          221209,
+          219875,
+          220125,
+          218834,
+          219167,
+          219750,
+          219500,
+          220708,
+          220583,
+          220625,
+          225292
+        ],
+        "median_ms": 0.220125,
+        "min_ms": 0.218834,
+        "max_ms": 0.225292,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "DispatchTime.now().uptimeNanoseconds"
+      },
+      "objc": {
+        "samples_ns": [
+          202000,
+          207000,
+          201000,
+          201000,
+          200000,
+          200000,
+          200000,
+          201000,
+          200000,
+          200000,
+          210000
+        ],
+        "median_ms": 0.201,
+        "min_ms": 0.2,
+        "max_ms": 0.21,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          13130792,
+          13214084,
+          12816542,
+          13135000,
+          13187916,
+          13132458,
+          13446291,
+          13362584,
+          13368208,
+          13088458,
+          13157375
+        ],
+        "median_ms": 13.157375,
+        "min_ms": 12.816542,
+        "max_ms": 13.446291,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "node": {
+        "samples_ns": [
+          983959,
+          935916,
+          889042,
+          856208,
+          833708,
+          827375,
+          817583,
+          815584,
+          804375,
+          859791,
+          845917
+        ],
+        "median_ms": 0.845917,
+        "min_ms": 0.804375,
+        "max_ms": 0.983959,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "process.hrtime.bigint"
+      },
+      "java": {
+        "samples_ns": [
+          1405708,
+          1357000,
+          1318834,
+          1379166,
+          1326875,
+          1387291,
+          1312666,
+          1360708,
+          1360417,
+          1409750,
+          266833
+        ],
+        "median_ms": 1.360417,
+        "min_ms": 0.266833,
+        "max_ms": 1.40975,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "System.nanoTime"
+      },
+      "cython": {
+        "samples_ns": [
+          754167,
+          719625,
+          703125,
+          691042,
+          683084,
+          678209,
+          671959,
+          666000,
+          663625,
+          665250,
+          658708
+        ],
+        "median_ms": 0.678209,
+        "min_ms": 0.658708,
+        "max_ms": 0.754167,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "wasm": {
+        "samples_ns": [
+          495625,
+          494250,
+          271125,
+          260084,
+          260458,
+          257958,
+          257208,
+          257000,
+          256917,
+          257000,
+          256792
+        ],
+        "median_ms": 0.257958,
+        "min_ms": 0.256792,
+        "max_ms": 0.495625,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "process.hrtime.bigint"
+      }
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "asm": {
+        "samples_ns": [
+          20432000,
+          20449000,
+          20441000,
+          20423000,
+          20431000,
+          20423000,
+          20438000,
+          20439000,
+          20424000,
+          20419000,
+          20416000
+        ],
+        "median_ms": 20.431,
+        "min_ms": 20.416,
+        "max_ms": 20.449,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "c": {
+        "samples_ns": [
+          21471000,
+          21481000,
+          21469000,
+          21432000,
+          21489000,
+          21455000,
+          21463000,
+          21498000,
+          21455000,
+          21383000,
+          21387000
+        ],
+        "median_ms": 21.463,
+        "min_ms": 21.383,
+        "max_ms": 21.498,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "rust": {
+        "samples_ns": [
+          21439292,
+          21427375,
+          21377375,
+          21456875,
+          21481750,
+          21436041,
+          21530708,
+          21388917,
+          21417000,
+          21400917,
+          21531250
+        ],
+        "median_ms": 21.436041,
+        "min_ms": 21.377375,
+        "max_ms": 21.53125,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "std::time::Instant"
+      },
+      "go": {
+        "samples_ns": [
+          21926750,
+          21842791,
+          21940708,
+          21928500,
+          21879541,
+          21887417,
+          21882208,
+          21953875,
+          21931375,
+          21956375,
+          21876334
+        ],
+        "median_ms": 21.92675,
+        "min_ms": 21.842791,
+        "max_ms": 21.956375,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Go time.Now monotonic clock"
+      },
+      "swift": {
+        "samples_ns": [
+          22404458,
+          22348416,
+          22730083,
+          22656500,
+          22368291,
+          22421083,
+          22413875,
+          22402208,
+          22399333,
+          22408750,
+          22396708
+        ],
+        "median_ms": 22.404458,
+        "min_ms": 22.348416,
+        "max_ms": 22.730083,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "DispatchTime.now().uptimeNanoseconds"
+      },
+      "objc": {
+        "samples_ns": [
+          19630000,
+          21501000,
+          21463000,
+          21459000,
+          21483000,
+          21466000,
+          21521000,
+          21479000,
+          21456000,
+          21439000,
+          21413000
+        ],
+        "median_ms": 21.463,
+        "min_ms": 19.63,
+        "max_ms": 21.521,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          1288323542,
+          1281799042,
+          1286118750,
+          1283066709,
+          1283894333,
+          1285740083,
+          1285091333,
+          1283727458,
+          1283902333,
+          1285813542,
+          1284593625
+        ],
+        "median_ms": 1284.593625,
+        "min_ms": 1281.799042,
+        "max_ms": 1288.323542,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "node": {
+        "samples_ns": [
+          86610833,
+          86499458,
+          86911917,
+          91363041,
+          86793208,
+          86514959,
+          89303625,
+          86901791,
+          86668209,
+          87020625,
+          89237500
+        ],
+        "median_ms": 86.901791,
+        "min_ms": 86.499458,
+        "max_ms": 91.363041,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "process.hrtime.bigint"
+      },
+      "java": {
+        "samples_ns": [
+          91048708,
+          26447959,
+          26392208,
+          26384625,
+          26359417,
+          26360083,
+          26357459,
+          23791708,
+          26024584,
+          26426083,
+          26417542
+        ],
+        "median_ms": 26.384625,
+        "min_ms": 23.791708,
+        "max_ms": 91.048708,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "System.nanoTime"
+      },
+      "cython": {
+        "samples_ns": [
+          76496667,
+          76119083,
+          76656250,
+          76497958,
+          76266208,
+          76545167,
+          76617209,
+          76512292,
+          76743417,
+          76505042,
+          76522958
+        ],
+        "median_ms": 76.512292,
+        "min_ms": 76.119083,
+        "max_ms": 76.743417,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "wasm": {
+        "samples_ns": [
+          24803458,
+          24775584,
+          24809125,
+          25298333,
+          24700584,
+          24723334,
+          24708083,
+          24672042,
+          24799458,
+          24756000,
+          24758916
+        ],
+        "median_ms": 24.758916,
+        "min_ms": 24.672042,
+        "max_ms": 25.298333,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "process.hrtime.bigint"
+      }
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "asm": {
+        "samples_ns": [
+          516066000,
+          514768000,
+          518890000,
+          515033000,
+          515714000,
+          515677000,
+          514045000,
+          516024000,
+          516207000,
+          516156000,
+          516430000
+        ],
+        "median_ms": 516.024,
+        "min_ms": 514.045,
+        "max_ms": 518.89,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "c": {
+        "samples_ns": [
+          539313000,
+          539636000,
+          536335000,
+          537660000,
+          538160000,
+          539153000,
+          538250000,
+          538754000,
+          539497000,
+          542341000,
+          540636000
+        ],
+        "median_ms": 539.153,
+        "min_ms": 536.335,
+        "max_ms": 542.341,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "rust": {
+        "samples_ns": [
+          537202208,
+          537802083,
+          537523291,
+          537313250,
+          537781458,
+          537224750,
+          538103834,
+          537245875,
+          537951875,
+          541012958,
+          537265584
+        ],
+        "median_ms": 537.523291,
+        "min_ms": 537.202208,
+        "max_ms": 541.012958,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "std::time::Instant"
+      },
+      "go": {
+        "samples_ns": [
+          549151250,
+          548411750,
+          549174416,
+          546514500,
+          550423333,
+          548157250,
+          550588541,
+          549334833,
+          548931000,
+          549151708,
+          548752500
+        ],
+        "median_ms": 549.15125,
+        "min_ms": 546.5145,
+        "max_ms": 550.588541,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Go time.Now monotonic clock"
+      },
+      "swift": {
+        "samples_ns": [
+          561842666,
+          561295000,
+          561722333,
+          561736500,
+          561523500,
+          560930792,
+          561406750,
+          561045333,
+          562019666,
+          560765750,
+          561543334
+        ],
+        "median_ms": 561.5235,
+        "min_ms": 560.76575,
+        "max_ms": 562.019666,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "DispatchTime.now().uptimeNanoseconds"
+      },
+      "objc": {
+        "samples_ns": [
+          538102000,
+          538752000,
+          537224000,
+          537818000,
+          537434000,
+          538759000,
+          539082000,
+          538812000,
+          538908000,
+          539889000,
+          538574000
+        ],
+        "median_ms": 538.752,
+        "min_ms": 537.224,
+        "max_ms": 539.889,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          33057215084,
+          33064796125,
+          33090259291,
+          33089485584,
+          33044198167,
+          33105255750,
+          33053286792,
+          33094772167,
+          33047458458,
+          33045727625,
+          33210525834
+        ],
+        "median_ms": 33064.796125,
+        "min_ms": 33044.198167,
+        "max_ms": 33210.525834,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "node": {
+        "samples_ns": [
+          2355894083,
+          2355061375,
+          2350045334,
+          2380121917,
+          2383610000,
+          2384347209,
+          2379374167,
+          2382697292,
+          2384008333,
+          2378441167,
+          2382850000
+        ],
+        "median_ms": 2380.121917,
+        "min_ms": 2350.045334,
+        "max_ms": 2384.347209,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "process.hrtime.bigint"
+      },
+      "java": {
+        "samples_ns": [
+          2194179625,
+          637717250,
+          657888750,
+          661173417,
+          661719375,
+          662734500,
+          663099417,
+          660211125,
+          657996250,
+          664142542,
+          661216542
+        ],
+        "median_ms": 661.216542,
+        "min_ms": 637.71725,
+        "max_ms": 2194.179625,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "System.nanoTime"
+      },
+      "cython": {
+        "samples_ns": [
+          1900434667,
+          1900307291,
+          1902456833,
+          1909476750,
+          1901589333,
+          1898306334,
+          1910792542,
+          1902179917,
+          1902714958,
+          1905423291,
+          1905104416
+        ],
+        "median_ms": 1902.456833,
+        "min_ms": 1898.306334,
+        "max_ms": 1910.792542,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "wasm": {
+        "samples_ns": [
+          615098792,
+          615778125,
+          615234625,
+          616489542,
+          614410583,
+          614463334,
+          615770375,
+          615686667,
+          615360583,
+          615143750,
+          615279500
+        ],
+        "median_ms": 615.2795,
+        "min_ms": 614.410583,
+        "max_ms": 616.489542,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "process.hrtime.bigint"
+      }
+    }
+  ],
+  "worker_commands": {
+    "asm": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/asm"
+    ],
+    "c": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/c"
+    ],
+    "rust": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/rust"
+    ],
+    "go": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/go"
+    ],
+    "swift": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/swift"
+    ],
+    "objc": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/objc"
+    ],
+    "python": [
+      "/Users/dinugherman/dev/fib-lang-bench/.venv/bin/python",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/python_worker.py"
+    ],
+    "node": [
+      "/opt/homebrew/bin/node",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/js_worker.js"
+    ],
+    "java": [
+      "/usr/bin/java",
+      "-cp",
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/java",
+      "FibArithmetic"
+    ],
+    "cython": [
+      "/Users/dinugherman/dev/fib-lang-bench/.venv/bin/python",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/cython_worker.py"
+    ],
+    "wasm": [
+      "/opt/homebrew/bin/node",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/wasm_worker.js"
+    ]
+  },
+  "runtime_versions": {},
+  "numba_compilation": null
+}

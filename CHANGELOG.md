@@ -6,6 +6,16 @@ below names the record it produced.
 
 ## Unreleased
 
+### Swift and Go warmed-kernel workers match their CLIs
+
+The Swift and Go workers kept their three buffers in an array of arrays
+(`buffers[ai][i]`, `x[ai][i]`) instead of three separate buffers rotated by
+swapping, as the CLIs do. Both now run the same loop as their CLI. At
+F(50,000) the Swift kernel dropped from 997.7 to 561.5 ms and Go from 593.1 to
+549.2 ms; every other worker moved by less than 1%. The Go worker also no
+longer sets B = 1 inside the timed region. Record:
+[`arithmetic-only-2026-12-01-v2.json`](benchmarks/arithmetic-only-2026-12-01-v2.json).
+
 ### Warmed-kernel rerun
 
 - Reran the warmed-kernel benchmark on Python 3.15.2 with 32-bit sums
@@ -140,4 +150,5 @@ Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 | `python-runtimes.json` | 2026-11-30 15:03 | CPython, PyPy, Cython, Numba |
 | `all-implementations-2026-12-01.json` | 2026-11-30 23:09 | All eleven, Python 3.15.2, 8-bit sums |
 | `all-implementations-2026-12-01-u32.json` | 2026-11-30 23:40 | All eleven, Python 3.15.2, 32-bit sums (current) |
-| `arithmetic-only-2026-12-01.json` | 2026-12-01 07:15 | Warmed-kernel workers, Python 3.15.2, 32-bit sums (current) |
+| `arithmetic-only-2026-12-01.json` | 2026-12-01 07:15 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, old Swift/Go workers |
+| `arithmetic-only-2026-12-01-v2.json` | 2026-12-01 07:41 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, fixed Swift/Go workers (current) |
