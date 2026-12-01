@@ -307,6 +307,10 @@ What this shows is summarized under [Findings](#findings).
 - [bench/arithmetic/PROTOCOL.md](bench/arithmetic/PROTOCOL.md): warmed-kernel
   worker contract
 
+## License
+
+[MIT](LICENSE).
+
 ## Related projects
 
 - [drujensen/fib](https://github.com/drujensen/fib): recursive Fibonacci

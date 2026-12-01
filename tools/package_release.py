@@ -152,10 +152,10 @@ def main():
     for filename in (*(f"bin/{name}" for name in (*NATIVE, *optional)), "bin/fib.wasm", "bin/Fib.class",
                      "src/python/fib.py", "src/python/fib_cython.py", f"src/python/{extension}",
                      "src/python/fib_numba.py", "src/python/fib_numba_kernel.py",
-                     "src/js/fib.js", "src/wasm/fib_wasm.js", "src/lua/fib.lua", "src/ruby/fib.rb", "README.md"):
+                     "src/js/fib.js", "src/wasm/fib_wasm.js", "src/lua/fib.lua", "src/ruby/fib.rb", "README.md", "LICENSE"):
         (payload / filename).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / filename, payload / filename)
-    for directory in ("benchmarks", "test-results", "docs"):
+    for directory in ("benchmarks", "docs"):
         shutil.copytree(ROOT / directory, payload / directory)
     for filename in ("BUILD.log", "TESTS.log", "TESTS.xml"):
         shutil.copy2(work / filename, payload / filename)
@@ -202,8 +202,8 @@ Ruby is not bundled.
 Verify the extracted files with `shasum -a 256 -c SHA256SUMS`.
 `TESTS.log` is the fresh full-suite output from this release build;
 `TESTS.xml` is its JUnit report, including individual parametrized cases.
-`BUILD.log` records build commands. `test-results/` and `benchmarks/` retain
-their historical records. See the separate source archive to rebuild or run
+`BUILD.log` records build commands. `benchmarks/` holds the saved benchmark
+records. See the separate source archive to rebuild or run
 the development test suite. The sources are the Git commit recorded in
 `RELEASE.json` (`git_commit`).
 """)

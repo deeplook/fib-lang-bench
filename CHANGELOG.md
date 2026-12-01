@@ -8,6 +8,12 @@ below names the record it produced.
 
 ### Housekeeping
 
+- MIT license ([`LICENSE`](LICENSE)), also declared in `pyproject.toml` and
+  shipped in the release bundle.
+- Removed `test-results/`: its logs dated from before the 0.1.0 restructure
+  and described an older suite. Each release bundle carries its own fresh
+  `TESTS.log`, `TESTS.xml` and `VERIFICATION.json`.
+
 - Tests and the warmed-kernel driver use the system temp directory instead of
   `~/.hermes/cache/scratch`, a path left over from the tool that generated parts
   of the project; fake tool names in tests drop the `hermes-` prefix.

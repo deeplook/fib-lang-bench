@@ -21,11 +21,10 @@ uncommitted or untracked files, so commit first. It also aborts if sources or
 - **macOS binary archive** for the build machine's architecture, in the
   repository layout: compiled programs, the Java class and the Wasm module in
   `bin/`, scripts and the Cython extension in `src/`, plus `benchmarks/`,
-  `test-results/` and `docs/`. It also contains `RUNNING.md`, runtime and
+  `docs/`, `README.md` and `LICENSE`. It also contains `RUNNING.md`, runtime and
   build details in `RELEASE.json`, and fresh `BUILD.log`, `TESTS.log` and
   `TESTS.xml`.
-- **Source archive** of the `HEAD` commit, including benchmark records and
-  saved test results.
+- **Source archive** of the `HEAD` commit, including the benchmark records.
 - `SHA256SUMS` and `VERIFICATION.json`.
 
 ## Verification
