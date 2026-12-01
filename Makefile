@@ -22,6 +22,14 @@ BOOTSTRAP_PYTHON = python3.15
 UV = uv
 NODE = node
 LUA = lua
+# Optional Fortran entry: built only when $(FC) is installed. Homebrew gfortran
+# needs the macOS SDK path to link; the static flags keep the binary free of
+# Homebrew's libgfortran/libquadmath dylibs.
+FC = gfortran
+FFLAGS = -O3 -std=f2018 -Wall -Wextra -Werror
+FORTRAN_LDFLAGS = -static-libgfortran -static-libgcc -static-libquadmath
+FORTRAN_AVAILABLE := $(shell command -v $(FC) 2>/dev/null)
+FORTRAN_ENV = SDKROOT="$${SDKROOT:-$$(xcrun --show-sdk-path)}"
 LUAJIT = luajit
 HOST_ARCH ?= $(shell uname -m)
 ifeq ($(HOST_ARCH),arm64)
@@ -47,7 +55,16 @@ ARITH_BIN = $(BIN)/arithmetic
 CYTHON_DIR = src/python
 CYTHON_BUILD_TEMP = $(CURDIR)/build/cython
 
-all-products: fib fib_c fib_rust fib_go fib_swift fib_objc Fib.class cython fib.wasm
+all-products: fib fib_c fib_rust fib_go fib_swift fib_objc Fib.class cython fib.wasm optional-fortran
+
+# Fortran is optional: build it when $(FC) exists, otherwise say it was skipped.
+.PHONY: optional-fortran
+optional-fortran:
+ifneq ($(FORTRAN_AVAILABLE),)
+	+$(MAKE) --no-print-directory fib_fortran
+else
+	@echo "Skipping optional Fortran entry: $(FC) not found (make setup-fortran)" >&2
+endif
 
 check-checker-python:
 	@command -v "$(firstword $(BOOTSTRAP_PYTHON))" >/dev/null 2>&1 || { printf 'Toolchain preflight failed: checker Python %s is not available.\n' "$(BOOTSTRAP_PYTHON)" >&2; exit 1; }
@@ -76,6 +93,11 @@ setup-accelerators: check-setup-toolchain
 	$(UV) python install pypy@3.11
 
 # Optional Lua entries use system interpreters; Make does not install them.
+.PHONY: setup-fortran
+setup-fortran:
+	@command -v $(FC) >/dev/null || { echo "Optional Fortran compiler not found (FC=$(FC)). On macOS: brew install gcc" >&2; exit 1; }
+	@echo "Found $$($(FC) --version | head -1)"
+
 .PHONY: setup-lua
 setup-lua:
 	@command -v $(LUA) >/dev/null && command -v $(LUAJIT) >/dev/null || \
@@ -108,6 +130,8 @@ fib_swift: $(BIN)/fib_swift
 fib_objc: $(BIN)/fib_objc
 fib.wasm: $(BIN)/fib.wasm
 Fib.class: $(BIN)/Fib.class
+.PHONY: fib_fortran
+fib_fortran: $(BIN)/fib_fortran
 
 $(BIN):
 	mkdir -p $@
@@ -144,13 +168,18 @@ $(BIN)/fib_go: src/go/fib.go | $(BIN) check-toolchain-go
 $(BIN)/Fib.class: src/java/Fib.java | $(BIN) check-toolchain-java
 	$(JAVAC) $(JAVACFLAGS) -d $(BIN) $<
 
+FORTRAN_MODULE_DIR = build/fortran
+$(BIN)/fib_fortran: src/fortran/fib_digits.f90 src/fortran/fib.f90 | $(BIN)
+	mkdir -p $(FORTRAN_MODULE_DIR)
+	$(FORTRAN_ENV) $(FC) $(FFLAGS) $(FORTRAN_LDFLAGS) -J $(FORTRAN_MODULE_DIR) -o $@ src/fortran/fib_digits.f90 src/fortran/fib.f90
+
 # Send setuptools/Cython build messages to stderr so --json stays valid stdout.
 # The extension is built next to its .pyx so src/python/fib_cython.py can import it.
 cython: | check-toolchain-cython
 	cd $(CYTHON_DIR) && $(PYTHON) setup_cython.py build_ext --inplace --build-temp "$(CYTHON_BUILD_TEMP)" --build-lib "$(CYTHON_BUILD_TEMP)/lib" >&2
 
 test: check-runtime-toolchain all arithmetic-workers
-	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" $(PYTHON) -m pytest --durations=10 --junitxml="$(TEST_REPORT)" $(TEST_ARGS)
+	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_FC="$(FC)" $(PYTHON) -m pytest --durations=10 --junitxml="$(TEST_REPORT)" $(TEST_ARGS)
 
 arithmetic-workers: check-runtime-toolchain check-asm-host fib.wasm fib_rust fib_go fib_swift Fib.class cython
 	mkdir -p $(ARITH_BIN)/java $(ARITH_BIN)/cython
@@ -163,12 +192,16 @@ arithmetic-workers: check-runtime-toolchain check-asm-host fib.wasm fib_rust fib
 	$(JAVAC) $(JAVACFLAGS) -d $(ARITH_BIN)/java bench/arithmetic/java_worker.java
 	$(RUSTC) $(WASM_RUSTFLAGS) -o $(ARITH_BIN)/fib.wasm src/wasm/fib_wasm.rs
 	cd $(CYTHON_DIR) && $(PYTHON) setup_cython.py build_ext --build-lib "$(CURDIR)/$(ARITH_BIN)/cython" --build-temp "$(CURDIR)/build/arithmetic-cython" >&2
+ifneq ($(FORTRAN_AVAILABLE),)
+	mkdir -p $(FORTRAN_MODULE_DIR)/worker
+	$(FORTRAN_ENV) $(FC) $(FFLAGS) $(FORTRAN_LDFLAGS) -J $(FORTRAN_MODULE_DIR)/worker -o $(ARITH_BIN)/fortran src/fortran/fib_digits.f90 bench/arithmetic/fortran_worker.f90
+endif
 
 arithmetic-benchmark: check-runtime-toolchain arithmetic-workers
 	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" $(PYTHON) bench/arithmetic_benchmark.py $(BENCH_ARGS)
 
 benchmark: check-runtime-toolchain all
-	BENCH_CC="$(CC)" BENCH_CFLAGS="$(CFLAGS)" BENCH_RUSTC="$(RUSTC)" BENCH_RUSTFLAGS="$(RUSTFLAGS)" BENCH_SWIFTC="$(SWIFTC)" BENCH_SWIFTFLAGS="$(SWIFTFLAGS)" BENCH_OBJCFLAGS="$(OBJCFLAGS)" BENCH_OBJCLDFLAGS="$(OBJCLDFLAGS)" BENCH_WASM_RUSTFLAGS="$(WASM_RUSTFLAGS)" BENCH_GO="$(GO)" BENCH_GOFLAGS="$(GOFLAGS)" BENCH_NODE="$(NODE)" BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_JAVA="$(JAVA)" BENCH_JAVAC="$(JAVAC)" BENCH_JAVACFLAGS="$(JAVACFLAGS)" BENCH_CYTHON_VERSION="$$($(PYTHON) -c 'import Cython; print(Cython.__version__)')" $(PYTHON) bench/benchmark.py $(BENCH_ARGS)
+	BENCH_CC="$(CC)" BENCH_CFLAGS="$(CFLAGS)" BENCH_RUSTC="$(RUSTC)" BENCH_RUSTFLAGS="$(RUSTFLAGS)" BENCH_SWIFTC="$(SWIFTC)" BENCH_SWIFTFLAGS="$(SWIFTFLAGS)" BENCH_OBJCFLAGS="$(OBJCFLAGS)" BENCH_OBJCLDFLAGS="$(OBJCLDFLAGS)" BENCH_WASM_RUSTFLAGS="$(WASM_RUSTFLAGS)" BENCH_GO="$(GO)" BENCH_GOFLAGS="$(GOFLAGS)" BENCH_NODE="$(NODE)" BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_FC="$(FC)" BENCH_FFLAGS="$(FFLAGS) $(FORTRAN_LDFLAGS)" BENCH_JAVA="$(JAVA)" BENCH_JAVAC="$(JAVAC)" BENCH_JAVACFLAGS="$(JAVACFLAGS)" BENCH_CYTHON_VERSION="$$($(PYTHON) -c 'import Cython; print(Cython.__version__)')" $(PYTHON) bench/benchmark.py $(BENCH_ARGS)
 
 clean:
 	rm -rf $(BIN)

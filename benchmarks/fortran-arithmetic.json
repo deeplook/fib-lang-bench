@@ -1,0 +1,311 @@
+{
+  "benchmark_kind": "arithmetic-only",
+  "timestamp_utc": "2026-12-01T09:20:30.687087+00:00",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
+  "timing_boundary": "preloaded worker in-process clock",
+  "included": [
+    "iterative digit addition, carry propagation, and loop control"
+  ],
+  "excluded": [
+    "process startup",
+    "explicit buffer allocation",
+    "buffer reset",
+    "result validation/conversion",
+    "output",
+    "WebAssembly module loading/compilation/instantiation"
+  ],
+  "method": "Each worker warms and measures the production digit kernel in one process; oracle validation occurs outside each timed interval.",
+  "runs": 11,
+  "warmups": 1,
+  "implementations": [
+    "asm",
+    "c",
+    "rust",
+    "fortran"
+  ],
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "asm": {
+        "samples_ns": [
+          192000,
+          192000,
+          191000,
+          191000,
+          191000,
+          190000,
+          191000,
+          190000,
+          191000,
+          190000,
+          190000
+        ],
+        "median_ms": 0.191,
+        "min_ms": 0.19,
+        "max_ms": 0.192,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "c": {
+        "samples_ns": [
+          202000,
+          202000,
+          201000,
+          201000,
+          200000,
+          201000,
+          201000,
+          201000,
+          200000,
+          201000,
+          200000
+        ],
+        "median_ms": 0.201,
+        "min_ms": 0.2,
+        "max_ms": 0.202,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "rust": {
+        "samples_ns": [
+          208166,
+          206084,
+          217458,
+          204750,
+          205250,
+          204625,
+          203667,
+          204583,
+          204542,
+          204750,
+          204666
+        ],
+        "median_ms": 0.20475,
+        "min_ms": 0.203667,
+        "max_ms": 0.217458,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "std::time::Instant"
+      },
+      "fortran": {
+        "samples_ns": [
+          205000,
+          202000,
+          201000,
+          202000,
+          204000,
+          201000,
+          206000,
+          201000,
+          201000,
+          201000,
+          201000
+        ],
+        "median_ms": 0.201,
+        "min_ms": 0.201,
+        "max_ms": 0.206,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "system_clock (int64, 1000000000 counts/s)"
+      }
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "asm": {
+        "samples_ns": [
+          20454000,
+          20427000,
+          20436000,
+          20441000,
+          20519000,
+          20449000,
+          20487000,
+          20453000,
+          20468000,
+          20485000,
+          20461000
+        ],
+        "median_ms": 20.454,
+        "min_ms": 20.427,
+        "max_ms": 20.519,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "c": {
+        "samples_ns": [
+          21404000,
+          21408000,
+          21393000,
+          21406000,
+          21391000,
+          21383000,
+          21387000,
+          21381000,
+          21381000,
+          21389000,
+          21394000
+        ],
+        "median_ms": 21.391,
+        "min_ms": 21.381,
+        "max_ms": 21.408,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "rust": {
+        "samples_ns": [
+          21395333,
+          21403667,
+          21425625,
+          21417000,
+          21365625,
+          21374541,
+          21361792,
+          21411917,
+          21357584,
+          21367333,
+          21423291
+        ],
+        "median_ms": 21.395333,
+        "min_ms": 21.357584,
+        "max_ms": 21.425625,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "std::time::Instant"
+      },
+      "fortran": {
+        "samples_ns": [
+          21671000,
+          21663000,
+          21636000,
+          21637000,
+          21637000,
+          21607000,
+          21609000,
+          21608000,
+          21599000,
+          21601000,
+          21601000
+        ],
+        "median_ms": 21.609,
+        "min_ms": 21.599,
+        "max_ms": 21.671,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "system_clock (int64, 1000000000 counts/s)"
+      }
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "asm": {
+        "samples_ns": [
+          515900000,
+          514104000,
+          516097000,
+          515333000,
+          514719000,
+          515081000,
+          517989000,
+          520929000,
+          516035000,
+          515294000,
+          516630000
+        ],
+        "median_ms": 515.9,
+        "min_ms": 514.104,
+        "max_ms": 520.929,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "c": {
+        "samples_ns": [
+          538454000,
+          538324000,
+          537365000,
+          539003000,
+          538201000,
+          537985000,
+          538800000,
+          538369000,
+          537680000,
+          539186000,
+          539629000
+        ],
+        "median_ms": 538.369,
+        "min_ms": 537.365,
+        "max_ms": 539.629,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "rust": {
+        "samples_ns": [
+          537575792,
+          543206209,
+          537453125,
+          538333666,
+          537611083,
+          537240542,
+          537606458,
+          537880375,
+          537448708,
+          537240042,
+          537175208
+        ],
+        "median_ms": 537.575792,
+        "min_ms": 537.175208,
+        "max_ms": 543.206209,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "std::time::Instant"
+      },
+      "fortran": {
+        "samples_ns": [
+          546206000,
+          546551000,
+          545607000,
+          545572000,
+          546403000,
+          545861000,
+          548478000,
+          546001000,
+          545838000,
+          545838000,
+          546454000
+        ],
+        "median_ms": 546.001,
+        "min_ms": 545.572,
+        "max_ms": 548.478,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "system_clock (int64, 1000000000 counts/s)"
+      }
+    }
+  ],
+  "worker_commands": {
+    "asm": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/asm"
+    ],
+    "c": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/c"
+    ],
+    "rust": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/rust"
+    ],
+    "fortran": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/fortran"
+    ]
+  },
+  "runtime_versions": {},
+  "numba_compilation": null
+}

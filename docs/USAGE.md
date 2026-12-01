@@ -16,6 +16,7 @@ node src/js/fib.js 10
 node src/wasm/fib_wasm.js 10
 .venv/bin/python src/python/fib.py 10
 .venv/bin/python src/python/fib_cython.py 10
+./bin/fib_fortran 10                         # optional
 lua src/lua/fib.lua 10                       # optional
 luajit src/lua/fib.lua 10                    # optional
 ```

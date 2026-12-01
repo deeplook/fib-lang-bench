@@ -22,7 +22,7 @@ SRC = ROOT / "src"
 PY_SRC = SRC / "python"
 IMPLEMENTATIONS = ("asm", "c", "rust", "go", "swift", "objc", "python", "node", "java", "cython", "wasm")
 
-OPTIONAL_IMPLEMENTATIONS = ("pypy", "numba", "lua", "luajit")
+OPTIONAL_IMPLEMENTATIONS = ("pypy", "numba", "lua", "luajit", "fortran")
 
 
 def default_pypy():
@@ -110,7 +110,8 @@ def benchmark(args):
              "java": args.java_class_dir.resolve() / "Fib.class",
              "cython": args.cython_script.resolve(), "wasm": args.wasm_script.resolve(),
              "pypy": args.python_script.resolve(), "numba": args.numba_script.resolve(),
-             "lua": args.lua_script.resolve(), "luajit": args.lua_script.resolve()}
+             "lua": args.lua_script.resolve(), "luajit": args.lua_script.resolve(),
+             "fortran": args.fortran.resolve()}
     interpreter = args.python.absolute()
     node_interpreter = args.node.resolve()
     java_interpreter = args.java.absolute()
@@ -208,6 +209,8 @@ def benchmark(args):
                   "wasm_rustflags": os.environ.get("BENCH_WASM_RUSTFLAGS"),
                   "go": os.environ.get("BENCH_GO"),
                   "goflags": os.environ.get("BENCH_GOFLAGS"),
+                  "fc": os.environ.get("BENCH_FC") if "fortran" in names else None,
+                  "fflags": os.environ.get("BENCH_FFLAGS") if "fortran" in names else None,
                   "python_version": python_version, "pypy_version": pypy_version,
                   "numba_version": numba_version, "lua_version": lua_version,
                   "luajit_version": luajit_version, "numba_mode": "cold JIT; cache disabled" if "numba" in names else None,
@@ -229,6 +232,8 @@ def benchmark(args):
         tool = os.environ.get(variable)
         if tool:
             versions[name] = version(shlex.split(tool) + [switch])
+    if "fortran" in names and os.environ.get("BENCH_FC"):
+        versions["gfortran"] = version(shlex.split(os.environ["BENCH_FC"]) + ["--version"]).splitlines()[0]
     report["toolchain_versions"] = versions
     if sys.platform == "darwin":
         report["system"]["cpu"] = version(["sysctl", "-n", "machdep.cpu.brand_string"])
@@ -267,7 +272,7 @@ def benchmark(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name, filename in (("asm", "fib"), ("c", "fib_c"), ("rust", "fib_rust"), ("go", "fib_go"),
-                           ("swift", "fib_swift"), ("objc", "fib_objc")):
+                           ("swift", "fib_swift"), ("objc", "fib_objc"), ("fortran", "fib_fortran")):
         parser.add_argument(f"--{name}", type=Path, default=BIN / filename,
                             help=f"{name} executable (default: bin/{filename})")
     parser.add_argument("--python", type=Path, default=Path(sys.executable),

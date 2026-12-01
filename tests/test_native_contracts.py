@@ -7,7 +7,7 @@ import pytest
 pytestmark = pytest.mark.native
 
 
-@pytest.mark.parametrize('runtime', ('rust','go','node','swift','objc','java','wasm-native','wasm-host'))
+@pytest.mark.parametrize('runtime', ('rust','go','node','swift','objc','java','fortran','wasm-native','wasm-host'))
 def test_native_contracts(runtime, native_contract_factory):
     command = native_contract_factory(runtime)
     result = subprocess.run(command, capture_output=True, text=True, timeout=120)
@@ -20,6 +20,8 @@ def test_native_contracts(runtime, native_contract_factory):
         assert 'pass 5' in result.stdout and 'fail 0' in result.stdout
     elif runtime == 'java':
         assert 'JavaContract: 1077 checks passed' in result.stdout
+    elif runtime == 'fortran':
+        assert re.search(r'FortranContract: [1-9]\d* checks passed', result.stdout)
     elif runtime == 'wasm-native':
         assert re.search(r'[1-9]\d* passed', result.stdout)
         assert '0 failed' in result.stdout

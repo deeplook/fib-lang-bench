@@ -3,11 +3,11 @@
 The same arbitrary-precision Fibonacci algorithm in eleven implementations
 (hand-written assembly, C, Rust, Go, Swift, Objective-C, Java, JavaScript,
 WebAssembly, Python and Cython), with shared correctness tests and
-end-to-end benchmarks. Optional PyPy, Numba, Lua and LuaJIT entries add more
-interpreters and JITs.
+end-to-end benchmarks. Optional Fortran, PyPy, Numba, Lua and LuaJIT entries
+add a GCC-compiled language and more interpreters and JITs.
 
 <p>
-  <a href="docs/images/benchmark-landscape.svg"><img src="docs/images/benchmark-landscape.svg" width="49%" alt="Fibonacci across fifteen implementations, including PyPy, Numba, Lua and LuaJIT: median CLI times at F(50,000), logarithmic scale."></a>
+  <a href="docs/images/benchmark-landscape.svg"><img src="docs/images/benchmark-landscape.svg" width="49%" alt="Fibonacci across sixteen implementations, including Fortran, PyPy, Numba, Lua and LuaJIT, with compiler and runtime versions: median CLI times at F(50,000), logarithmic scale."></a>
   <a href="docs/images/python-versions-landscape.svg"><img src="docs/images/python-versions-landscape.svg" width="49%" alt="Fibonacci across seven CPython versions plus PyPy and Numba, with Cython comparisons at F(50,000)."></a>
 </p>
 
@@ -52,6 +52,7 @@ make benchmark      # several minutes, mostly the pure-Python loop
 | Cython | [`src/python/_fib_cython.pyx`](src/python/_fib_cython.pyx) | `.venv/bin/python src/python/fib_cython.py 10` |
 | PyPy (optional) | `src/python/fib.py`, unchanged | `uv run --no-project --python pypy@3.11 python src/python/fib.py 10` |
 | Numba (optional) | [`src/python/fib_numba.py`](src/python/fib_numba.py) | `.venv/bin/python src/python/fib_numba.py 10` |
+| Fortran (optional, gfortran) | [`src/fortran/`](src/fortran/) | `./bin/fib_fortran 10` |
 | Lua (optional) | [`src/lua/fib.lua`](src/lua/fib.lua) | `lua src/lua/fib.lua 10` |
 | LuaJIT (optional) | `src/lua/fib.lua`, unchanged | `luajit src/lua/fib.lua 10` |
 
@@ -80,6 +81,21 @@ faster. Raw samples, ranges, toolchain versions and hashes are in
 
 F(1,000) has 209 digits, F(10,000) 2,090 and F(50,000) 10,450. At F(1,000)
 the times are mostly process startup.
+
+### Fortran
+
+Optional entry, built when gfortran is installed, measured in its own session
+next to assembly, C and Rust ([`fortran.json`](benchmarks/fortran.json),
+[`fortran-arithmetic.json`](benchmarks/fortran-arithmetic.json)). It stores
+one byte per digit like C and is the only entry compiled by GCC (gfortran
+16.2.0) rather than LLVM or Go's compiler. Milliseconds, medians of 11 runs:
+
+| Implementation | CLI F(1,000) | CLI F(50,000) | Warmed kernel F(50,000) | CLI vs ASM at 50,000 |
+| --- | ---: | ---: | ---: | ---: |
+| Assembly | 4.552 | 521.457 | 515.900 | 1.00x |
+| Rust | 4.892 | 537.466 | 537.576 | 1.03x |
+| C | 4.484 | 537.778 | 538.369 | 1.03x |
+| Fortran | 5.152 | 552.922 | 546.001 | 1.06x |
 
 ### Lua and LuaJIT
 
@@ -131,6 +147,15 @@ Rust and Go within 8% of assembly. In the
 takes the same time as C's (537.5 vs 539.2 ms), down from 654.8 ms with 8-bit
 sums. Details in the
 [CHANGELOG](CHANGELOG.md#32-bit-digit-sums-in-rust-go-swift-and-wasm).
+
+**GCC pays for 8-bit sums too, and more.** Built with gfortran, an experimental
+8-bit-sum variant of the Fortran kernel ran 1.42x slower than the 32-bit
+production kernel: GCC sign-extends (`sxtb`) after each 8-bit add, six steps
+in the carry chain instead of four, where LLVM added one mask. The same GCC
+version compiles the C file 3% faster than Clang (524 vs 539 ms), level with
+the hand-written assembly. It emits the digit loop twice, one copy per order of
+the two operand lengths, so each copy checks only one length per digit. Details
+in the [CHANGELOG](CHANGELOG.md#optional-fortran-entry).
 
 **Swift hit the same problem a second time, through inlining.** After the
 32-bit change Swift still took 1.23x, while its warmed kernel ran at 1.04x C.
@@ -215,6 +240,8 @@ What this shows is summarized under [Findings](#findings).
   Cython share their kernel with the CLI. The others use benchmark-specific
   kernels (the Swift and Go ones mirror their CLI loops), and the
   Objective-C worker runs the C kernel.
+- **Experiments are not records.** The GCC/LLVM comparisons in Findings come
+  from separate experiment builds (7 runs each), not from the saved records.
 - **Lua stores digits in tables.** Standard Lua has no byte array, so each
   digit is a Lua number in a table slot instead of a byte.
 - **Same algorithm, different runtime work.** Managed languages keep their

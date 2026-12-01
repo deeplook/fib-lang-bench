@@ -4,6 +4,51 @@ Notable changes to the implementations, benchmarks and repository. Saved
 benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
 below names the record it produced.
 
+## Unreleased
+
+### Optional Fortran entry
+
+- New [`src/fortran/`](src/fortran/): the `fib_digits` module
+  (`fib_digits.f90`) and the CLI (`fib.f90`), standard Fortran 2018 built with
+  gfortran. Digits are `integer(int8)`, one byte each; the sum is 32-bit. The
+  uint64 index is kept as two 32-bit halves, as in the Lua CLI.
+- Output goes through libc `write(2)` via `bind(C)`: gfortran's own `write`
+  and `flush` returned success when stdout was read-only. Errors exit with
+  `stop 1, quiet=.true.`.
+- Homebrew gfortran needs `SDKROOT` (set by the Makefile) to link. The binary
+  links libgfortran, libgcc and libquadmath statically and depends only on
+  `libSystem`; the release packager checks this.
+- Optional everywhere: `make` builds it when `FC` (default `gfortran`) exists;
+  tests skip without it; `make setup-fortran` checks for it. New warmed-kernel
+  worker `bench/arithmetic/fortran_worker.f90` (timed with `system_clock`,
+  nanosecond counts) and Fortran contract tests.
+- Focused runs: [`fortran.json`](benchmarks/fortran.json),
+  [`fortran-arithmetic.json`](benchmarks/fortran-arithmetic.json). At
+  F(50,000): Fortran 552.9 ms, C 537.8 ms, assembly 521.5 ms.
+- Experiments (7 runs each, F(50,000), not saved records):
+
+  | Variant | Median |
+  | --- | ---: |
+  | C, GCC 16.2 `-O3` | 524.1 ms |
+  | C, Apple Clang 21 `-O3` | 539.0 ms |
+  | Fortran, production | 553.0 ms |
+  | Fortran, `-fcheck=bounds` | 552.4 ms |
+  | Fortran, 8-bit sum | 786.3 ms |
+
+  GCC sign-extends after each 8-bit add (`add, sxtb, add, sxtb, cmp, cset`),
+  six steps in the carry chain against four. It also emits the C digit loop
+  twice, once per order of the two operand lengths, leaving one length check
+  per digit. Bounds checks cost nothing measurable.
+- Tests: a runtime that skips can now be requested again by another test
+  (`conftest.py` created its directory twice and failed).
+
+### Charts
+
+- The landscape chart has a compiler/runtime column with versions read from
+  the saved records, and a Fortran row.
+- All three charts show the project URL in the lower right corner (a link in
+  the SVG versions).
+
 ## 0.1.2 (2026-12-01)
 
 ### Optional Lua and LuaJIT entries
@@ -196,3 +241,5 @@ Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 | `all-implementations-2026-12-01-swift.json` | 2026-12-01 08:01 | All eleven, Python 3.15.2, Swift digit loop not inlined (current) |
 | `lua.json` | 2026-12-01 08:21 | C, CPython, PyPy, Lua, LuaJIT |
 | `lua-arithmetic.json` | 2026-12-01 08:32 | Warmed-kernel workers for the same five |
+| `fortran.json` | 2026-12-01 09:19 | Assembly, C, Rust, Fortran |
+| `fortran-arithmetic.json` | 2026-12-01 09:20 | Warmed-kernel workers for the same four |

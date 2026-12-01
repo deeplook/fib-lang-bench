@@ -48,6 +48,13 @@ def toolchain_labels(record):
 
 CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01-swift.json'
 LUA_RECORD = 'benchmarks/lua.json'
+FORTRAN_RECORD = 'benchmarks/fortran.json'
+REFERENCE = 'https://github.com/deeplook/fib-lang-bench'
+
+
+def add_reference(fig, color):
+    """Project link in the lower right corner of every chart."""
+    fig.text(.955, .052, REFERENCE, fontsize=12, ha='right', color=color, url=REFERENCE)
 
 
 def main():
@@ -75,6 +82,14 @@ def main():
         versions.update(lua='Lua ' + first_version(lua['build']['lua_version'], r'Lua (\S+)'),
                         luajit='LuaJIT ' + first_version(lua['build']['luajit_version'], r'LuaJIT (\d+\.\d+)'))
         values.update(lua=lua_row['lua']['median_ms']/1000, luajit=lua_row['luajit']['median_ms']/1000)
+    fortran_path = ROOT / FORTRAN_RECORD
+    if fortran_path.exists():
+        fortran = json.loads(fortran_path.read_text())
+        fortran_row = next(r for r in fortran['results'] if r['n'] == 50000)
+        labels.update(fortran='Fortran')
+        versions.update(fortran='gfortran ' + first_version(fortran['toolchain_versions']['gfortran'],
+                                                            r'(\d+\.\d+\.\d+)\s*$'))
+        values.update(fortran=fortran_row['fortran']['median_ms']/1000)
     names = sorted(values, key=values.get)
     ink, muted, rule = '#172d3a', '#526774', '#d9e3e9'
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'svg.fonttype': 'path',
@@ -116,7 +131,7 @@ def main():
         spine.set_visible(False)
     ax.grid(axis='x', color=rule, linewidth=.7, zorder=1)
     fig.text(.05, .128, 'Lower is faster. Medians of 5–11 measured runs, after 1 warmup. '
-             'PyPy, Numba and Lua from separate runs.',
+             'PyPy, Numba, Lua and Fortran from separate runs.',
              fontsize=12, color=muted)
     fig.text(.05, .090, 'Same iterative algorithm and decimal digits (Lua: tables). Numba CLI includes JIT compilation.',
              fontsize=12, color=muted)
@@ -124,6 +139,7 @@ def main():
              fontsize=12, color=muted)
     destination = ROOT / 'docs/images'
     destination.mkdir(parents=True, exist_ok=True)
+    add_reference(fig, muted)
     fig.savefig(destination / 'benchmark-landscape.svg', facecolor='white', metadata={'Date': None})
     fig.savefig(destination / 'benchmark-landscape.png', facecolor='white', dpi=180,
                 metadata={'Software': 'Matplotlib'})
@@ -185,6 +201,7 @@ def render_python_versions():
     fig.text(.05, .052, 'Each column has its own linear scale. A dash indicates no Cython measurement for that runtime.',
              fontsize=12, color=muted)
     destination = ROOT / 'docs/images'
+    add_reference(fig, muted)
     fig.savefig(destination / 'python-versions-landscape.svg', facecolor='white', metadata={'Date': None})
     fig.savefig(destination / 'python-versions-landscape.png', facecolor='white', dpi=180,
                 metadata={'Software': 'Matplotlib'})
@@ -237,6 +254,7 @@ def render_python_runtimes():
     fig.text(.05, .090, f'Numba CLI includes JIT compilation; disk-cached CLI: {cached:.3f} s. PyPy implements Python {language_version}.', fontsize=12, color=muted)
     fig.text(.05, .052, 'Warmed kernels exclude startup, compilation, explicit allocation, reset, formatting and validation.', fontsize=12, color=muted)
     destination = ROOT / 'docs/images'
+    add_reference(fig, muted)
     fig.savefig(destination / 'python-runtimes-landscape.svg', facecolor='white', metadata={'Date': None})
     fig.savefig(destination / 'python-runtimes-landscape.png', facecolor='white', dpi=180,
                 metadata={'Software': 'Matplotlib'})

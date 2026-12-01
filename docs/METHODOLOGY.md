@@ -89,6 +89,7 @@ Per-language buffer types:
 | Wasm | Rust compiled to `wasm32-unknown-unknown`; buffers in linear memory |
 | Numba | NumPy `uint8` arrays, CPU nopython mode, bounds checks on |
 | Lua, LuaJIT | Lua tables (1-based), one Lua number per digit; no byte arrays in standard Lua |
+| Fortran | `integer(int8)` allocatable arrays, rotated with `move_alloc`; no bounds checks (default) |
 
 Matching the algorithm does not make the runtime work identical. ASM and C
 manage memory by hand; managed languages initialize buffers, keep their
@@ -224,6 +225,29 @@ PyPy is likewise warmed inside its worker process. Defaults: indices `1000`,
 make cython
 .venv/bin/python bench/python_runtime_benchmark.py \
   --output benchmarks/python-runtimes-new.json
+```
+
+## Fortran
+
+Optional entry built with gfortran from [`src/fortran/`](../src/fortran/). The
+kernel lives in the `fib_digits` module, shared by the CLI, the warmed-kernel
+worker and the contract tests.
+
+- **Same representation as C:** one `integer(int8)` per digit, sum and carry
+  in `integer(int32)`. The digit loop is its own subroutine with
+  explicit-shape arrays, so the compiler knows the buffers do not alias.
+- **uint64 index as two 32-bit halves**, as in the Lua CLI; standard Fortran
+  has no unsigned integers.
+- **Output through libc `write(2)`.** gfortran's `write`/`flush` with
+  `iostat=` report success when stdout is read-only, which would break the
+  shared output-failure contract.
+- **Warmed-kernel clock:** `system_clock` with `int64` counts (10⁹ counts/s
+  on macOS).
+
+```sh
+make setup-fortran   # checks for gfortran; on macOS: brew install gcc
+make benchmark BENCH_ARGS='--implementations asm c rust fortran --runs 11 --warmups 1'
+make arithmetic-benchmark BENCH_ARGS='--implementations asm c rust fortran --runs 11 --warmups 1'
 ```
 
 ## Lua and LuaJIT

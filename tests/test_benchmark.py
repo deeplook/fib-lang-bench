@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -195,6 +196,29 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertEqual(report["binaries"][runtime]["representation"], "decimal-digit-tables")
                 self.assertIn("interpreter", report["binaries"][runtime])
                 self.assertIn("Lua", report["build"][f"{runtime}_version"])
+
+    def test_optional_fortran_entry_records_compiler(self):
+        binary = ROOT / "bin/fib_fortran"
+        if not binary.exists() or shutil.which("gfortran") is None:
+            self.skipTest("optional Fortran entry is not built")
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "bench/benchmark.py"), "--c", str(self.c),
+             "--fortran", str(binary), "--implementations", "c", "fortran",
+             "--indices", "10", "100", "--runs", "2", "--warmups", "0", "--json"],
+            text=True, capture_output=True, timeout=30,
+            env={**os.environ, "BENCH_FC": "gfortran", "BENCH_FFLAGS": "-O3"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(list(report["binaries"]), ["c", "fortran"])
+        self.assertIn("GNU Fortran", report["toolchain_versions"]["gfortran"])
+        self.assertEqual(report["build"]["fflags"], "-O3")
+
+    def test_missing_fortran_binary_is_reported(self):
+        result = self.run_benchmark("--implementations", "fortran", "--fortran", "/missing/fib_fortran",
+                                    "--indices", "10", "--runs", "1", "--json")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("fortran", result.stderr)
+        self.assertEqual(result.stdout, "")
 
     def test_missing_lua_interpreter_is_reported_before_process_launch(self):
         result = self.run_benchmark("--implementations", "lua", "--lua", "/missing/lua",

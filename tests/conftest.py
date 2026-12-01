@@ -16,10 +16,34 @@ from benchmark import default_lua, default_pypy, executable_available
 def lua_interpreter(name):
     return str(default_lua(name))
 
+
+FORTRAN_FLAGS = ('-O3', '-std=f2018', '-Wall', '-Wextra', '-Werror')
+
+
+def fortran_compiler():
+    """FC from make (BENCH_FC), else gfortran on PATH."""
+    return os.environ.get('BENCH_FC', 'gfortran')
+
+
+def build_fortran(directory, output, *sources):
+    """Compile Fortran sources with the shared fib_digits module; skip if no compiler."""
+    compiler = fortran_compiler()
+    if not executable_available([compiler]):
+        pytest.skip(f'optional Fortran compiler {compiler} is not installed')
+    if 'SDKROOT' not in os.environ:
+        sdk = subprocess.run(['xcrun', '--show-sdk-path'], capture_output=True, text=True)
+        if sdk.returncode == 0:
+            os.environ['SDKROOT'] = sdk.stdout.strip()
+    modules = directory/'modules'
+    modules.mkdir(exist_ok=True)
+    build([compiler, *FORTRAN_FLAGS, '-J', modules, '-o', output,
+           SRC/'fortran/fib_digits.f90', *sources])
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'src'
 RUNTIMES = ('asm', 'asm-x86_64', 'c', 'rust', 'go', 'swift', 'objc',
-            'python', 'node', 'java', 'cython', 'wasm', 'pypy', 'numba', 'lua', 'luajit')
+            'python', 'node', 'java', 'cython', 'wasm', 'pypy', 'numba', 'lua', 'luajit',
+            'fortran')
 OBJC_FLAGS = ('-O3', '-fobjc-arc', '-std=gnu11', '-Wall', '-Wextra', '-Werror',
               '-framework', 'Foundation')
 
@@ -55,7 +79,7 @@ def program_factory(tmp_path_factory):
         if name in programs:
             return programs[name]
         directory = base / name
-        directory.mkdir()
+        directory.mkdir(exist_ok=True)  # a skipped runtime may be requested again
         binary = directory / 'fib'
         architecture = None
         environment = None
@@ -105,6 +129,9 @@ def program_factory(tmp_path_factory):
             if not executable_available([str(interpreter)]):
                 pytest.skip('optional PyPy interpreter is not installed')
             command = (str(interpreter), str(SRC/'python/fib.py'))
+        elif name == 'fortran':
+            build_fortran(directory, binary, SRC/'fortran/fib.f90')
+            command = (str(binary),)
         elif name in ('lua', 'luajit'):
             interpreter = lua_interpreter(name)
             if not executable_available([interpreter]):
@@ -188,6 +215,9 @@ def native_contract_factory(program_factory):
             command = ('java', '-cp', str(program.directory), 'JavaContract')
         elif name == 'node':
             command = ('node', '--test', str(ROOT/'tests/node_contract.test.js'))
+        elif name == 'fortran':
+            build_fortran(program.directory, binary, ROOT/'tests/fortran_contract.f90')
+            command = (str(binary),)
         elif name == 'wasm-native':
             build(['rustc', '--edition=2021', '--test', '-O', '-D', 'warnings',
                    ROOT/'tests/wasm_contract.rs', '-o', binary])

@@ -1,0 +1,329 @@
+{
+  "timestamp_utc": "2026-12-01T09:19:51.976033+00:00",
+  "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M4"
+  },
+  "comparison_note": "All selected implementations use explicit decimal-digit buffers. Timings include fresh-process startup/JIT and, for Wasm, Node startup, module loading, compilation and instantiation.",
+  "build": {
+    "cc": "clang",
+    "cflags": "-O3 -std=c11 -Wall -Wextra -Werror",
+    "rustc": "rustc",
+    "rustflags": "--edition=2021 -O -D warnings",
+    "swiftc": "swiftc",
+    "swiftflags": "-parse-as-library -O -warnings-as-errors",
+    "objcflags": "-O3 -fobjc-arc -std=gnu11 -Wall -Wextra -Werror",
+    "objcldflags": "-framework Foundation",
+    "wasm_rustflags": "--edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -O -D warnings -C panic=abort",
+    "go": "go",
+    "goflags": "-trimpath",
+    "fc": "gfortran",
+    "fflags": "-O3 -std=f2018 -Wall -Wextra -Werror -static-libgfortran -static-libgcc -static-libquadmath",
+    "python_version": null,
+    "pypy_version": null,
+    "numba_version": null,
+    "lua_version": null,
+    "luajit_version": null,
+    "numba_mode": null,
+    "node_version": null,
+    "java_version": null,
+    "javac": "javac",
+    "javacflags": "-Xlint:all -Werror",
+    "cython_version": "3.3.2",
+    "cython_flags": "-O3; boundscheck=True; wraparound=False"
+  },
+  "runs": 11,
+  "warmups": 1,
+  "binaries": {
+    "asm": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/bin/fib",
+      "sha256": "827fe897e468ee36b2ff99d6307d4f14f5cd238cfcd750e6d4986602f490c178",
+      "command": [
+        "/Users/dinugherman/dev/fib-lang-bench/bin/fib"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "c": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/bin/fib_c",
+      "sha256": "a329dd4d28d15cccdf3af94a790d7e7517442fc27de48d82f3d268b2b14220f7",
+      "command": [
+        "/Users/dinugherman/dev/fib-lang-bench/bin/fib_c"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "rust": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/bin/fib_rust",
+      "sha256": "e7e5bca34cdb30684708f1eeb3da0917ae4f487bc47ba76b82eb0634a7696de3",
+      "command": [
+        "/Users/dinugherman/dev/fib-lang-bench/bin/fib_rust"
+      ],
+      "representation": "decimal-digit-buffers"
+    },
+    "fortran": {
+      "path": "/Users/dinugherman/dev/fib-lang-bench/bin/fib_fortran",
+      "sha256": "a92c09dc1a2ba341bf12ca09db7e8f0cf3a0659135600b92af7675b42451138e",
+      "command": [
+        "/Users/dinugherman/dev/fib-lang-bench/bin/fib_fortran"
+      ],
+      "representation": "decimal-digit-buffers"
+    }
+  },
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "asm": {
+        "median_ms": 4.552083,
+        "min_ms": 3.978041,
+        "max_ms": 5.362166,
+        "samples_ms": [
+          5.270667,
+          4.688125,
+          5.362166,
+          4.20325,
+          4.141625,
+          4.132333,
+          4.100833,
+          3.978041,
+          4.552083,
+          4.719625,
+          4.892708
+        ]
+      },
+      "c": {
+        "median_ms": 4.4845,
+        "min_ms": 3.90175,
+        "max_ms": 5.465292,
+        "samples_ms": [
+          4.74075,
+          4.817917,
+          5.465292,
+          4.076916,
+          4.156375,
+          3.90175,
+          3.998125,
+          3.950833,
+          4.4845,
+          4.749667,
+          5.130083
+        ]
+      },
+      "rust": {
+        "median_ms": 4.891583,
+        "min_ms": 4.357208,
+        "max_ms": 5.218542,
+        "samples_ms": [
+          5.218542,
+          5.022916,
+          5.088709,
+          4.438541,
+          4.357208,
+          4.477083,
+          4.525375,
+          4.548709,
+          4.891583,
+          4.924917,
+          5.0615
+        ]
+      },
+      "fortran": {
+        "median_ms": 5.151791,
+        "min_ms": 4.478667,
+        "max_ms": 6.958166,
+        "samples_ms": [
+          5.579208,
+          5.3625,
+          5.581625,
+          4.650084,
+          4.478667,
+          4.659417,
+          6.958166,
+          4.643333,
+          5.151791,
+          5.149417,
+          5.315
+        ]
+      },
+      "asm_over_c": 1.0150703534396253,
+      "asm_over_rust": 0.9305950650331396,
+      "asm_over_fortran": 0.8835923274061388,
+      "c_over_rust": 0.9167788832367763,
+      "c_over_fortran": 0.8704739769140478,
+      "rust_over_fortran": 0.9494917398628941
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "asm": {
+        "median_ms": 31.473542,
+        "min_ms": 24.788417,
+        "max_ms": 51.608167,
+        "samples_ms": [
+          51.608167,
+          28.889208,
+          32.3235,
+          36.029125,
+          31.473542,
+          38.502834,
+          27.6585,
+          27.23525,
+          38.258125,
+          30.447,
+          24.788417
+        ]
+      },
+      "c": {
+        "median_ms": 28.092292,
+        "min_ms": 26.811791,
+        "max_ms": 50.735583,
+        "samples_ms": [
+          50.735583,
+          27.077125,
+          44.31275,
+          29.513084,
+          28.206084,
+          33.730458,
+          28.092292,
+          26.811791,
+          27.617875,
+          27.681833,
+          28.026917
+        ]
+      },
+      "rust": {
+        "median_ms": 29.495,
+        "min_ms": 27.742708,
+        "max_ms": 53.180125,
+        "samples_ms": [
+          53.180125,
+          29.066875,
+          31.796542,
+          28.411459,
+          31.273209,
+          31.764041,
+          36.449541,
+          27.74875,
+          28.168917,
+          29.495,
+          27.742708
+        ]
+      },
+      "fortran": {
+        "median_ms": 31.016666,
+        "min_ms": 28.231084,
+        "max_ms": 46.855458,
+        "samples_ms": [
+          28.48625,
+          34.471667,
+          29.890125,
+          45.748084,
+          30.39,
+          46.855458,
+          31.016666,
+          28.988209,
+          37.2465,
+          31.3645,
+          28.231084
+        ]
+      },
+      "asm_over_c": 1.1203621975736262,
+      "asm_over_rust": 1.0670805899304967,
+      "asm_over_fortran": 1.0147300164369697,
+      "c_over_rust": 0.9524425156806238,
+      "c_over_fortran": 0.9057160431105007,
+      "rust_over_fortran": 0.9509403750873805
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "asm": {
+        "median_ms": 521.456708,
+        "min_ms": 520.184125,
+        "max_ms": 524.710625,
+        "samples_ms": [
+          522.977792,
+          522.24325,
+          524.331792,
+          521.456708,
+          520.539959,
+          521.330125,
+          520.184125,
+          521.90125,
+          521.044959,
+          521.166959,
+          524.710625
+        ]
+      },
+      "c": {
+        "median_ms": 537.778416,
+        "min_ms": 532.197875,
+        "max_ms": 540.336542,
+        "samples_ms": [
+          539.036375,
+          536.770708,
+          532.197875,
+          539.569209,
+          537.778416,
+          536.807667,
+          538.039209,
+          537.164625,
+          538.846333,
+          540.336542,
+          537.101625
+        ]
+      },
+      "rust": {
+        "median_ms": 537.465666,
+        "min_ms": 535.537959,
+        "max_ms": 540.2335,
+        "samples_ms": [
+          540.2335,
+          537.390583,
+          537.643625,
+          537.357959,
+          537.465666,
+          535.788,
+          537.549958,
+          538.964542,
+          537.694167,
+          535.537959,
+          535.914625
+        ]
+      },
+      "fortran": {
+        "median_ms": 552.92225,
+        "min_ms": 550.764708,
+        "max_ms": 555.456709,
+        "samples_ms": [
+          553.812542,
+          552.283583,
+          554.4715,
+          552.92225,
+          550.764708,
+          551.749416,
+          553.099958,
+          551.317,
+          553.162875,
+          555.456709,
+          551.337041
+        ]
+      },
+      "asm_over_c": 0.9696497525478971,
+      "asm_over_rust": 0.9702139894457928,
+      "asm_over_fortran": 0.9430922846747442,
+      "c_over_rust": 1.0005818976351133,
+      "c_over_fortran": 0.9726112776253805,
+      "rust_over_fortran": 0.9720456465624238
+    }
+  ],
+  "toolchain_versions": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+    "rust": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0\nswift-driver version: 1.168.6",
+    "go": "go version go1.27.4 darwin/arm64",
+    "javac": "javac 21.0.12.1",
+    "gfortran": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0"
+  }
+}

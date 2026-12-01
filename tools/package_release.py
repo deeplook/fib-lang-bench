@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import platform
 import re
 import shutil
@@ -18,6 +19,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "fib-lang-bench"
 NATIVE = ("fib", "fib_c", "fib_rust", "fib_go", "fib_swift", "fib_objc")
+# Optional native entries: shipped and verified only when their compiler is
+# installed (so `make -B all` has just rebuilt them), never from a stale bin/.
+OPTIONAL_NATIVE = {"fib_fortran": os.environ.get("FC", "gfortran")}
+
+
+def optional_native():
+    return tuple(name for name, compiler in OPTIONAL_NATIVE.items()
+                 if shutil.which(compiler) and (ROOT / "bin" / name).is_file())
+
+
+def check_system_only_dependencies(binary):
+    """Optional binaries must not depend on Homebrew dylibs (e.g. libgfortran)."""
+    lines = probe(["otool", "-L", str(binary)]).splitlines()[1:]
+    foreign = [line.strip() for line in lines
+               if not line.strip().startswith(("/usr/lib/", "/System/Library/"))]
+    if foreign:
+        raise ValueError("{} links non-system libraries: {}".format(binary.name, "; ".join(foreign)))
 
 
 def run(command, **kwargs):
@@ -37,7 +55,7 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
-def verify_archive(archive, work, basename, python):
+def verify_archive(archive, work, basename, python, optional=()):
     extracted = work / "extracted"
     extracted.mkdir()
     with tarfile.open(archive, "r:gz") as bundle:
@@ -47,7 +65,7 @@ def verify_archive(archive, work, basename, python):
         expected, name = line.split("  ", 1)
         if digest(directory / name) != expected:
             raise ValueError("packaged checksum mismatch: " + name)
-    commands = {name: [str(directory / "bin" / name)] for name in NATIVE}
+    commands = {name: [str(directory / "bin" / name)] for name in (*NATIVE, *optional)}
     commands.update({
         "python": [str(python), str(directory / "src/python/fib.py")],
         "node": [shutil.which("node"), str(directory / "src/js/fib.js")],
@@ -121,7 +139,10 @@ def main():
     payload = work / basename
     payload.mkdir()
     extension = "_fib_cython" + sysconfig.get_config_var("EXT_SUFFIX")
-    for filename in (*(f"bin/{name}" for name in NATIVE), "bin/fib.wasm", "bin/Fib.class",
+    optional = optional_native()
+    for name in optional:
+        check_system_only_dependencies(ROOT / "bin" / name)
+    for filename in (*(f"bin/{name}" for name in (*NATIVE, *optional)), "bin/fib.wasm", "bin/Fib.class",
                      "src/python/fib.py", "src/python/fib_cython.py", f"src/python/{extension}",
                      "src/python/fib_numba.py", "src/python/fib_numba_kernel.py",
                      "src/js/fib.js", "src/wasm/fib_wasm.js", "src/lua/fib.lua", "README.md"):
@@ -166,6 +187,7 @@ for CPython. These extra runtimes/dependencies are not bundled. Numba
 compiles locally on first use; it is not a precompiled release executable.
 Lua: run `lua src/lua/fib.lua 10` (PUC Lua 5.1 or newer) or
 `luajit src/lua/fib.lua 10`; neither interpreter is bundled.
+{"Fortran: `bin/fib_fortran 10` (gfortran, statically linked runtime; no GCC needed)." if optional else "This build has no Fortran binary (gfortran was not installed)."}
 
 Verify the extracted files with `shasum -a 256 -c SHA256SUMS`.
 `TESTS.log` is the fresh full-suite output from this release build;
@@ -188,7 +210,8 @@ the development test suite. The sources are the Git commit recorded in
         }.items()},
         "full_test_suite": {"command": "make test", "exit_code": 0, "log": "TESTS.log", "junit": "TESTS.xml"},
         "native_dependencies": {filename: probe(["otool", "-L", str(payload / filename)])
-                                for filename in (*(f"bin/{name}" for name in NATIVE), f"src/python/{extension}")},
+                                for filename in (*(f"bin/{name}" for name in (*NATIVE, *optional)),
+                                                 f"src/python/{extension}")},
         "files": {str(p.relative_to(payload)): digest(p) for p in sorted(payload.rglob("*")) if p.is_file()},
     }
     write_json(payload / "RELEASE.json", metadata)
@@ -204,7 +227,7 @@ the development test suite. The sources are the Git commit recorded in
     with source.open("wb") as stream:
         run(["git", "archive", "--format=tar.gz", "--prefix=" + name + "/", commit], stdout=stream)
     print("Checking the extracted release archive", flush=True)
-    checks = verify_archive(archive, work, basename, python)
+    checks = verify_archive(archive, work, basename, python, optional)
     write_json(publishing / "VERIFICATION.json", {
         "completed_utc": datetime.now(timezone.utc).isoformat(), "status": "passed",
         "archive": archive.name, "sha256": digest(archive), "git_commit": commit,
