@@ -55,6 +55,13 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
+def check_asset_names(publishing, release_name):
+    """Every archive must carry the release name, e.g. fib-lang-bench-0.1.3-source.tar.gz."""
+    for asset in sorted(publishing.iterdir()):
+        if asset.name.endswith(".tar.gz") and not asset.name.startswith(release_name + "-"):
+            raise ValueError("release asset {} does not start with {}".format(asset.name, release_name))
+
+
 def verify_archive(archive, work, basename, python, optional=()):
     extracted = work / "extracted"
     extracted.mkdir()
@@ -103,9 +110,9 @@ def main():
         parser.error("native release builds require macOS ARM64 or x86-64")
     if not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?", args.version):
         parser.error("version must be a semantic version, for example 0.1.0")
-    name = PROJECT + "-" + args.version
+    release_name = PROJECT + "-" + args.version
     target = "macos-" + platform.machine()
-    destination = args.output_dir.absolute() / name
+    destination = args.output_dir.absolute() / release_name
     if destination.exists():
         parser.error("release directory already exists; choose a new version or output directory")
     if subprocess.run(["git", "rev-parse", "--verify", "--quiet", "HEAD"], cwd=ROOT,
@@ -135,13 +142,13 @@ def main():
     # Preserve provenance if a source was edited during the build or tests.
     if subprocess.run(["git", "diff", "--quiet", "HEAD"], cwd=ROOT).returncode or probe(["git", "rev-parse", "HEAD"]) != commit:
         raise ValueError("sources or HEAD changed during the build; no release published")
-    basename = name + "-" + target
+    basename = release_name + "-" + target
     payload = work / basename
     payload.mkdir()
     extension = "_fib_cython" + sysconfig.get_config_var("EXT_SUFFIX")
     optional = optional_native()
-    for name in optional:
-        check_system_only_dependencies(ROOT / "bin" / name)
+    for program in optional:
+        check_system_only_dependencies(ROOT / "bin" / program)
     for filename in (*(f"bin/{name}" for name in (*NATIVE, *optional)), "bin/fib.wasm", "bin/Fib.class",
                      "src/python/fib.py", "src/python/fib_cython.py", f"src/python/{extension}",
                      "src/python/fib_numba.py", "src/python/fib_numba_kernel.py",
@@ -152,7 +159,7 @@ def main():
         shutil.copytree(ROOT / directory, payload / directory)
     for filename in ("BUILD.log", "TESTS.log", "TESTS.xml"):
         shutil.copy2(work / filename, payload / filename)
-    (payload / "RUNNING.md").write_text(f"""# {name}: prebuilt {target} programs
+    (payload / "RUNNING.md").write_text(f"""# {release_name}: prebuilt {target} programs
 
 Tested on macOS {platform.mac_ver()[0]} ({platform.machine()}). Native programs
 need no C, Rust, Go or Swift compiler. Only `bin/fib` is a universal ARM64/x86-64
@@ -200,7 +207,7 @@ the development test suite. The sources are the Git commit recorded in
     metadata = {
         "name": PROJECT, "version": args.version, "target": target,
         "started_utc": started, "built_utc": datetime.now(timezone.utc).isoformat(),
-        "git_commit": commit, "source_archive": name + "-source.tar.gz",
+        "git_commit": commit, "source_archive": release_name + "-source.tar.gz",
         "system": platform.platform(), "python": sys.version,
         "toolchains": {label: probe(command) for label, command in {
             "clang": ["clang", "--version"], "rust": ["rustc", "--version"],
@@ -223,9 +230,9 @@ the development test suite. The sources are the Git commit recorded in
     archive = publishing / (basename + ".tar.gz")
     with tarfile.open(archive, "w:gz") as bundle:
         bundle.add(payload, arcname=basename)
-    source = publishing / (name + "-source.tar.gz")
+    source = publishing / (release_name + "-source.tar.gz")
     with source.open("wb") as stream:
-        run(["git", "archive", "--format=tar.gz", "--prefix=" + name + "/", commit], stdout=stream)
+        run(["git", "archive", "--format=tar.gz", "--prefix=" + release_name + "/", commit], stdout=stream)
     print("Checking the extracted release archive", flush=True)
     checks = verify_archive(archive, work, basename, python, optional)
     write_json(publishing / "VERIFICATION.json", {
@@ -235,6 +242,7 @@ the development test suite. The sources are the Git commit recorded in
     })
     (publishing / "SHA256SUMS").write_text("".join(
         digest(p) + "  " + p.name + "\n" for p in sorted(publishing.iterdir()) if p.is_file()))
+    check_asset_names(publishing, release_name)
     destination.parent.mkdir(parents=True, exist_ok=True)
     publishing.rename(destination)
     print("Verified local release: " + str(destination), flush=True)

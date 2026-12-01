@@ -41,6 +41,10 @@ below names the record it produced.
   per digit. Bounds checks cost nothing measurable.
 - Tests: a runtime that skips can now be requested again by another test
   (`conftest.py` created its directory twice and failed).
+- Release packager: a loop over optional binaries overwrote the release name,
+  so a first 0.1.3 build named its source archive `fib_fortran-source.tar.gz`.
+  The release name now has its own variable, and the packager refuses assets
+  that do not start with it. That build was discarded and 0.1.3 rebuilt.
 
 ### Charts
 

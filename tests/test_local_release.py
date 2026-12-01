@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.package_release import verify_archive
+from tools.package_release import check_asset_names, verify_archive
 
 
 class LocalReleaseTests(unittest.TestCase):
@@ -22,3 +22,14 @@ class LocalReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "checksum mismatch: fib"):
                     verify_archive(archive, work, "example", Path("python"))
                 execute.assert_not_called()
+
+    def test_assets_must_carry_the_release_name(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            publishing = Path(temporary)
+            (publishing / "fib-lang-bench-0.1.3-macos-arm64.tar.gz").write_text("")
+            (publishing / "fib-lang-bench-0.1.3-source.tar.gz").write_text("")
+            (publishing / "SHA256SUMS").write_text("")
+            check_asset_names(publishing, "fib-lang-bench-0.1.3")
+            (publishing / "fib_fortran-source.tar.gz").write_text("")
+            with self.assertRaisesRegex(ValueError, "fib_fortran-source.tar.gz"):
+                check_asset_names(publishing, "fib-lang-bench-0.1.3")
