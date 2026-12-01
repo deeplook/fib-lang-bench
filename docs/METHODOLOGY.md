@@ -90,6 +90,7 @@ Per-language buffer types:
 | Numba | NumPy `uint8` arrays, CPU nopython mode, bounds checks on |
 | Lua, LuaJIT | Lua tables (1-based), one Lua number per digit; no byte arrays in standard Lua |
 | Fortran | `integer(int8)` allocatable arrays, rotated with `move_alloc`; no bounds checks (default) |
+| Ruby | binary `String`s, `getbyte`/`setbyte`, one byte per digit |
 
 Matching the algorithm does not make the runtime work identical. ASM and C
 manage memory by hand; managed languages initialize buffers, keep their
@@ -248,6 +249,38 @@ worker and the contract tests.
 make setup-fortran   # checks for gfortran; on macOS: brew install gcc
 make benchmark BENCH_ARGS='--implementations asm c rust fortran --runs 11 --warmups 1'
 make arithmetic-benchmark BENCH_ARGS='--implementations asm c rust fortran --runs 11 --warmups 1'
+```
+
+## Ruby: interpreter, YJIT and ZJIT
+
+Three optional entries run one file, [`src/ruby/fib.rb`](../src/ruby/fib.rb),
+with CRuby 3.1 or newer: `ruby` (interpreter), `ruby-yjit` (`--yjit`) and
+`ruby-zjit` (`--zjit`). Per the documentation shipped with Ruby 4.0, YJIT
+"lazily compiles code using a Basic Block Versioning (BBV) architecture", and
+ZJIT is "a method-based just-in-time (JIT) compiler" that "uses profile
+information from the interpreter to guide optimization", described there as a
+prototype.
+
+- **Digits:** binary `String`s with `getbyte`/`setbyte`, one byte per digit.
+  An `Array` was about 10% faster in the interpreter and under YJIT, but would
+  store one Ruby object per digit.
+- **Loop shape matters for the JITs.** Both compile code only after it has
+  run several times. The digit loop is therefore in a block executed once per
+  addition (`count.times do … end`); as a plain `while` loop inside a method
+  called once, neither JIT compiled it. A separate digit method was slower
+  under both JITs, especially ZJIT.
+- **Index:** Ruby's `Integer` is used only for the uint64 index, as
+  JavaScript uses `BigInt`.
+- **Startup:** the entries run with RubyGems loaded, Ruby's default (as
+  CPython imports `site`). That costs about 40 ms, roughly half of a
+  F(1,000) run, and nothing measurable at F(50,000).
+- **Warmed-kernel clock:** `Process.clock_gettime(CLOCK_MONOTONIC,
+  :nanosecond)`. With the JITs, compilation happens during warmup.
+
+```sh
+make setup-ruby   # needs Ruby 3.1+; on macOS: brew install ruby
+make benchmark BENCH_ARGS='--implementations c python pypy lua luajit ruby ruby-yjit ruby-zjit --runs 11 --warmups 1'
+make arithmetic-benchmark BENCH_ARGS='--implementations c python pypy lua luajit ruby ruby-yjit ruby-zjit --runs 11 --warmups 1'
 ```
 
 ## Lua and LuaJIT

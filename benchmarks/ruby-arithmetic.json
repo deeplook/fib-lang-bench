@@ -1,0 +1,595 @@
+{
+  "benchmark_kind": "arithmetic-only",
+  "timestamp_utc": "2026-12-01T10:23:32.755659+00:00",
+  "system": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
+  "timing_boundary": "preloaded worker in-process clock",
+  "included": [
+    "iterative digit addition, carry propagation, and loop control"
+  ],
+  "excluded": [
+    "process startup",
+    "explicit buffer allocation",
+    "buffer reset",
+    "result validation/conversion",
+    "output",
+    "WebAssembly module loading/compilation/instantiation"
+  ],
+  "method": "Each worker warms and measures the production digit kernel in one process; oracle validation occurs outside each timed interval.",
+  "runs": 11,
+  "warmups": 1,
+  "implementations": [
+    "c",
+    "python",
+    "pypy",
+    "lua",
+    "luajit",
+    "ruby",
+    "ruby-yjit",
+    "ruby-zjit"
+  ],
+  "results": [
+    {
+      "n": 1000,
+      "digits": 209,
+      "c": {
+        "samples_ns": [
+          202000,
+          202000,
+          201000,
+          201000,
+          201000,
+          201000,
+          200000,
+          201000,
+          200000,
+          200000,
+          200000
+        ],
+        "median_ms": 0.201,
+        "min_ms": 0.2,
+        "max_ms": 0.202,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          15124583,
+          13569042,
+          13456875,
+          13433125,
+          13343500,
+          13385584,
+          13371458,
+          13395584,
+          13369416,
+          13276750,
+          13313625
+        ],
+        "median_ms": 13.385584,
+        "min_ms": 13.27675,
+        "max_ms": 15.124583,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "pypy": {
+        "samples_ns": [
+          6446875,
+          4295334,
+          1968125,
+          1982208,
+          1211667,
+          1225583,
+          1142667,
+          1129667,
+          1113833,
+          1104958,
+          1093958
+        ],
+        "median_ms": 1.211667,
+        "min_ms": 1.093958,
+        "max_ms": 6.446875,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "lua": {
+        "samples_ns": [
+          4370000,
+          4385000,
+          4436000,
+          4301000,
+          4399000,
+          4264000,
+          4314000,
+          4332000,
+          4449000,
+          4261000,
+          4266000
+        ],
+        "median_ms": 4.332,
+        "min_ms": 4.261,
+        "max_ms": 4.449,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "luajit": {
+        "samples_ns": [
+          833000,
+          726000,
+          667000,
+          630000,
+          617000,
+          600000,
+          593000,
+          591000,
+          631000,
+          626000,
+          595000
+        ],
+        "median_ms": 0.626,
+        "min_ms": 0.591,
+        "max_ms": 0.833,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "ruby": {
+        "samples_ns": [
+          17621000,
+          17458000,
+          17584000,
+          17376000,
+          17058000,
+          17116000,
+          17570000,
+          17879000,
+          17902000,
+          17960000,
+          17436000
+        ],
+        "median_ms": 17.57,
+        "min_ms": 17.058,
+        "max_ms": 17.96,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      },
+      "ruby-yjit": {
+        "samples_ns": [
+          3461000,
+          3437000,
+          3515000,
+          3482000,
+          3533000,
+          3569000,
+          3521000,
+          3422000,
+          3430000,
+          3432000,
+          3424000
+        ],
+        "median_ms": 3.461,
+        "min_ms": 3.422,
+        "max_ms": 3.569,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      },
+      "ruby-zjit": {
+        "samples_ns": [
+          4689000,
+          4784000,
+          4813000,
+          4713000,
+          4718000,
+          4782000,
+          4713000,
+          4736000,
+          4734000,
+          4729000,
+          4719000
+        ],
+        "median_ms": 4.729,
+        "min_ms": 4.689,
+        "max_ms": 4.813,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      }
+    },
+    {
+      "n": 10000,
+      "digits": 2090,
+      "c": {
+        "samples_ns": [
+          21396000,
+          21390000,
+          21383000,
+          21459000,
+          21436000,
+          21541000,
+          21495000,
+          21424000,
+          21379000,
+          21388000,
+          21381000
+        ],
+        "median_ms": 21.396,
+        "min_ms": 21.379,
+        "max_ms": 21.541,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          1292200834,
+          1291980917,
+          1292007333,
+          1288716375,
+          1294387167,
+          1289075000,
+          1285481334,
+          1291881334,
+          1287646167,
+          1292164833,
+          1288038958
+        ],
+        "median_ms": 1291.881334,
+        "min_ms": 1285.481334,
+        "max_ms": 1294.387167,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "pypy": {
+        "samples_ns": [
+          141946333,
+          142476375,
+          142241000,
+          141326000,
+          140281666,
+          141180542,
+          140048167,
+          140627041,
+          140117167,
+          139982000,
+          140175959
+        ],
+        "median_ms": 140.627041,
+        "min_ms": 139.982,
+        "max_ms": 142.476375,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "lua": {
+        "samples_ns": [
+          411914000,
+          413441000,
+          417405000,
+          411220000,
+          413170000,
+          412623000,
+          412747000,
+          418677000,
+          412060000,
+          412153000,
+          412861000
+        ],
+        "median_ms": 412.747,
+        "min_ms": 411.22,
+        "max_ms": 418.677,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "luajit": {
+        "samples_ns": [
+          92817000,
+          92746000,
+          92798000,
+          92721000,
+          93143000,
+          92583000,
+          92274000,
+          92739000,
+          93048000,
+          93011000,
+          92846000
+        ],
+        "median_ms": 92.798,
+        "min_ms": 92.274,
+        "max_ms": 93.143,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "ruby": {
+        "samples_ns": [
+          1723710000,
+          1731294000,
+          1732229000,
+          1729142000,
+          1736713000,
+          1725984000,
+          1723534000,
+          1730863000,
+          1733769000,
+          1735275000,
+          1735823000
+        ],
+        "median_ms": 1731.294,
+        "min_ms": 1723.534,
+        "max_ms": 1736.713,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      },
+      "ruby-yjit": {
+        "samples_ns": [
+          353982000,
+          354706000,
+          352648000,
+          345007000,
+          349738000,
+          351325000,
+          344550000,
+          339495000,
+          348903000,
+          354843000,
+          348448000
+        ],
+        "median_ms": 349.738,
+        "min_ms": 339.495,
+        "max_ms": 354.843,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      },
+      "ruby-zjit": {
+        "samples_ns": [
+          452403000,
+          455275000,
+          457405000,
+          457511000,
+          457860000,
+          450773000,
+          460066000,
+          454753000,
+          449596000,
+          449829000,
+          449392000
+        ],
+        "median_ms": 454.753,
+        "min_ms": 449.392,
+        "max_ms": 460.066,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      }
+    },
+    {
+      "n": 50000,
+      "digits": 10450,
+      "c": {
+        "samples_ns": [
+          538998000,
+          538750000,
+          537652000,
+          538336000,
+          538372000,
+          537837000,
+          537864000,
+          531835000,
+          538228000,
+          539227000,
+          539922000
+        ],
+        "median_ms": 538.336,
+        "min_ms": 531.835,
+        "max_ms": 539.922,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "clock_gettime(CLOCK_MONOTONIC)"
+      },
+      "python": {
+        "samples_ns": [
+          32889020208,
+          32857619958,
+          33502933292,
+          33003905709,
+          32879706166,
+          32822365500,
+          32880568833,
+          32841127292,
+          33007379292,
+          32950093875,
+          32887917917
+        ],
+        "median_ms": 32887.917917,
+        "min_ms": 32822.3655,
+        "max_ms": 33502.933292,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "pypy": {
+        "samples_ns": [
+          3531761125,
+          3529550375,
+          3532028500,
+          3530369500,
+          3536843542,
+          3529914750,
+          3599287917,
+          3542286792,
+          3555692000,
+          3531786167,
+          3529265459
+        ],
+        "median_ms": 3531.786167,
+        "min_ms": 3529.265459,
+        "max_ms": 3599.287917,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "time.perf_counter_ns"
+      },
+      "lua": {
+        "samples_ns": [
+          10460940000,
+          10471731000,
+          10513590000,
+          10440149000,
+          10429953000,
+          10455867000,
+          10442078000,
+          10456671000,
+          10520267000,
+          10449034000,
+          10495350000
+        ],
+        "median_ms": 10456.671,
+        "min_ms": 10429.953,
+        "max_ms": 10520.267,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "luajit": {
+        "samples_ns": [
+          2324931000,
+          2322115000,
+          2334232000,
+          2326655000,
+          2322492000,
+          2332338000,
+          2336501000,
+          2326532000,
+          2326450000,
+          2331559000,
+          2327633000
+        ],
+        "median_ms": 2326.655,
+        "min_ms": 2322.115,
+        "max_ms": 2336.501,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "os.clock (process CPU time)"
+      },
+      "ruby": {
+        "samples_ns": [
+          43361526000,
+          43325836000,
+          43288768000,
+          43334525000,
+          43313424000,
+          43298448000,
+          43345714000,
+          43294660000,
+          43340680000,
+          43272908000,
+          43320204000
+        ],
+        "median_ms": 43320.204,
+        "min_ms": 43272.908,
+        "max_ms": 43361.526,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      },
+      "ruby-yjit": {
+        "samples_ns": [
+          8493126000,
+          8490017000,
+          8554534000,
+          8487581000,
+          8446521000,
+          8437671000,
+          8664198000,
+          8668822000,
+          8488616000,
+          8629449000,
+          8577965000
+        ],
+        "median_ms": 8493.126,
+        "min_ms": 8437.671,
+        "max_ms": 8668.822,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      },
+      "ruby-zjit": {
+        "samples_ns": [
+          11344964000,
+          11386360000,
+          11400605000,
+          11417992000,
+          11292252000,
+          11319602000,
+          11374225000,
+          11375521000,
+          11377403000,
+          11342939000,
+          11455168000
+        ],
+        "median_ms": 11375.521,
+        "min_ms": 11292.252,
+        "max_ms": 11455.168,
+        "buffer_growths": 0,
+        "verified_iterations": 12,
+        "clock": "Process.clock_gettime(CLOCK_MONOTONIC, :nanosecond)"
+      }
+    }
+  ],
+  "worker_commands": {
+    "c": [
+      "/Users/dinugherman/dev/fib-lang-bench/bin/arithmetic/c"
+    ],
+    "python": [
+      "/Users/dinugherman/dev/fib-lang-bench/.venv/bin/python",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/python_worker.py"
+    ],
+    "pypy": [
+      "/Users/dinugherman/.local/bin/pypy3.11",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/python_worker.py"
+    ],
+    "lua": [
+      "/opt/homebrew/bin/lua",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/lua_worker.lua"
+    ],
+    "luajit": [
+      "/opt/homebrew/bin/luajit",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/lua_worker.lua"
+    ],
+    "ruby": [
+      "/opt/homebrew/bin/ruby",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/ruby_worker.rb"
+    ],
+    "ruby-yjit": [
+      "/opt/homebrew/bin/ruby",
+      "--yjit",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/ruby_worker.rb"
+    ],
+    "ruby-zjit": [
+      "/opt/homebrew/bin/ruby",
+      "--zjit",
+      "/Users/dinugherman/dev/fib-lang-bench/bench/arithmetic/ruby_worker.rb"
+    ]
+  },
+  "runtime_versions": {
+    "pypy": "Python 3.11.17 (ec82f20141cf, Oct 13 2026, 15:03:01)\n[PyPy 8.0.1 with GCC Apple LLVM 16.0.0 (clang-1600.0.26.6)]",
+    "lua": "Lua 5.5.1  Copyright (C) 1994-2026 Lua.org, PUC-Rio",
+    "luajit": "LuaJIT 2.1.1795877850 -- Copyright (C) 2005-2026 Mike Pall. https://luajit.org/",
+    "ruby": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin27]",
+    "ruby-yjit": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin27]",
+    "ruby-zjit": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin27]"
+  },
+  "numba_compilation": null
+}

@@ -220,6 +220,29 @@ class BenchmarkTests(unittest.TestCase):
         self.assertIn("fortran", result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_optional_ruby_modes_record_version_and_jit_flags(self):
+        for mode, flags in (("ruby", []), ("ruby-yjit", ["--yjit"]), ("ruby-zjit", ["--zjit"])):
+            with self.subTest(mode=mode):
+                result = self.run_benchmark("--implementations", "c", mode, "--indices", "10", "100",
+                                            "--runs", "2", "--warmups", "0", "--json")
+                if "must be 3.1 or newer" in result.stderr:
+                    self.skipTest(f"optional {mode} is not available")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertEqual(list(report["binaries"]), ["c", mode])
+                self.assertEqual(report["binaries"][mode]["jit_flags"], flags)
+                self.assertIn("ruby", report["build"]["ruby_version"])
+
+    def test_ruby_older_than_3_1_is_refused(self):
+        old = Path("/usr/bin/ruby")
+        if not old.exists() or subprocess.run([str(old), "-e", "exit(RUBY_VERSION < '3' ? 0 : 1)"]).returncode:
+            self.skipTest("no pre-3.0 system Ruby to test with")
+        result = self.run_benchmark("--implementations", "ruby", "--ruby", str(old),
+                                    "--indices", "10", "--runs", "1", "--json")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must be 3.1 or newer", result.stderr)
+        self.assertEqual(result.stdout, "")
+
     def test_missing_lua_interpreter_is_reported_before_process_launch(self):
         result = self.run_benchmark("--implementations", "lua", "--lua", "/missing/lua",
                                     "--indices", "10", "--runs", "1", "--json")

@@ -3,11 +3,12 @@
 The same arbitrary-precision Fibonacci algorithm in eleven implementations
 (hand-written assembly, C, Rust, Go, Swift, Objective-C, Java, JavaScript,
 WebAssembly, Python and Cython), with shared correctness tests and
-end-to-end benchmarks. Optional Fortran, PyPy, Numba, Lua and LuaJIT entries
-add a GCC-compiled language and more interpreters and JITs.
+end-to-end benchmarks. Optional Fortran, PyPy, Numba, Lua, LuaJIT and Ruby
+(interpreter, YJIT, ZJIT) entries add a GCC-compiled language and more
+interpreters and JITs.
 
 <p>
-  <a href="docs/images/benchmark-landscape.svg"><img src="docs/images/benchmark-landscape.svg" width="49%" alt="Fibonacci across sixteen implementations, including Fortran, PyPy, Numba, Lua and LuaJIT, with compiler and runtime versions: median CLI times at F(50,000), logarithmic scale."></a>
+  <a href="docs/images/benchmark-landscape.svg"><img src="docs/images/benchmark-landscape.svg" width="49%" alt="Fibonacci across nineteen implementations, including Fortran, PyPy, Numba, Lua, LuaJIT and Ruby with YJIT and ZJIT, with compiler and runtime versions: median CLI times at F(50,000), logarithmic scale."></a>
   <a href="docs/images/python-versions-landscape.svg"><img src="docs/images/python-versions-landscape.svg" width="49%" alt="Fibonacci across seven CPython versions plus PyPy and Numba, with Cython comparisons at F(50,000)."></a>
 </p>
 
@@ -53,6 +54,7 @@ make benchmark      # several minutes, mostly the pure-Python loop
 | PyPy (optional) | `src/python/fib.py`, unchanged | `uv run --no-project --python pypy@3.11 python src/python/fib.py 10` |
 | Numba (optional) | [`src/python/fib_numba.py`](src/python/fib_numba.py) | `.venv/bin/python src/python/fib_numba.py 10` |
 | Fortran (optional, gfortran) | [`src/fortran/`](src/fortran/) | `./bin/fib_fortran 10` |
+| Ruby, Ruby + YJIT, Ruby + ZJIT (optional) | [`src/ruby/fib.rb`](src/ruby/fib.rb) | `ruby src/ruby/fib.rb 10` (add `--yjit` or `--zjit`) |
 | Lua (optional) | [`src/lua/fib.lua`](src/lua/fib.lua) | `lua src/lua/fib.lua 10` |
 | LuaJIT (optional) | `src/lua/fib.lua`, unchanged | `luajit src/lua/fib.lua 10` |
 
@@ -115,6 +117,28 @@ Milliseconds, medians of 11 runs:
 
 The Lua worker times with `os.clock` (process CPU time), the only sub-second
 clock in standard Lua.
+
+### Ruby: interpreter, YJIT and ZJIT
+
+Optional entries: one `src/ruby/fib.rb` run by Ruby 4.0.10 as the
+interpreter, with YJIT and with ZJIT, measured in one session with C and the
+other interpreter/JIT pairs ([`ruby.json`](benchmarks/ruby.json),
+[`ruby-arithmetic.json`](benchmarks/ruby-arithmetic.json)). Digits are one byte
+each in binary strings. Milliseconds, medians of 11 runs:
+
+| Implementation | CLI F(1,000) | CLI F(50,000) | Warmed kernel F(50,000) | CLI vs C at 50,000 |
+| --- | ---: | ---: | ---: | ---: |
+| C | 5.168 | 539.902 | 538.336 | 1.00x |
+| LuaJIT 2.1 | 6.546 | 2321.793 | 2326.655 | 4.30x |
+| PyPy 8.0.1 | 44.366 | 3675.716 | 3531.786 | 6.81x |
+| Ruby 4.0.10 + YJIT | 66.774 | 8744.057 | 8493.126 | 16.20x |
+| Lua 5.5.1 | 10.262 | 10502.526 | 10456.671 | 19.45x |
+| Ruby 4.0.10 + ZJIT | 63.919 | 11431.919 | 11375.521 | 21.17x |
+| CPython 3.15.2 | 38.709 | 33264.128 | 32887.918 | 61.61x |
+| Ruby 4.0.10 | 74.083 | 43346.251 | 43320.204 | 80.29x |
+
+At F(1,000) about 40 ms of each Ruby run is loading RubyGems, which Ruby does
+by default.
 
 More results:
 
@@ -188,6 +212,23 @@ step than PyPy's 9.0x over CPython because the Lua interpreter starts out
 faster, and lands at 2.32 s: 4.3x C, close to Node.js and Java. It also
 starts quickly: 6.1 ms at F(1,000) against PyPy's 43.7 ms.
 
+**Three interpreter/JIT pairs, three different gains.** In one session at
+F(50,000), PyPy runs the unchanged Python 9.0x faster than CPython, YJIT
+makes Ruby 5.0x faster than its interpreter, and LuaJIT is 4.5x faster than
+plain Lua. Plain Ruby is the slowest entry (1.30x CPython's time); with YJIT
+it lands between PyPy and plain Lua. The fastest JIT, LuaJIT, has the
+smallest gain over its interpreter because plain Lua starts out 3.2x faster
+than CPython.
+
+**Ruby's established JIT beats its new one.** YJIT compiles small blocks
+lazily; ZJIT, newer and described by Ruby's own docs as a prototype,
+compiles whole methods. On this loop ZJIT is 3.8x faster than the
+interpreter but still 31% slower than YJIT (34% once warmed). Both only
+compile code that runs repeatedly: with the digit loop as a plain `while`
+inside a method called once, neither compiled it at all, and moving the loop
+into its own method made ZJIT 1.6x slower. Details in the
+[CHANGELOG](CHANGELOG.md#optional-ruby-entries-interpreter-yjit-zjit).
+
 **PyPy runs the unchanged Python 9.4x faster than CPython 3.15** (3.54 s vs
 33.2 s warmed), but still about 1.8–1.9x slower than Cython or Numba.
 
@@ -242,6 +283,8 @@ What this shows is summarized under [Findings](#findings).
   Objective-C worker runs the C kernel.
 - **Experiments are not records.** The GCC/LLVM comparisons in Findings come
   from separate experiment builds (7 runs each), not from the saved records.
+- **Ruby startup includes RubyGems.** Ruby loads RubyGems by default, about
+  40 ms per run; this dominates F(1,000) and is negligible at F(50,000).
 - **Lua stores digits in tables.** Standard Lua has no byte array, so each
   digit is a Lua number in a table slot instead of a byte.
 - **Same algorithm, different runtime work.** Managed languages keep their

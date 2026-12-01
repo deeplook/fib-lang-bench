@@ -22,6 +22,7 @@ BOOTSTRAP_PYTHON = python3.15
 UV = uv
 NODE = node
 LUA = lua
+RUBY = ruby
 # Optional Fortran entry: built only when $(FC) is installed. Homebrew gfortran
 # needs the macOS SDK path to link; the static flags keep the binary free of
 # Homebrew's libgfortran/libquadmath dylibs.
@@ -97,6 +98,14 @@ setup-accelerators: check-setup-toolchain
 setup-fortran:
 	@command -v $(FC) >/dev/null || { echo "Optional Fortran compiler not found (FC=$(FC)). On macOS: brew install gcc" >&2; exit 1; }
 	@echo "Found $$($(FC) --version | head -1)"
+
+.PHONY: setup-ruby
+setup-ruby:
+	@command -v $(RUBY) >/dev/null || { echo "Optional Ruby not found (RUBY=$(RUBY)). On macOS: brew install ruby" >&2; exit 1; }
+	@$(RUBY) --disable-gems -e 'exit((RUBY_VERSION.split(".").map(&:to_i) <=> [3, 1]) >= 0)' || \
+		{ echo "$$($(RUBY) -v) is older than 3.1 (no YJIT). Put Homebrew's Ruby before /usr/bin/ruby on PATH or set RUBY=" >&2; exit 1; }
+	@echo "Found $$($(RUBY) -v)"
+	@$(RUBY) --zjit --disable-gems -e '' 2>/dev/null && echo "ZJIT available" || echo "ZJIT not available: the ruby-zjit entry will be skipped"
 
 .PHONY: setup-lua
 setup-lua:
@@ -179,7 +188,7 @@ cython: | check-toolchain-cython
 	cd $(CYTHON_DIR) && $(PYTHON) setup_cython.py build_ext --inplace --build-temp "$(CYTHON_BUILD_TEMP)" --build-lib "$(CYTHON_BUILD_TEMP)/lib" >&2
 
 test: check-runtime-toolchain all arithmetic-workers
-	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_FC="$(FC)" $(PYTHON) -m pytest --durations=10 --junitxml="$(TEST_REPORT)" $(TEST_ARGS)
+	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_FC="$(FC)" BENCH_RUBY="$(RUBY)" $(PYTHON) -m pytest --durations=10 --junitxml="$(TEST_REPORT)" $(TEST_ARGS)
 
 arithmetic-workers: check-runtime-toolchain check-asm-host fib.wasm fib_rust fib_go fib_swift Fib.class cython
 	mkdir -p $(ARITH_BIN)/java $(ARITH_BIN)/cython
@@ -198,10 +207,10 @@ ifneq ($(FORTRAN_AVAILABLE),)
 endif
 
 arithmetic-benchmark: check-runtime-toolchain arithmetic-workers
-	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" $(PYTHON) bench/arithmetic_benchmark.py $(BENCH_ARGS)
+	BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_RUBY="$(RUBY)" $(PYTHON) bench/arithmetic_benchmark.py $(BENCH_ARGS)
 
 benchmark: check-runtime-toolchain all
-	BENCH_CC="$(CC)" BENCH_CFLAGS="$(CFLAGS)" BENCH_RUSTC="$(RUSTC)" BENCH_RUSTFLAGS="$(RUSTFLAGS)" BENCH_SWIFTC="$(SWIFTC)" BENCH_SWIFTFLAGS="$(SWIFTFLAGS)" BENCH_OBJCFLAGS="$(OBJCFLAGS)" BENCH_OBJCLDFLAGS="$(OBJCLDFLAGS)" BENCH_WASM_RUSTFLAGS="$(WASM_RUSTFLAGS)" BENCH_GO="$(GO)" BENCH_GOFLAGS="$(GOFLAGS)" BENCH_NODE="$(NODE)" BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_FC="$(FC)" BENCH_FFLAGS="$(FFLAGS) $(FORTRAN_LDFLAGS)" BENCH_JAVA="$(JAVA)" BENCH_JAVAC="$(JAVAC)" BENCH_JAVACFLAGS="$(JAVACFLAGS)" BENCH_CYTHON_VERSION="$$($(PYTHON) -c 'import Cython; print(Cython.__version__)')" $(PYTHON) bench/benchmark.py $(BENCH_ARGS)
+	BENCH_CC="$(CC)" BENCH_CFLAGS="$(CFLAGS)" BENCH_RUSTC="$(RUSTC)" BENCH_RUSTFLAGS="$(RUSTFLAGS)" BENCH_SWIFTC="$(SWIFTC)" BENCH_SWIFTFLAGS="$(SWIFTFLAGS)" BENCH_OBJCFLAGS="$(OBJCFLAGS)" BENCH_OBJCLDFLAGS="$(OBJCLDFLAGS)" BENCH_WASM_RUSTFLAGS="$(WASM_RUSTFLAGS)" BENCH_GO="$(GO)" BENCH_GOFLAGS="$(GOFLAGS)" BENCH_NODE="$(NODE)" BENCH_LUA="$(LUA)" BENCH_LUAJIT="$(LUAJIT)" BENCH_RUBY="$(RUBY)" BENCH_FC="$(FC)" BENCH_FFLAGS="$(FFLAGS) $(FORTRAN_LDFLAGS)" BENCH_JAVA="$(JAVA)" BENCH_JAVAC="$(JAVAC)" BENCH_JAVACFLAGS="$(JAVACFLAGS)" BENCH_CYTHON_VERSION="$$($(PYTHON) -c 'import Cython; print(Cython.__version__)')" $(PYTHON) bench/benchmark.py $(BENCH_ARGS)
 
 clean:
 	rm -rf $(BIN)

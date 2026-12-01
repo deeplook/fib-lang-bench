@@ -10,11 +10,19 @@ import sys
 
 import pytest
 
-from benchmark import default_lua, default_pypy, executable_available
+from benchmark import RUBY_MODES, default_lua, default_pypy, default_ruby, executable_available, ruby_mode_available
 
 
 def lua_interpreter(name):
     return str(default_lua(name))
+
+
+def ruby_command(mode):
+    """Interpreter and JIT flags for a Ruby mode; skips when unavailable."""
+    interpreter = default_ruby()
+    if not executable_available([str(interpreter)]) or not ruby_mode_available(interpreter, mode):
+        pytest.skip(f'optional {mode}: needs Ruby 3.1+ accepting {RUBY_MODES[mode] or "no JIT flag"}')
+    return (str(interpreter), *RUBY_MODES[mode])
 
 
 FORTRAN_FLAGS = ('-O3', '-std=f2018', '-Wall', '-Wextra', '-Werror')
@@ -43,7 +51,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'src'
 RUNTIMES = ('asm', 'asm-x86_64', 'c', 'rust', 'go', 'swift', 'objc',
             'python', 'node', 'java', 'cython', 'wasm', 'pypy', 'numba', 'lua', 'luajit',
-            'fortran')
+            'fortran', 'ruby', 'ruby-yjit', 'ruby-zjit')
 OBJC_FLAGS = ('-O3', '-fobjc-arc', '-std=gnu11', '-Wall', '-Wextra', '-Werror',
               '-framework', 'Foundation')
 
@@ -129,6 +137,8 @@ def program_factory(tmp_path_factory):
             if not executable_available([str(interpreter)]):
                 pytest.skip('optional PyPy interpreter is not installed')
             command = (str(interpreter), str(SRC/'python/fib.py'))
+        elif name in RUBY_MODES:
+            command = (*ruby_command(name), str(SRC/'ruby/fib.rb'))
         elif name == 'fortran':
             build_fortran(directory, binary, SRC/'fortran/fib.f90')
             command = (str(binary),)
@@ -190,6 +200,9 @@ def native_contract_factory(program_factory):
 
     def obtain(name):
         if name in commands:
+            return commands[name]
+        if name in RUBY_MODES:
+            commands[name] = (*ruby_command(name), str(ROOT/'tests/ruby_contract.rb'))
             return commands[name]
         runtime = 'wasm' if name.startswith('wasm-') else name
         program = program_factory(runtime)

@@ -4,6 +4,42 @@ Notable changes to the implementations, benchmarks and repository. Saved
 benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
 below names the record it produced.
 
+## Unreleased
+
+### Optional Ruby entries (interpreter, YJIT, ZJIT)
+
+- New [`src/ruby/fib.rb`](src/ruby/fib.rb), run by Ruby 3.1+ in three modes:
+  `ruby`, `ruby-yjit` (`--yjit`) and `ruby-zjit` (`--zjit`). Digits are
+  one byte each in binary `String`s (`getbyte`/`setbyte`); Ruby's `Integer`
+  is used only for the uint64 index.
+- Optional everywhere: shared CLI contracts and a Ruby contract script in all
+  three modes, both benchmark drivers, a warmed-kernel worker
+  (`bench/arithmetic/ruby_worker.rb`) and the release bundle. Tests skip when
+  Ruby is missing or older than 3.1 (macOS ships Ruby 2.6 as `/usr/bin/ruby`);
+  `make setup-ruby` checks the version and whether ZJIT exists.
+- Focused runs with C, CPython, PyPy, Lua and LuaJIT:
+  [`ruby.json`](benchmarks/ruby.json) and
+  [`ruby-arithmetic.json`](benchmarks/ruby-arithmetic.json). At F(50,000):
+  Ruby 43.35 s, YJIT 8.74 s, ZJIT 11.43 s.
+- Experiments (F(10,000), 5 runs, not saved records):
+
+  | Loop shape | Interpreter | YJIT | ZJIT |
+  | --- | ---: | ---: | ---: |
+  | `while` inside `run`, called once | 1.707 s | 1.707 s | 1.711 s |
+  | separate `add_digits` method per addition | 1.722 s | 0.434 s | 0.826 s |
+  | `count.times do … end` block (production) | 1.782 s | 0.416 s | 0.521 s |
+
+  Both JITs compile only code that runs repeatedly, so the first shape is
+  never compiled. `--zjit-stats` shows the method and block shapes both fully
+  compiled with no side exits; the method's extra ZJIT cost is unexplained.
+  An `Array` instead of byte strings was ~10% faster in the interpreter and
+  under YJIT, equal under ZJIT.
+
+### Charts
+
+- The landscape chart adds three Ruby rows, widens the time axis to 60 s and
+  uses smaller row text when it has more than 16 rows.
+
 ## 0.1.3 (2026-12-01)
 
 ### Optional Fortran entry
@@ -247,3 +283,5 @@ Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 | `lua-arithmetic.json` | 2026-12-01 08:32 | Warmed-kernel workers for the same five |
 | `fortran.json` | 2026-12-01 09:19 | Assembly, C, Rust, Fortran |
 | `fortran-arithmetic.json` | 2026-12-01 09:20 | Warmed-kernel workers for the same four |
+| `ruby.json` | 2026-12-01 09:57 | C, CPython, PyPy, Lua, LuaJIT, Ruby, Ruby + YJIT, Ruby + ZJIT |
+| `ruby-arithmetic.json` | 2026-12-01 10:23 | Warmed-kernel workers for the same eight |

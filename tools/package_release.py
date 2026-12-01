@@ -152,7 +152,7 @@ def main():
     for filename in (*(f"bin/{name}" for name in (*NATIVE, *optional)), "bin/fib.wasm", "bin/Fib.class",
                      "src/python/fib.py", "src/python/fib_cython.py", f"src/python/{extension}",
                      "src/python/fib_numba.py", "src/python/fib_numba_kernel.py",
-                     "src/js/fib.js", "src/wasm/fib_wasm.js", "src/lua/fib.lua", "README.md"):
+                     "src/js/fib.js", "src/wasm/fib_wasm.js", "src/lua/fib.lua", "src/ruby/fib.rb", "README.md"):
         (payload / filename).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / filename, payload / filename)
     for directory in ("benchmarks", "test-results", "docs"):
@@ -194,6 +194,9 @@ for CPython. These extra runtimes/dependencies are not bundled. Numba
 compiles locally on first use; it is not a precompiled release executable.
 Lua: run `lua src/lua/fib.lua 10` (PUC Lua 5.1 or newer) or
 `luajit src/lua/fib.lua 10`; neither interpreter is bundled.
+Ruby (3.1 or newer): `ruby src/ruby/fib.rb 10`, `ruby --yjit src/ruby/fib.rb 10`
+or `ruby --zjit src/ruby/fib.rb 10` where ZJIT exists (tested with Ruby 4.0);
+Ruby is not bundled.
 {"Fortran: `bin/fib_fortran 10` (gfortran, statically linked runtime; no GCC needed)." if optional else "This build has no Fortran binary (gfortran was not installed)."}
 
 Verify the extracted files with `shasum -a 256 -c SHA256SUMS`.

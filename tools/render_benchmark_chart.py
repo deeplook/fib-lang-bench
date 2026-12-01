@@ -49,6 +49,7 @@ def toolchain_labels(record):
 CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01-swift.json'
 LUA_RECORD = 'benchmarks/lua.json'
 FORTRAN_RECORD = 'benchmarks/fortran.json'
+RUBY_RECORD = 'benchmarks/ruby.json'
 REFERENCE = 'https://github.com/deeplook/fib-lang-bench'
 
 
@@ -90,6 +91,17 @@ def main():
         versions.update(fortran='gfortran ' + first_version(fortran['toolchain_versions']['gfortran'],
                                                             r'(\d+\.\d+\.\d+)\s*$'))
         values.update(fortran=fortran_row['fortran']['median_ms']/1000)
+    ruby_path = ROOT / RUBY_RECORD
+    if ruby_path.exists():
+        ruby = json.loads(ruby_path.read_text())
+        ruby_row = next(r for r in ruby['results'] if r['n'] == 50000)
+        ruby_version = 'Ruby ' + first_version(ruby['build']['ruby_version'], r'ruby (\S+)')
+        for mode, label, suffix in (('ruby', 'Ruby', ''), ('ruby-yjit', 'Ruby + YJIT', ' --yjit'),
+                                    ('ruby-zjit', 'Ruby + ZJIT', ' --zjit')):
+            if mode in ruby_row:
+                labels[mode] = label
+                versions[mode] = ruby_version + suffix
+                values[mode] = ruby_row[mode]['median_ms'] / 1000
     names = sorted(values, key=values.get)
     ink, muted, rule = '#172d3a', '#526774', '#d9e3e9'
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'svg.fonttype': 'path',
@@ -107,22 +119,24 @@ def main():
     fig.text(.955, .769, 'TIME / ASM', fontsize=11.5, ha='right', color=muted, weight='bold')
     ax = fig.add_axes([.40, .217, .34, .526])
     ax.set_xscale('log')
-    ax.set_xlim(.4, 40)
+    ax.set_xlim(.4, 60)
+    # Smaller row text once the rows get dense (more than 16 entries).
+    row_font = 15 if len(names) <= 16 else 13.5
     ax.set_ylim(len(names)-.45, -.55)
     for i, name in enumerate(names):
         color = '#1c536b'
-        ax.hlines(i, .4, 40, color='#edf2f5', linewidth=1, zorder=0)
+        ax.hlines(i, .4, 60, color='#edf2f5', linewidth=1, zorder=0)
         ax.barh(i, values[name]-.4, left=.4, height=.42, color=color, zorder=3)
         # Match the figure labels exactly to the plot's actual axis transform.
         y = fig.transFigure.inverted().transform(ax.transData.transform((1, i)))[1]
-        fig.text(.05, y, labels[name], va='center', fontsize=15, color=ink,
+        fig.text(.05, y, labels[name], va='center', fontsize=row_font, color=ink,
                  weight='bold' if name == 'asm' else 'normal')
-        fig.text(.205, y, versions[name], va='center', fontsize=12.5, color=muted)
+        fig.text(.205, y, versions[name], va='center', fontsize=row_font - 2.5, color=muted)
         fig.text(.865, y, f'{values[name]:.3f}', va='center', ha='right',
-                 fontsize=16, family='DejaVu Sans Mono', color=ink)
+                 fontsize=row_font + 1, family='DejaVu Sans Mono', color=ink)
         fig.text(.955, y, f'{values[name]/values["asm"]:.2f}x', va='center', ha='right',
-                 fontsize=14, family='DejaVu Sans Mono', color=muted)
-    ax.xaxis.set_major_locator(FixedLocator([.5, 1, 2, 5, 10, 20, 40]))
+                 fontsize=row_font - 1, family='DejaVu Sans Mono', color=muted)
+    ax.xaxis.set_major_locator(FixedLocator([.5, 1, 2, 5, 10, 20, 50]))
     ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f'{value:g} s'))
     ax.xaxis.set_minor_locator(NullLocator())
     ax.tick_params(axis='x', labelsize=11.5, colors=muted, length=0, pad=10)
@@ -131,7 +145,7 @@ def main():
         spine.set_visible(False)
     ax.grid(axis='x', color=rule, linewidth=.7, zorder=1)
     fig.text(.05, .128, 'Lower is faster. Medians of 5–11 measured runs, after 1 warmup. '
-             'PyPy, Numba, Lua and Fortran from separate runs.',
+             'PyPy, Numba, Lua, Fortran and Ruby from separate runs.',
              fontsize=12, color=muted)
     fig.text(.05, .090, 'Same iterative algorithm and decimal digits (Lua: tables). Numba CLI includes JIT compilation.',
              fontsize=12, color=muted)

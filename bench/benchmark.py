@@ -22,7 +22,9 @@ SRC = ROOT / "src"
 PY_SRC = SRC / "python"
 IMPLEMENTATIONS = ("asm", "c", "rust", "go", "swift", "objc", "python", "node", "java", "cython", "wasm")
 
-OPTIONAL_IMPLEMENTATIONS = ("pypy", "numba", "lua", "luajit", "fortran")
+OPTIONAL_IMPLEMENTATIONS = ("pypy", "numba", "lua", "luajit", "fortran", "ruby", "ruby-yjit", "ruby-zjit")
+# One Ruby source, three modes: interpreter, YJIT and ZJIT.
+RUBY_MODES = {"ruby": [], "ruby-yjit": ["--yjit"], "ruby-zjit": ["--zjit"]}
 
 
 def default_pypy():
@@ -42,6 +44,23 @@ def default_lua(name):
     BENCH_LUAJIT (set by make), else the executable of that name on PATH."""
     configured = os.environ.get("BENCH_" + name.upper(), name)
     return Path(shutil.which(configured) or configured)
+
+
+def default_ruby():
+    """Ruby interpreter: BENCH_RUBY (set by make), else ruby on PATH."""
+    configured = os.environ.get("BENCH_RUBY", "ruby")
+    return Path(shutil.which(configured) or configured)
+
+
+def ruby_mode_available(interpreter, mode):
+    """True when `interpreter` is Ruby 3.1+ (first with YJIT) and accepts the mode's flag."""
+    check = 'exit((RUBY_VERSION.split(".").map(&:to_i) <=> [3, 1]) >= 0)'
+    try:
+        probe = subprocess.run([str(interpreter), *RUBY_MODES[mode], "--disable-gems", "-e", check],
+                               capture_output=True, timeout=20)
+    except OSError:
+        return False
+    return probe.returncode == 0
 
 
 def index_value(text):
@@ -111,7 +130,8 @@ def benchmark(args):
              "cython": args.cython_script.resolve(), "wasm": args.wasm_script.resolve(),
              "pypy": args.python_script.resolve(), "numba": args.numba_script.resolve(),
              "lua": args.lua_script.resolve(), "luajit": args.lua_script.resolve(),
-             "fortran": args.fortran.resolve()}
+             "fortran": args.fortran.resolve(),
+             **{mode: args.ruby_script.resolve() for mode in RUBY_MODES}}
     interpreter = args.python.absolute()
     node_interpreter = args.node.resolve()
     java_interpreter = args.java.absolute()
@@ -125,6 +145,8 @@ def benchmark(args):
     commands["numba"] = [str(interpreter), str(paths["numba"])]
     commands["lua"] = [str(args.lua.absolute()), str(paths["lua"])]
     commands["luajit"] = [str(args.luajit.absolute()), str(paths["luajit"])]
+    for mode, flags in RUBY_MODES.items():
+        commands[mode] = [str(args.ruby.absolute()), *flags, str(paths[mode])]
     names = args.implementations or list(IMPLEMENTATIONS)
     if len(names) != len(set(names)):
         raise ValueError("implementations must not contain duplicates")
@@ -132,12 +154,16 @@ def benchmark(args):
     labels = {"python": "Python interpreter", "cython": "Python interpreter",
               "node": "Node.js interpreter", "wasm": "Node.js interpreter",
               "java": "Java runtime", "pypy": "PyPy interpreter", "numba": "Numba Python interpreter",
-              "lua": "Lua interpreter", "luajit": "LuaJIT interpreter"}
+              "lua": "Lua interpreter", "luajit": "LuaJIT interpreter",
+              **{mode: "Ruby interpreter" for mode in RUBY_MODES}}
     for name, command in commands.items():
         if not executable_available(command):
             label = labels.get(name, "executable")
             raise ValueError("{} for selected implementation {!r} not found: {}".format(
                 label, name, command[0]))
+        if name in RUBY_MODES and not ruby_mode_available(args.ruby.absolute(), name):
+            raise ValueError("Ruby for selected implementation {!r} must be 3.1 or newer and accept {}: {}".format(
+                name, " ".join(RUBY_MODES[name]) or "no JIT flag", command[0]))
     artifacts: dict[str, dict] = {
         name: dict(artifact(paths[name]), command=commands[name]) for name in names
     }
@@ -152,6 +178,9 @@ def benchmark(args):
             artifacts[name]["interpreter"] = artifact(node_interpreter)
         elif name == "java":
             artifacts[name]["interpreter"] = artifact(java_interpreter)
+        elif name in RUBY_MODES:
+            artifacts[name]["interpreter"] = artifact(args.ruby.absolute().resolve())
+            artifacts[name]["jit_flags"] = RUBY_MODES[name]
         elif name in ("lua", "luajit"):
             artifacts[name]["interpreter"] = artifact(getattr(args, name).absolute().resolve())
             artifacts[name]["representation"] = "decimal-digit-tables"
@@ -193,6 +222,7 @@ def benchmark(args):
     numba_version = version([str(interpreter), "-c", "import numba; print(numba.__version__)"]) if "numba" in names else None
     lua_version = version([str(args.lua.absolute()), "-v"]) if "lua" in names else None
     luajit_version = version([str(args.luajit.absolute()), "-v"]) if "luajit" in names else None
+    ruby_version = version([str(args.ruby.absolute()), "-v"]) if any(name in RUBY_MODES for name in names) else None
     report = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "method": "End-to-end subprocess wall time; stdout to /dev/null; rotating order",
@@ -213,7 +243,7 @@ def benchmark(args):
                   "fflags": os.environ.get("BENCH_FFLAGS") if "fortran" in names else None,
                   "python_version": python_version, "pypy_version": pypy_version,
                   "numba_version": numba_version, "lua_version": lua_version,
-                  "luajit_version": luajit_version, "numba_mode": "cold JIT; cache disabled" if "numba" in names else None,
+                  "luajit_version": luajit_version, "ruby_version": ruby_version, "numba_mode": "cold JIT; cache disabled" if "numba" in names else None,
                   "node_version": node_version,
                   "java_version": java_version,
                   "javac": os.environ.get("BENCH_JAVAC"),
@@ -300,6 +330,10 @@ def main():
                         help="PUC Lua interpreter (default: LUA from make, or lua on PATH)")
     parser.add_argument("--luajit", type=Path, default=default_lua("luajit"),
                         help="LuaJIT interpreter (default: LUAJIT from make, or luajit on PATH)")
+    parser.add_argument("--ruby", type=Path, default=default_ruby(),
+                        help="Ruby 3.1+ interpreter for the ruby, ruby-yjit and ruby-zjit entries")
+    parser.add_argument("--ruby-script", type=Path, default=SRC / "ruby/fib.rb",
+                        help="Ruby Fibonacci source for all Ruby entries (default: src/ruby/fib.rb)")
     parser.add_argument("--lua-script", type=Path, default=SRC / "lua/fib.lua",
                         help="Lua Fibonacci source for both Lua entries (default: src/lua/fib.lua)")
     parser.add_argument("--implementations", nargs="+", choices=IMPLEMENTATIONS + OPTIONAL_IMPLEMENTATIONS,

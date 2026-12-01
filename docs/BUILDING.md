@@ -10,6 +10,8 @@
 - Node.js (tested with v26.13.1)
 - A JDK (`java`, `javac`; tested with Temurin 21)
 - Python 3.15 and [`uv`](https://docs.astral.sh/uv/)
+- Optional: Ruby 3.1 or newer (`brew install ruby`; tested with Ruby 4.0.10)
+  for the Ruby entries; ZJIT needs a Ruby that has it (4.0 does)
 - Optional: gfortran (`brew install gcc`; tested with GCC 16.2.0) for the
   Fortran entry
 - Optional: Lua 5.1 or newer and LuaJIT 2.1 (`brew install lua luajit`) for
@@ -72,7 +74,7 @@ make arithmetic-workers    # warmed-kernel workers in bin/arithmetic/
 Override any tool or flag on the make command line: `CC`, `CFLAGS`,
 `LDFLAGS`, `RUSTC`, `RUSTFLAGS`, `WASM_RUSTFLAGS`, `SWIFTC`, `SWIFTFLAGS`,
 `OBJCFLAGS`, `OBJCLDFLAGS`, `GO`, `GOFLAGS`, `JAVA`, `JAVAC`, `JAVACFLAGS`,
-`NODE`, `PYTHON`, `LUA`, `LUAJIT`, `FC`, `FFLAGS`, `FORTRAN_LDFLAGS`.
+`NODE`, `PYTHON`, `LUA`, `LUAJIT`, `RUBY`, `FC`, `FFLAGS`, `FORTRAN_LDFLAGS`.
 `BOOTSTRAP_PYTHON` (default `python3.15`) selects the
 interpreter that creates `.venv`; `PYTHON` defaults to `.venv/bin/python` for
 tests, benchmarks and Cython builds.
@@ -135,6 +137,23 @@ binary needs no GCC installation. Homebrew gfortran cannot find the macOS SDK
 on its own (`ld: library 'System' not found`); the Makefile sets `SDKROOT`
 from `xcrun --show-sdk-path` when it is unset.
 
+### Optional: Ruby
+
+```sh
+make setup-ruby
+```
+
+Checks that `ruby` (or the `RUBY` Make variable) is Ruby 3.1 or newer, the
+first version with YJIT, and whether it has ZJIT. On macOS, Apple's
+`/usr/bin/ruby` is 2.6; put Homebrew's Ruby first on `PATH` or set `RUBY`.
+Nothing needs building:
+
+```sh
+ruby src/ruby/fib.rb 100
+ruby --yjit src/ruby/fib.rb 100
+ruby --zjit src/ruby/fib.rb 100
+```
+
 ### Optional: Lua and LuaJIT
 
 ```sh
@@ -175,14 +194,15 @@ After a build, pytest can also run directly:
 What the suite covers:
 
 - **Shared CLI contracts** (marker `cli`): every implementation, including
-  Fortran, PyPy, Numba, Lua and LuaJIT when installed, is run with named cases for base values,
+  Fortran, PyPy, Numba, Lua, LuaJIT and the three Ruby modes when installed,
+  is run with named cases for base values,
   carries, buffer growth, random indices, malformed input, index overflow and
   unwritable output. Expected values come from Python integers.
 - **libc fault adapters** (marker `fault`): ASM and C only, for allocation
   failure and cleanup, and interrupted or short writes.
 - **Language-specific suites** (marker `native`): Rust, Go, Swift,
-  Objective-C, Java, Node, Python, Cython, Numba, Lua, Fortran and Wasm
-  internals, in their own languages. Wasm also has Node tests that run the real module and grow
+  Objective-C, Java, Node, Python, Cython, Numba, Lua, Fortran, Ruby and Wasm
+  internals, in their own languages (Ruby in all three modes). Wasm also has Node tests that run the real module and grow
   its memory. Go's contract test is copied into a scratch package with
   `src/go/fib.go`, because Go test files must share the package directory.
 - **Benchmark drivers**: mismatched output, failed commands, bad options and
@@ -190,8 +210,8 @@ What the suite covers:
 
 Session fixtures build each test program once and isolate temporary files,
 fault adapters and the Numba cache. `/dev/full` tests are skipped on macOS.
-Fortran, PyPy, Numba, Lua and LuaJIT suites are skipped when those compilers
-or runtimes are not installed.
+Fortran, PyPy, Numba, Lua, LuaJIT and Ruby suites are skipped when those
+compilers or runtimes are not installed (Ruby also when older than 3.1).
 Pytest durations describe the tests, not Fibonacci speed.
 
 ## Charts

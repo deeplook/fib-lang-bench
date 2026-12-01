@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from benchmark import RUBY_MODES, default_ruby, ruby_mode_available
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src" / "python"))
 SCRATCH = Path.home() / '.hermes/cache/scratch'
@@ -41,6 +43,10 @@ class SharedStateTests(unittest.TestCase):
         # Optional Lua runtimes run the same worker; skipped when not installed.
         commands += [([runtime], 'lua_worker.lua') for runtime in ('lua', 'luajit')
                      if shutil.which(runtime)]
+        # Optional Ruby modes (interpreter, YJIT, ZJIT) run one worker.
+        ruby = default_ruby()
+        commands += [([str(ruby), *flags], 'ruby_worker.rb') for mode, flags in RUBY_MODES.items()
+                     if ruby_mode_available(ruby, mode)]
         with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
             expected = Path(directory) / 'oracle'
             for command, worker in commands:

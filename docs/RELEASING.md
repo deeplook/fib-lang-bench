@@ -41,7 +41,8 @@ never overwritten.
 Only the assembly `bin/fib` is universal (ARM64 + x86-64); other native
 programs match the build host. No compilers are needed. Python and Cython
 need CPython 3.15, Java needs a Java 21+ runtime, and JavaScript and Wasm need
-Node.js. The optional `src/lua/fib.lua` runs on Lua or LuaJIT. When gfortran
+Node.js. The optional `src/lua/fib.lua` runs on Lua or LuaJIT, and `src/ruby/fib.rb`
+on Ruby 3.1+ (interpreter, YJIT or ZJIT). When gfortran
 is installed, the bundle also contains `bin/fib_fortran`, verified like the
 other programs and checked to depend only on system libraries. Interpreters
 are not bundled, and the bundle is not signed with a Developer ID or
