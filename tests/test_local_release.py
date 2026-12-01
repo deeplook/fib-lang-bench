@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.package_release import check_asset_names, verify_archive
+from pathlib import Path as _Path
+
+from tools.package_release import ROOT, check_asset_names, portable_text, verify_archive
 
 
 class LocalReleaseTests(unittest.TestCase):
@@ -33,3 +35,12 @@ class LocalReleaseTests(unittest.TestCase):
             (publishing / "fib_fortran-source.tar.gz").write_text("")
             with self.assertRaisesRegex(ValueError, "fib_fortran-source.tar.gz"):
                 check_asset_names(publishing, "fib-lang-bench-0.1.3")
+
+    def test_release_text_carries_no_machine_paths(self):
+        home = str(_Path.home())
+        text = f"cd {ROOT}/src && {ROOT}/.venv/bin/python x.py\nuv at {home}/.local/bin/uv\nroot {ROOT}"
+        cleaned = portable_text(text)
+        self.assertNotIn(home, cleaned)
+        self.assertIn("cd src && .venv/bin/python x.py", cleaned)
+        self.assertIn("~/.local/bin/uv", cleaned)
+        self.assertTrue(cleaned.endswith("root ."))

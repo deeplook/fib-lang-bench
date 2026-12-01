@@ -51,8 +51,16 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def portable_text(text):
+    """Release files must not carry the build machine's user name or checkout
+    location: repository paths become relative, other home paths start "~"."""
+    root, home = str(ROOT), str(Path.home())
+    text = text.replace(root + "/", "").replace(root, ".")
+    return text.replace(home + "/", "~/").replace(home, "~")
+
+
 def write_json(path, data):
-    path.write_text(json.dumps(data, indent=2) + "\n")
+    path.write_text(portable_text(json.dumps(data, indent=2)) + "\n")
 
 
 def check_asset_names(publishing, release_name):
@@ -158,7 +166,8 @@ def main():
     for directory in ("benchmarks", "docs"):
         shutil.copytree(ROOT / directory, payload / directory)
     for filename in ("BUILD.log", "TESTS.log", "TESTS.xml"):
-        shutil.copy2(work / filename, payload / filename)
+        text = (work / filename).read_text(errors="replace")
+        (payload / filename).write_text(portable_text(text))
     (payload / "RUNNING.md").write_text(f"""# {release_name}: prebuilt {target} programs
 
 Tested on macOS {platform.mac_ver()[0]} ({platform.machine()}). Native programs

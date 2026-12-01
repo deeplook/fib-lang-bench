@@ -248,6 +248,22 @@ class BenchmarkTests(unittest.TestCase):
         self.assertIn("lua interpreter", result.stderr.lower())
         self.assertEqual(result.stdout, "")
 
+    def test_portable_rewrites_repository_and_home_paths(self):
+        sys.path.insert(0, str(ROOT / "bench"))
+        from benchmark import portable
+        report = {"a": [str(ROOT / "bin/fib_c"), "/opt/homebrew/bin/node"],
+                  "b": {"c": str(Path.home() / ".local/bin/pypy3.11")}, "n": 3, "root": str(ROOT)}
+        self.assertEqual(portable(report), {"a": ["bin/fib_c", "/opt/homebrew/bin/node"],
+                                            "b": {"c": "~/.local/bin/pypy3.11"}, "n": 3, "root": "."})
+
+    def test_json_report_has_no_home_paths(self):
+        result = self.run_benchmark("--implementations", "c", "python", "--indices", "10",
+                                    "--runs", "1", "--warmups", "0", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(str(Path.home()), result.stdout)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["binaries"]["python"]["path"], "src/python/fib.py")
+
     def test_removed_bigint_variant_is_unavailable(self):
         self.assertFalse((ROOT / "fib_bigint.py").exists())
         self.assertFalse((ROOT / "tests/test_bigint_contract.py").exists())

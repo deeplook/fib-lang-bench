@@ -3,7 +3,7 @@
 import argparse, json, math, os, platform, shutil, statistics, subprocess, sys, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from benchmark import RUBY_MODES, default_lua, default_pypy, default_ruby, ruby_mode_available
+from benchmark import RUBY_MODES, default_lua, default_pypy, default_ruby, portable, ruby_mode_available
 if hasattr(sys, "set_int_max_str_digits"):
     sys.set_int_max_str_digits(0)
 ROOT=Path(__file__).resolve().parents[1]
@@ -54,7 +54,7 @@ def main():
     if proc.returncode: raise RuntimeError("{} worker failed: {}".format(name,proc.stderr.strip()))
     payload=json.loads(proc.stdout); row[name]=validate_worker_result(payload,expected,capacity,args.runs,args.warmups)
    report["results"].append(row)
- text=json.dumps(report,indent=2)+"\n"
+ text=json.dumps(portable(report),indent=2)+"\n"
  if args.output:
   target=args.output
   if target.exists(): raise FileExistsError("refusing to overwrite "+str(target))

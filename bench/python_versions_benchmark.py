@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from benchmark import artifact, index_value, positive_count, nonnegative_count, positive_timeout, summarize
+from benchmark import artifact, index_value, portable, positive_count, nonnegative_count, positive_timeout, summarize
 
 ROOT = Path(__file__).resolve().parents[1]
 PY_SRC = ROOT / "src/python"
@@ -36,7 +36,7 @@ def oracle(n):
 
 def atomic_json(path, data):
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(data, indent=2) + "\n")
+    temporary.write_text(json.dumps(portable(data), indent=2) + "\n")
     temporary.replace(path)
 
 

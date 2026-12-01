@@ -109,6 +109,26 @@ def summarize(samples):
     }
 
 
+def portable(value, root=ROOT, home=None):
+    """Return `value` with machine-specific paths removed, for saved records.
+
+    Strings under the repository become relative to it (the repository itself
+    becomes "."), and other paths under the home directory start with "~", so
+    records and release files do not carry a user name or checkout location.
+    Dicts and lists are converted recursively; other values are unchanged.
+    """
+    home = str(Path.home()) if home is None else str(home)
+    root = str(root)
+    if isinstance(value, dict):
+        return {key: portable(item, root, home) for key, item in value.items()}
+    if isinstance(value, list):
+        return [portable(item, root, home) for item in value]
+    if isinstance(value, str):
+        value = value.replace(root + "/", "").replace(root, ".")
+        return value.replace(home + "/", "~/").replace(home, "~")
+    return value
+
+
 def artifact(path):
     return {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
@@ -354,7 +374,7 @@ def main():
         print(f"error: {error}", file=sys.stderr)
         return 1
     if args.json:
-        print(json.dumps(report, indent=2))
+        print(json.dumps(portable(report), indent=2))
     else:
         print(report["method"])
         print(report["comparison_note"])
