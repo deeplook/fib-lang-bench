@@ -40,7 +40,7 @@ public final class Fib {
         // step uses conditional expressions. HotSpot's C2 compiles this exact
         // shape about 2x faster than three swapped arrays with if-statements
         // (its split-if optimization only applies here). Same work per digit,
-        // bounds checks still on. See the CHANGELOG.
+        // bounds checks still on. See docs/TUNING.md.
         byte[][] buffers = {new byte[capacity], new byte[capacity], new byte[capacity]};
         int ai = 0, bi = 1, si = 2;
         int aLength = 1;

@@ -35,6 +35,8 @@ pub extern "C" fn run(n:u64)->u32 {
         for _ in 0..n {
             let (a,b)=(x[0],x[1]); let mut len=x[0].max(x[1]);
             if len >= cap { lens.set([0,0,0]); return 1; }
+            // Sum and carry in u32 like C's `unsigned`: a u8 sum adds a wrap-around
+            // mask to the loop-carried carry chain (see docs/TUNING.md).
             let mut carry=0u32;
             for i in 0..len { let v=carry+(if i<a {u32::from(d[0][i])}else{0})+(if i<b {u32::from(d[1][i])}else{0}); carry=u32::from(v>=10); d[2][i]=(v-if carry>0{10}else{0}) as u8; }
             if carry>0 { if len>=cap{return 1} d[2][len]=1;len+=1; }

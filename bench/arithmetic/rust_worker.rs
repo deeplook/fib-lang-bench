@@ -1,3 +1,5 @@
+// Worker-local copy of the src/rust/fib.rs digit loop (u32 sum and carry, see
+// docs/TUNING.md); keep it in step with the CLI.
 use std::{env,fs,io::{self,Write},time::Instant};
 fn fail()->!{eprintln!("error: invalid worker request or arithmetic failure");std::process::exit(1)}
 fn parse(s:&str)->u64{s.parse().unwrap_or_else(|_|fail())}

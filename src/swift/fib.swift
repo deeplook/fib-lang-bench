@@ -41,6 +41,7 @@ func doubledCapacity(_ capacity: Int) throws -> Int {
 // @inline(never) is deliberate: inlined into fibonacci(), LLVM keeps the carry
 // as a 1-bit boolean and re-masks it (`and #0x1`) on every digit, which costs
 // another ~19%. All bounds and overflow checks stay on either way.
+// See docs/TUNING.md.
 @inline(never)
 func addDigits(_ a: [UInt8], _ b: [UInt8], _ sum: inout [UInt8],
                _ aLength: Int, _ bLength: Int, _ length: Int) -> UInt32 {

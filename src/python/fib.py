@@ -60,7 +60,7 @@ class DigitFibonacci:
             self.capacity *= 2
             self.buffer_growths += 1
         # Local names instead of self.* lookups on every digit: same work per
-        # digit, ~20% faster on CPython (see the CHANGELOG).
+        # digit, ~20% faster on CPython (see docs/TUNING.md).
         a, b, total = self.a, self.b, self.total
         a_length, b_length = self.a_length, self.b_length
         carry = 0

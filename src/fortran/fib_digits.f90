@@ -124,7 +124,8 @@ contains
 
   ! One addition, digit by digit: sum = a + b over `length` digits. Explicit-
   ! shape dummies tell the compiler the three buffers do not alias. The sum
-  ! and carry are 32-bit, like C's `unsigned`.
+  ! and carry are 32-bit, like C's `unsigned`: with int8, GCC sign-extends
+  ! after each add and the kernel ran 1.42x slower (see docs/TUNING.md).
   subroutine add_digits(a, b, sum, a_length, b_length, length, carry)
     integer(int64), intent(in) :: a_length, b_length, length
     integer(int8), intent(in) :: a(length), b(length)

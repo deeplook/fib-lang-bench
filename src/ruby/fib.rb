@@ -68,7 +68,7 @@ module FibDigits
     # run once per addition: YJIT and ZJIT compile code only after it has been
     # called several times, so a plain `while` loop inside this method (called
     # once) would never be compiled. A block was faster under both JITs than
-    # a separate digit method (see CHANGELOG).
+    # a separate digit method (see docs/TUNING.md).
     def run(count)
       a = @a
       b = @b

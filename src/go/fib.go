@@ -49,7 +49,7 @@ func fibonacci(n uint64) []byte {
 			a, b, sum = grownA, grownB, grownSum
 		}
 		// Sum in uint32 like C's `unsigned`: a byte sum adds a wrap-around
-		// mask to the loop-carried carry chain and costs ~20% (see README).
+		// mask to the loop-carried carry chain and costs ~20% (see docs/TUNING.md).
 		var carry uint32
 		for i := 0; i < length; i++ {
 			value := carry

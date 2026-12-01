@@ -58,7 +58,7 @@ fn fibonacci(mut remaining: u64) -> Result<Vec<u8>, &'static str> {
             grow_buffer(&mut sum, capacity)?;
         }
         // Sum in u32 like C's `unsigned`: a u8 sum adds a wrap-around mask
-        // to the loop-carried carry chain and costs ~20% (see README).
+        // to the loop-carried carry chain and costs ~20% (see docs/TUNING.md).
         let mut carry = 0_u32;
         for i in 0..length {
             let value = carry

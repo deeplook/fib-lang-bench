@@ -1,6 +1,10 @@
 import java.io.*;
 import java.nio.file.*;
 
+// The kernel mirrors src/java/Fib.java exactly: buffers in one byte[][]
+// rotated by index, conditional expressions. HotSpot's C2 compiles this shape
+// about 2x faster than the alternatives (see docs/TUNING.md); keep it in step
+// with the CLI.
 final class FibArithmetic {
  static int kernel(int n, byte[][] x, int[] lens) { int ai=0,bi=1,si=2,al=1,bl=1; x[0][0]=0;x[1][0]=1; for(int z=0;z<n;z++){int l=Math.max(al,bl),carry=0;for(int i=0;i<l;i++){int v=carry+(i<al?x[ai][i]:0)+(i<bl?x[bi][i]:0);carry=v>=10?1:0;x[si][i]=(byte)(v-(carry==1?10:0));}if(carry!=0){if(l==x[0].length)return -1;x[si][l++]=1;}int t=ai;ai=bi;bi=si;si=t;al=bl;bl=l;} lens[0]=al; return ai; }
  static String decimal(byte[] a,int n){StringBuilder b=new StringBuilder(n);for(int i=n-1;i>=0;i--)b.append((char)('0'+a[i]));return b.toString();}

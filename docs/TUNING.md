@@ -30,6 +30,7 @@ this page exists.
 | Swift | digit loop in an `@inline(never)` function | inlined into `fibonacci()`, LLVM keeps the carry as a boolean and re-masks it (`and #0x1`) on every digit | 645 → 551 ms | medium: depends on LLVM's inlining and the attribute |
 | Java | buffers in one array rotated by index, conditional expressions, and a literal bound in the growth loop | only this shape triggers HotSpot C2's split-if optimization; `-XX:-SplitIfBlocks` removes the gain | 2114 → 1231 ms | low: one bound in code that runs ~9 times decided between 0.94 and 2.24 s; runs spread from 0.98 to 1.38 s; may change with any JDK |
 | Python | buffers and lengths in local variables instead of `self.*` per digit | removes two attribute lookups per digit and operand | 33.1 → 27.5 s | high: a well-known CPython cost |
+| JavaScript | locals instead of `this.*` per digit, and the carry as a number (`carry = (value >= 10) \| 0; total[i] = value - 10 * carry`, as C writes it) instead of `if`/`else` | V8 compiled the `if`/`else` to a branch, and whether a digit sum reaches 10 is close to random, so it was often mispredicted (probable; V8's code was not inspected). Locals alone gave 7%, conditional expressions nothing | 2350 → 724 ms; warmed kernel 2383 → 542 ms, level with C | medium-high: the form matches C's and removes the branch; depends on V8 keeping it branch-free |
 | Cython | the same with typed local memoryviews | the C code no longer reloads the memoryview fields on every digit (probable; the generated C was not inspected) | 1945 → 1638 ms | medium-high |
 
 Before/after pairs come from consecutive runs of the same session type; the
@@ -65,17 +66,21 @@ versions already follow the lessons:
 | Java `-XX:+UseCMoveUnconditionally` | no effect | non-default flag; also not the cause |
 | C compiled with GCC instead of Clang | 3% faster (524 vs 539 ms), level with assembly | the C entry uses the platform's standard compiler; reported as a finding |
 | Fortran `-fcheck=bounds` | no measurable cost | Fortran's default (off) kept, as for C |
+| Assembly: digit loop tested at the bottom (one loop branch per digit instead of two) | +0.3% (523.9 vs 522.3 ms, 15 interleaved runs) | no gain; the carry chain, not branches, limits the loop |
+| C and Objective-C: digit loop in a helper with `restrict` pointers | +0.1% each | no gain; Clang already treats the buffers as independent |
 
 ## Not tuned
 
 - **Assembly, C, Objective-C:** the reference group. They used 32-bit sums
-  from the start and were never changed. They moved by at most 0.5% between
-  the first and the current run, which also shows how reproducible the
-  measurements are.
-- **JavaScript (Node.js):** not examined. Its warmed kernel is 4.4x C, so V8
-  may have a "lucky" shape like Java's that nobody has looked for.
+  from the start; a bottom-tested assembly loop and `restrict` helpers for C
+  and Objective-C were tried and gained nothing, so they are unchanged. They
+  moved by at most 0.6% between the first and the current run, which also
+  shows how reproducible the measurements are. Objective-C trails C by about
+  1.5%; loading Foundation explains part of that (about 3 ms of the roughly
+  8 ms gap at F(50,000)).
 - **WebAssembly and Go** beyond the 32-bit sum, **Lua, LuaJIT, Numba**: not
-  examined further.
+  examined further. The branch-free carry that helped JavaScript may help
+  the Lua or Ruby interpreters too; nobody has tried.
 
 ## Compilers do their own "tuning"
 

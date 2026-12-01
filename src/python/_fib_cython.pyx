@@ -59,7 +59,7 @@ cdef class DigitFibonacci:
             self.a_storage, self.b_storage, self.total_storage = new_a_storage, new_b_storage, new_total_storage
             self.a, self.b, self.total = new_a, new_b, new_total
         # Local memoryviews and lengths instead of self.* on every digit: same
-        # work and bounds checks, ~16% faster (see the CHANGELOG).
+        # work and bounds checks, ~16% faster (see docs/TUNING.md).
         a = self.a
         b = self.b
         total = self.total

@@ -20,6 +20,29 @@ below names the record it produced.
   contract records that it was written after, and partly together with, the
   tuning it allows.
 
+### JavaScript: branch-free carry
+
+- `DigitFibonacci.step` in [`src/js/fib.js`](src/js/fib.js) binds the buffers
+  and lengths to locals and computes the carry as a number,
+  `carry = (value >= 10) | 0; total[i] = value - 10 * carry;`, the way C
+  writes it, instead of `if (value >= 10) { value -= 10; carry = 1; } else
+  carry = 0;`. Same work per digit. Probable mechanism: the `if`/`else` was a
+  frequently mispredicted branch in V8's code.
+- Variants at F(50,000), 11 interleaved runs: original 2350 ms, locals only
+  2177 ms, locals with conditional expressions 2386 ms, locals with the
+  arithmetic carry 724 ms.
+- Full reruns:
+  [`all-implementations-2026-12-01-js.json`](benchmarks/all-implementations-2026-12-01-js.json)
+  and
+  [`arithmetic-only-2026-12-01-js.json`](benchmarks/arithmetic-only-2026-12-01-js.json).
+  JavaScript CLI 2359.5 → 738.9 ms; warmed kernel 2383.0 → 541.8 ms, level
+  with C (539.5 ms). All other entries within 2.5%.
+- Tried without gain, so not adopted: a bottom-tested assembly loop (+0.3%)
+  and `restrict` helper functions for C and Objective-C (+0.1% each).
+- Tuning comments in every tuned source and worker now point to
+  [`docs/TUNING.md`](docs/TUNING.md); the Wasm module, Fortran kernel and the
+  Rust and Java workers gained comments they lacked.
+
 ### Java: C2 split-if, and Python locals
 
 All within the contract. Full reruns:
@@ -361,5 +384,7 @@ Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 | `fortran-arithmetic.json` | 2026-12-01 09:20 | Warmed-kernel workers for the same four |
 | `ruby.json` | 2026-12-01 09:57 | C, CPython, PyPy, Lua, LuaJIT, Ruby, Ruby + YJIT, Ruby + ZJIT |
 | `ruby-arithmetic.json` | 2026-12-01 10:23 | Warmed-kernel workers for the same eight |
-| `all-implementations-2026-12-01-tuned.json` | 2026-12-01 11:45 | All eleven after the Java, Python and Cython changes (current) |
-| `arithmetic-only-2026-12-01-tuned.json` | 2026-12-01 11:54 | Warmed-kernel workers, same code (current) |
+| `all-implementations-2026-12-01-tuned.json` | 2026-12-01 11:45 | All eleven after the Java, Python and Cython changes |
+| `arithmetic-only-2026-12-01-tuned.json` | 2026-12-01 11:54 | Warmed-kernel workers, same code |
+| `all-implementations-2026-12-01-js.json` | 2026-12-01 12:38 | All eleven after the JavaScript change (current) |
+| `arithmetic-only-2026-12-01-js.json` | 2026-12-01 12:46 | Warmed-kernel workers, same code (current) |

@@ -46,15 +46,21 @@ class DigitFibonacci {
       a.set(this.a.subarray(0, this.aLength)); b.set(this.b.subarray(0, this.bLength));
       this.a = a; this.b = b; this.total = total; this.capacity = capacity;
     }
+    // Locals instead of this.* per digit, and the carry computed as a number
+    // like C's `carry = value >= 10` instead of an if/else: same work per
+    // digit, about 3x faster in V8 (the if/else became an often-mispredicted
+    // branch). See docs/TUNING.md.
+    const a = this.a, b = this.b, total = this.total;
+    const aLength = this.aLength, bLength = this.bLength;
     let carry = 0;
     for (let i = 0; i < length; i++) {
       let value = carry;
-      if (i < this.aLength) value += this.a[i];
-      if (i < this.bLength) value += this.b[i];
-      if (value >= 10) { value -= 10; carry = 1; } else carry = 0;
-      this.total[i] = value;
+      if (i < aLength) value += a[i];
+      if (i < bLength) value += b[i];
+      carry = (value >= 10) | 0;
+      total[i] = value - 10 * carry;
     }
-    if (carry) this.total[length++] = carry;
+    if (carry) total[length++] = carry;
     const oldA = this.a; this.a = this.b; this.b = this.total; this.total = oldA;
     this.aLength = this.bLength; this.bLength = length;
   }

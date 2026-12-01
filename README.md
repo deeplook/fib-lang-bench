@@ -65,31 +65,32 @@ Input rules, limits and error handling: [USAGE.md](docs/USAGE.md).
 End-to-end CLI wall time, one session, Python 3.15.2, Apple M4, macOS 27.0.1.
 Median of 11 fresh-process runs after 1 warmup, in milliseconds; lower is
 faster. Raw samples, ranges, toolchain versions and hashes are in
-[`all-implementations-2026-12-01-tuned.json`](benchmarks/all-implementations-2026-12-01-tuned.json).
+[`all-implementations-2026-12-01-js.json`](benchmarks/all-implementations-2026-12-01-js.json).
 
 | Implementation | F(1,000) | F(10,000) | F(50,000) | vs ASM at 50,000 | First version, F(50,000) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Assembly (ARM64) | 5.046 | 25.374 | 522.432 | 1.00x | 522.618 |
-| C | 4.024 | 25.783 | 541.703 | 1.04x | 542.510 |
-| Rust † | 4.521 | 27.278 | 543.085 | 1.04x | 671.129 |
-| Objective-C | 6.886 | 30.005 | 548.169 | 1.05x | 547.629 |
-| Swift † | 4.357 | 27.307 | 559.520 | 1.07x | 797.346 |
-| Go † | 5.054 | 29.014 | 564.088 | 1.08x | 679.985 |
-| Java † | 77.576 | 132.091 | 1231.479 | 2.36x | 2163.180 |
-| WebAssembly (Rust / Node.js) † | 164.401 | 221.057 | 1492.188 | 2.86x | 1600.471 |
-| Cython † | 26.238 | 92.310 | 1637.970 | 3.14x | 1943.855 |
-| JavaScript (Node.js) | 167.567 | 256.401 | 2359.510 | 4.52x | 2391.072 |
-| Python † | 35.007 | 1113.177 | 27547.427 | 52.73x | 33155.856 |
+| Assembly (ARM64) | 5.039 | 25.422 | 522.012 | 1.00x | 522.618 |
+| C | 4.158 | 25.970 | 539.408 | 1.03x | 542.510 |
+| Rust † | 4.609 | 26.307 | 541.891 | 1.04x | 671.129 |
+| Objective-C | 6.406 | 29.099 | 549.407 | 1.05x | 547.629 |
+| Swift † | 4.388 | 27.286 | 556.493 | 1.07x | 797.346 |
+| Go † | 5.432 | 28.852 | 561.448 | 1.08x | 679.985 |
+| JavaScript (Node.js) † | 160.267 | 193.394 | 738.929 | 1.42x | 2391.072 |
+| Java † | 71.230 | 122.825 | 1201.873 | 2.30x | 2163.180 |
+| WebAssembly (Rust / Node.js) † | 165.005 | 224.493 | 1530.191 | 2.93x | 1600.471 |
+| Cython † | 26.790 | 92.947 | 1636.792 | 3.14x | 1943.855 |
+| Python † | 34.044 | 1091.753 | 27621.481 | 52.91x | 33155.856 |
 
 † Tuned after its first version, within the
 [comparability contract](docs/METHODOLOGY.md#comparability-contract). The last
 column is the first single-session run of all eleven
 ([`all-implementations-2026-12-01.json`](benchmarks/all-implementations-2026-12-01.json)),
-before any tuning; untuned rows moved by at most 1.3% between the two runs.
+before any tuning; the untuned rows moved by at most 0.6% between the two
+runs.
 What was changed, why, and what was left alone:
 [how the entries were tuned](docs/TUNING.md).
 
-Java's F(50,000) runs spread from 981 to 1383 ms; see the Java finding.
+Java's F(50,000) runs spread from 966 to 1366 ms; see the Java finding.
 
 F(1,000) has 209 digits, F(10,000) 2,090 and F(50,000) 10,450. At F(1,000)
 the times are mostly process startup.
@@ -160,12 +161,12 @@ More results:
 
 ## Findings
 
-**Hand-written assembly is a reference, not a ceiling.** It is 4% faster than
-C at F(50,000) (522.4 ms vs 541.7 ms), and 4–5% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
+**Hand-written assembly is a reference, not a ceiling.** It is 3% faster than
+C at F(50,000) (522.0 ms vs 539.4 ms), and 4–5% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
 Clang's output for the C loop is nearly as good as the hand-written loop.
 
 **All compiled languages finish within 8% of assembly.** C, Rust,
-Objective-C, Swift and Go land between 1.04x and 1.08x, with Rust and Swift
+Objective-C, Swift and Go land between 1.03x and 1.08x, with Rust and Swift
 keeping all their bounds and overflow checks.
 
 **The type of the digit sum mattered more than bounds checks.** Objective-C
@@ -205,27 +206,34 @@ code.** The original Java loop (three swapped arrays, `if` statements) took
 about 1.5 s even once warmed. Rewritten with the three buffers in one array
 rotated by index and conditional expressions, the same work runs at 661 ms
 (1.23x C): only that shape triggers C2's split-if optimization. The CLI
-dropped from 2114 to 1231 ms (2.27x C), though its runs now spread from 0.98
-to 1.38 s. Even code outside the digit loop decides: with
+dropped from 2114 to 1202 ms (2.23x C), though its runs spread from 0.97 to
+1.37 s. Even code outside the digit loop decides: with
 `k < buffers.length` instead of `k < 3` in the buffer-growth loop, which runs
 about nine times per call, the CLI took 2.24 s instead of 0.94 s. About half
 of Java's CLI time at F(50,000) is the arithmetic, the rest startup and JIT
 warmup. Details in the [CHANGELOG](CHANGELOG.md#java-c2-split-if-and-python-locals).
 
+**JavaScript was losing to one branch, not to V8.** Its digit step was
+written as `if (value >= 10) { value -= 10; carry = 1; } else carry = 0;`.
+Whether a digit sum reaches 10 is close to random, so V8's branch for it was
+probably mispredicted often. Writing the same compare and select the way C
+does, `carry = (value >= 10) | 0; total[i] = value - 10 * carry;`, made the
+CLI 3.2x faster (2360 → 739 ms, 1.42x assembly), and the warmed V8 kernel
+now runs level with C (541.8 vs 539.5 ms). The remaining CLI gap is Node
+startup and JIT warmup.
+
 **For Wasm, startup costs more than the arithmetic.** Wasm's warmed kernel is
-1.15x native Rust, but its CLI takes 2.75x as long: nearly 60% of the CLI time
-is Node startup and module compilation. JavaScript is the opposite: its
-warmed V8 kernel is as slow as its CLI (4.42x C), so its cost is in the loop
-itself.
+1.15x native Rust, but its CLI takes 2.82x as long: about 60% of the CLI time
+is Node startup and module compilation.
 
 **Small changes to how Python code is written still matter.** Binding the
 three buffers and their lengths to local variables instead of reading
-`self.a[i]` on every digit made pure Python 17% faster (33.1 → 27.5 s) and
+`self.a[i]` on every digit made pure Python 17% faster (33.1 → 27.6 s) and
 Cython 16% faster (1.95 → 1.64 s), with the same work per digit and Cython's
 bounds checks still on.
 
 **Cython is 17x faster than pure Python on 3.15.** At F(50,000) Cython takes
-1.64 s and pure Python 27.5 s. An earlier README showed Cython 22% slower on
+1.64 s and pure Python 27.6 s. An earlier README showed Cython 22% slower on
 3.15 than on 3.9.6; that was not a CPython regression. The same Cython source
 ran at 1.94 s on every CPython from 3.9 to 3.15 (before the local-variable
 change). The old number came from a
@@ -262,18 +270,19 @@ into its own method made ZJIT 1.6x slower. Details in the
 
 ## How the entries were tuned
 
-Seven of the eleven default entries were changed after their first version,
+Eight of the eleven default entries were changed after their first version,
 each within the [comparability contract](docs/METHODOLOGY.md#comparability-contract):
 same algorithm, same work per digit, default safety checks on. The changes
 were in how the code is written: integer widths (Rust, Go, Swift, Wasm),
-function boundaries (Swift), buffer layout and expression form (Java) and
-local variables (Python, Cython). Some gains have a clear mechanism, such as
-an extra instruction in the carry chain or attribute lookups per digit.
-Java's depends on one compiler heuristic and is fragile. Assembly, C,
-Objective-C and JavaScript were not tuned at all, and some entries were looked
-at more closely than others. [docs/TUNING.md](docs/TUNING.md) lists every
-change with its reason, its effect and how robust it is, plus the changes that
-were tried and rejected.
+function boundaries (Swift), buffer layout and expression form (Java), local
+variables (Python, Cython) and a branch-free carry (JavaScript). Most gains
+have a clear mechanism, such as an extra instruction in the carry chain, an
+attribute lookup per digit or a mispredicted branch. Java's depends on one
+compiler heuristic and is fragile. Assembly, C and Objective-C were tried but
+could not be improved this way, so they are unchanged, and some entries were
+looked at more closely than others. [docs/TUNING.md](docs/TUNING.md) lists
+every change with its reason, its effect and how robust it is, plus the
+changes that were tried and rejected.
 
 ## Warmed-kernel benchmark
 
@@ -288,22 +297,22 @@ make arithmetic-benchmark BENCH_ARGS='--runs 11 --warmups 1'
 ```
 
 Medians at F(50,000) from
-[`arithmetic-only-2026-12-01-tuned.json`](benchmarks/arithmetic-only-2026-12-01-tuned.json)
+[`arithmetic-only-2026-12-01-js.json`](benchmarks/arithmetic-only-2026-12-01-js.json)
 (Python 3.15.2, 11 runs after 1 warmup), next to the CLI times above:
 
 | Implementation | Warmed kernel, ms | CLI, ms | Kernel share of CLI time |
 | --- | ---: | ---: | ---: |
-| Assembly | 515.7 | 522.4 | 99% |
-| Rust | 537.4 | 543.1 | 99% |
-| Objective-C ¹ | 538.0 | 548.2 | 98% |
-| C | 539.0 | 541.7 | 100% |
-| Go | 548.5 | 564.1 | 97% |
-| Swift | 561.7 | 559.5 | 100% |
-| WebAssembly (Rust / Node.js) | 618.3 | 1492.2 | 41% |
-| Java | 660.6 | 1231.5 | 54% |
-| Cython | 1594.9 | 1638.0 | 97% |
-| JavaScript (Node.js) | 2383.0 | 2359.5 | 101% ² |
-| Python | 27260.3 | 27547.4 | 99% |
+| Assembly | 515.9 | 522.0 | 99% |
+| Rust | 537.7 | 541.9 | 99% |
+| Objective-C ¹ | 538.1 | 549.4 | 98% |
+| C | 539.5 | 539.4 | 100% |
+| JavaScript (Node.js) | 541.8 | 738.9 | 73% |
+| Go | 548.7 | 561.4 | 98% |
+| Swift | 561.9 | 556.5 | 101% ² |
+| WebAssembly (Rust / Node.js) | 616.4 | 1530.2 | 40% |
+| Java | 660.9 | 1201.9 | 55% |
+| Cython | 1594.1 | 1636.8 | 97% |
+| Python | 27562.9 | 27621.5 | 100% |
 
 ¹ The Objective-C worker runs the C kernel.
 ² Above 100%: the worker ran slightly slower than the CLI. They are separate
