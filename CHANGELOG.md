@@ -4,7 +4,7 @@ Notable changes to the implementations, benchmarks and repository. Saved
 benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
 below names the record it produced.
 
-## Unreleased
+## 0.1.2 (2026-12-01)
 
 ### Optional Lua and LuaJIT entries
 
@@ -22,6 +22,11 @@ below names the record it produced.
   5.5.1 10.47 s, LuaJIT 2.1 2.32 s, PyPy 3.66 s, CPython 32.93 s, C 0.54 s.
 - The release bundle includes `src/lua/fib.lua`; release verification still
   covers the eleven default entries only.
+
+### Charts
+
+- The landscape chart adds Lua and LuaJIT and drops the dot at the end of
+  each bar, which repeated the bar's own median.
 
 ## 0.1.1 (2026-12-01)
 

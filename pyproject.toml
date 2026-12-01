@@ -1,6 +1,6 @@
 [project]
 name = "fib-lang-bench"
-version = "0.1.1"
+version = "0.1.2"
 description = "Cross-language arbitrary-precision Fibonacci implementations and assembly experiments"
 requires-python = ">=3.15"
 dependencies = []
