@@ -4,7 +4,17 @@ Notable changes to the implementations, benchmarks and repository. Saved
 benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
 below names the record it produced.
 
-## Unreleased
+## 0.2.0 (2026-12-01)
+
+### Portable paths in records and releases
+
+- Benchmark records no longer contain absolute paths: paths under the
+  repository are saved relative to it and other home-directory paths start
+  with `~`, so records do not carry the user name or checkout location. The
+  release packager applies the same rule to `BUILD.log`, `TESTS.log`,
+  `TESTS.xml`, `RELEASE.json` and `VERIFICATION.json`.
+- Records saved before this change keep their absolute paths: saved records
+  are never edited.
 
 ### README split
 

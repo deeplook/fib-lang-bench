@@ -1,6 +1,6 @@
 [project]
 name = "fib-lang-bench"
-version = "0.1.4"
+version = "0.2.0"
 description = "Cross-language arbitrary-precision Fibonacci implementations and assembly experiments"
 license = "MIT"
 license-files = ["LICENSE"]
