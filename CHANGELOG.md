@@ -6,6 +6,17 @@ below names the record it produced.
 
 ## Unreleased
 
+### Warmed-kernel rerun
+
+- Reran the warmed-kernel benchmark on Python 3.15.2 with 32-bit sums
+  ([`arithmetic-only-2026-12-01.json`](benchmarks/arithmetic-only-2026-12-01.json)).
+  The previous record used Python 3.9.6 and 8-bit sums. At F(50,000) the Rust
+  kernel dropped from 654.8 to 538.1 ms, Go from 673.3 to 593.1 ms, Wasm from
+  672.2 to 615.0 ms and pure Python from 66.7 s to 32.9 s.
+- The new record leaves `runtime_versions` empty. The installed toolchains
+  were checked afterwards and match the versions in
+  `all-implementations-2026-12-01-u32.json`.
+
 ### Documentation
 
 - README slimmed down to pitch, charts, quick start, results, findings and
@@ -129,3 +140,4 @@ Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 | `python-runtimes.json` | 2026-11-30 15:03 | CPython, PyPy, Cython, Numba |
 | `all-implementations-2026-12-01.json` | 2026-11-30 23:09 | All eleven, Python 3.15.2, 8-bit sums |
 | `all-implementations-2026-12-01-u32.json` | 2026-11-30 23:40 | All eleven, Python 3.15.2, 32-bit sums (current) |
+| `arithmetic-only-2026-12-01.json` | 2026-12-01 07:15 | Warmed-kernel workers, Python 3.15.2, 32-bit sums (current) |

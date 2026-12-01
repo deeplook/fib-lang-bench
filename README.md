@@ -90,7 +90,7 @@ More results:
 ## Findings
 
 **Hand-written assembly is a reference, not a ceiling.** It is 3% faster than
-C at F(50,000) (522.8 ms vs 539.2 ms), and 4% in the warmed-kernel benchmark.
+C at F(50,000) (522.8 ms vs 539.2 ms), and 4% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
 Clang's output for the C loop is nearly as good as the hand-written loop.
 
 **The compiled languages finish within 7% of assembly, except Swift.** C, Rust,
@@ -105,8 +105,19 @@ compiler mask the sum with `and #0xff`. That puts a fifth dependent
 instruction into the four-instruction carry chain every digit waits on, and
 5/4 matches the ~1.25x gap. Computing the sum in 32 bits, as C does, brought
 Rust to 1.04x and Go to 1.07x. Swift's remaining 1.23x is its overflow and
-bounds checks; compiled with `-Ounchecked` it matches C. Details in the
+bounds checks; compiled with `-Ounchecked` it matches C. In the
+[warmed-kernel benchmark](#warmed-kernel-benchmark), the 32-bit Rust kernel now
+takes the same time as C's (538.1 vs 538.2 ms), down from 654.8 ms with 8-bit
+sums. Details in the
 [CHANGELOG](CHANGELOG.md#32-bit-digit-sums-in-rust-go-swift-and-wasm).
+
+**For Java and Wasm, startup costs more than the arithmetic.** In the CLI
+table Java is 3.97x slower than C and Wasm 2.74x slower than native Rust. Once
+warmed, Java's kernel is only 1.23x C and Wasm's is 1.14x native Rust: about
+70% of Java's CLI time is JVM startup and JIT warmup, and nearly 60% of
+Wasm's is Node startup and module compilation. JavaScript is the exception:
+its warmed V8 kernel is as slow as its CLI (4.43x C), so its cost is in the
+loop itself.
 
 **Cython is 17x faster than pure Python on 3.15.** At F(50,000) Cython takes
 1.95 s and pure Python 33.1 s. An earlier README showed Cython 22% slower on
@@ -131,31 +142,30 @@ make arithmetic-benchmark BENCH_ARGS='--runs 11 --warmups 1'
 ```
 
 Medians at F(50,000) from
-[`arithmetic-only.json`](benchmarks/arithmetic-only.json), next to the CLI
+[`arithmetic-only-2026-12-01.json`](benchmarks/arithmetic-only-2026-12-01.json)
+(Python 3.15.2, 32-bit digit sums, 11 runs after 1 warmup), next to the CLI
 times above:
 
-| Implementation | Warmed kernel, ms | CLI, ms |
-| --- | ---: | ---: |
-| Assembly | 516.6 | 522.8 |
-| C | 540.2 | 539.2 |
-| Objective-C ¹ | 539.6 | 548.3 |
-| Java | 663.8 | 2142.5 |
-| Rust ² | 654.8 | 544.8 |
-| WebAssembly ² | 672.2 | 1495.2 |
-| Go ² | 673.3 | 560.2 |
-| Swift ² | 1060.6 | 644.7 |
-| Cython | 1881.9 | 1950.6 |
-| JavaScript (Node.js) | 2299.1 | 2382.7 |
+| Implementation | Warmed kernel, ms | CLI, ms | Kernel share of CLI time |
+| --- | ---: | ---: | ---: |
+| Assembly | 516.1 | 522.8 | 99% |
+| Rust | 538.1 | 544.8 | 99% |
+| C | 538.2 | 539.2 | 100% |
+| Objective-C ¹ | 540.4 | 548.3 | 99% |
+| Go ³ | 593.1 | 560.2 | — |
+| WebAssembly (Rust / Node.js) | 615.0 | 1495.2 | 41% |
+| Java | 660.9 | 2142.5 | 31% |
+| Swift ² | 997.7 | 644.7 | — |
+| Cython | 1903.2 | 1950.6 | 98% |
+| JavaScript (Node.js) | 2383.4 | 2382.7 | 100% |
+| Python | 32920.9 | 33104.6 | 99% |
 
 ¹ The Objective-C worker runs the C kernel.
-² Recorded before the 32-bit digit sum change, on 2026-11-30; the CLI
-column is after it. Pure Python is left out because that record used
-Python 3.9.6. A rerun is needed before these rows can be compared.
+² ³ The Swift and Go workers use their own kernels and run slower than their
+CLIs, so these rows do not measure the CLI kernels (see [Caveats](#caveats)).
 
-Even with stale rows, one result stands out: once warmed, **Java's kernel is
-within 25% of C**, so about 70% of its CLI time is JVM startup and JIT
-warmup. Wasm's kernel likewise runs at roughly native Rust speed; most of its
-CLI time is Node startup and module compilation.
+What this shows for Java, Wasm and JavaScript is summarized under
+[Findings](#findings).
 
 ## Caveats
 
@@ -167,7 +177,11 @@ CLI time is Node startup and module compilation.
   mostly measure startup. JIT state does not carry over between runs.
 - **Warmed-kernel workers are not all the CLI code.** Python, JavaScript and
   Cython share their kernel with the CLI; others use benchmark-specific
-  kernels, and the Objective-C worker runs the C kernel.
+  kernels, and the Objective-C worker runs the C kernel. The Swift and Go
+  workers are slower than their own CLIs (997.7 vs 644.7 ms and 593.1 vs
+  560.2 ms), so those two rows do not measure the CLI kernels. The Swift
+  worker indexes an array of arrays (`buffers[ai][i]`); whether that causes
+  its slowdown has not been tested.
 - **Same algorithm, different runtime work.** Managed languages keep their
   bounds checks, overflow checks, buffer initialization and GC; that is part
   of what is measured.
