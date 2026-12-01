@@ -1,0 +1,131 @@
+# Changelog
+
+Notable changes to the implementations, benchmarks and repository. Saved
+benchmark records in [`benchmarks/`](benchmarks/) are never edited; each entry
+below names the record it produced.
+
+## Unreleased
+
+### Documentation
+
+- README slimmed down to pitch, charts, quick start, results, findings and
+  caveats. Details moved to [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md),
+  [`docs/BUILDING.md`](docs/BUILDING.md), [`docs/USAGE.md`](docs/USAGE.md),
+  [`docs/RELEASING.md`](docs/RELEASING.md) and this changelog.
+
+## 2026-12-01
+
+### 32-bit digit sums in Rust, Go, Swift and Wasm
+
+Rust, Go, Swift and the Rust-built Wasm module used to add digits in 8-bit
+types (`u8`, `byte`, `UInt8`), while assembly, C and Objective-C used 32-bit
+registers or `unsigned`. Wrapping an 8-bit sum adds a mask (`and #0xff`) to the
+loop-carried carry chain. All seven affected kernels (CLIs and warmed-kernel
+workers) now compute the sum and carry in 32 bits. Digits are still stored one
+per byte, and all bounds and overflow checks remain.
+
+F(50,000) medians, same session, same machine:
+
+| Implementation | 8-bit sum, ms | 32-bit sum, ms | Change | Time / ASM, 8-bit → 32-bit |
+| --- | ---: | ---: | ---: | ---: |
+| Rust (native) | 671.129 | 544.834 | -18.8% | 1.28x → 1.04x |
+| Go | 679.985 | 560.174 | -17.6% | 1.30x → 1.07x |
+| Swift | 797.346 | 644.706 | -19.1% | 1.53x → 1.23x |
+| WebAssembly (Rust / Node.js) | 1600.471 | 1495.243 | -6.6% | 3.06x → 2.86x |
+
+Unchanged implementations moved by at most 1.0%. Records:
+[`all-implementations-2026-12-01.json`](benchmarks/all-implementations-2026-12-01.json)
+(8-bit) and
+[`all-implementations-2026-12-01-u32.json`](benchmarks/all-implementations-2026-12-01-u32.json)
+(32-bit, current).
+
+As a result, the statement in earlier READMEs that "the original ASM/C/Rust
+sources remain unchanged" no longer holds for Rust.
+
+### Single-session benchmark run
+
+- All eleven entries rerun in one session on Python 3.15.2
+  ([`all-implementations-2026-12-01.json`](benchmarks/all-implementations-2026-12-01.json)).
+  The previous results table mixed a full 3.9.6 run with a focused 3.15 rerun
+  of Python and Cython. At F(50,000) every entry landed within ±2.3% of the
+  old mixed-run medians, and the ranking did not change.
+- Landscape charts are rendered from the saved records by
+  `tools/render_benchmark_chart.py` (`make charts`).
+- Fixed: the toolchain preflight printed its "passed" lines to stdout, which
+  corrupted `--json` benchmark output. They now go to stderr, with a
+  regression test.
+
+### Release
+
+- `make release` packages the `HEAD` commit instead of the staged tree and
+  records `git_commit` in the release metadata. It keeps optional packages
+  (Numba/NumPy) installed so their contracts are tested too.
+
+### Repository layout
+
+- Sources moved to `src/<language>/`, benchmark drivers to `bench/` (warmed
+  workers in `bench/arithmetic/`), build outputs to `bin/`.
+- `make test` now also builds the warmed-kernel workers; two tests previously
+  depended on a manual `make arithmetic-workers`.
+- The Go contract test is still copied into a scratch package with
+  `src/go/fib.go`, because Go test files must share the package directory.
+
+## 2026-11-30
+
+### Housekeeping
+
+- Project named `fib-lang-bench` everywhere (previously `asm`, `fib-asm` and
+  `fibo-lang-bench`).
+- Removed the unused `fib.o` Makefile rule and a stale
+  `_fib_cython.cpython-39-darwin.so`.
+
+### Removed: Python native-bigint CLI
+
+The CLI that used Python's built-in integers was removed. Python integers
+remain only as the independent correctness oracle in tests. Its historical
+timings stay in [`nine-way.json`](benchmarks/nine-way.json).
+
+### Python 3.9.6 → 3.15.2
+
+Medians from the focused 3.15.2 rerun
+([`python-3.15.json`](benchmarks/python-3.15.json)) against the archived full
+run on Apple's Python 3.9.6
+([`all-implementations.json`](benchmarks/all-implementations.json)):
+
+| Implementation | Index | Python 3.9.6, ms | Python 3.15.2, ms | Change |
+| --- | ---: | ---: | ---: | ---: |
+| Python (decimal digits) | 1,000 | 54.897 | 36.937 | -32.7% |
+| Cython | 1,000 | 40.098 | 26.995 | -32.7% |
+| Python (decimal digits) | 10,000 | 1839.706 | 1347.559 | -26.8% |
+| Cython | 10,000 | 98.428 | 110.410 | +12.2% |
+| Python (decimal digits) | 50,000 | 44545.185 | 33149.938 | -25.6% |
+| Cython | 50,000 | 1593.781 | 1945.029 | +22.0% |
+
+This is not a controlled comparison: the two runs used different sessions,
+different interpreter builds, and different `fib.py` and `_fib_cython.pyx`
+sources. The Cython "+22%" in particular is **not** a CPython regression:
+identical Cython source is flat across CPython 3.9.25–3.15.2 (1.942 s vs
+1.941 s at F(50,000), see
+[`PYTHON-VERSIONS.md`](benchmarks/PYTHON-VERSIONS.md)). The old 1.594 s came
+from an earlier `.pyx` (sha256 `f18aa8f8…`) that no longer exists, so its
+speed difference cannot be traced further.
+
+### Historical benchmark records
+
+Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
+
+| Record | Started | Contents |
+| --- | --- | --- |
+| `baseline.json` | — | ASM and C |
+| `three-way.json` | 2026-11-29 21:10 | + Rust |
+| `five-way.json` | 2026-11-29 21:21 | + Go and Python |
+| `six-way.json` | 2026-11-29 21:33 | + Node.js |
+| `nine-way.json` | 2026-11-29 21:45 | + Java, Python native bigint, Cython |
+| `cpu-comparison.json` | 2026-11-29 22:28 | ASM, C, Rust, Swift, Objective-C, JavaScript, Wasm |
+| `all-implementations.json` | 2026-11-29 22:31 | All eleven, Python 3.9.6 |
+| `arithmetic-only.json` | 2026-11-30 08:22 | Warmed-kernel workers, Python 3.9.6, 8-bit sums |
+| `python-3.15.json` | 2026-11-30 13:03 | Python and Cython rerun on 3.15.2 |
+| `python-versions.json` | 2026-11-30 13:26 | CPython 3.9–3.15, identical source |
+| `python-runtimes.json` | 2026-11-30 15:03 | CPython, PyPy, Cython, Numba |
+| `all-implementations-2026-12-01.json` | 2026-11-30 23:09 | All eleven, Python 3.15.2, 8-bit sums |
+| `all-implementations-2026-12-01-u32.json` | 2026-11-30 23:40 | All eleven, Python 3.15.2, 32-bit sums (current) |

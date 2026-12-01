@@ -1,0 +1,237 @@
+# Methodology
+
+How the implementations are kept comparable, what each benchmark times, and
+what the saved records contain. For results see the [README](../README.md);
+for build and test commands see [BUILDING.md](BUILDING.md).
+
+## Why this workload
+
+The project looks at how languages, runtimes and compilers run a small
+arithmetic kernel that is easy to inspect. The algorithm is fixed and every
+value is stored as one byte per decimal digit, so the cost of loops, carry
+propagation, buffer access, bounds checks and memory management shows up
+directly. Hand-written assembly gives a low-level reference. Shared CLI
+contracts and independent integer oracles check that every entry is correct.
+
+### Why not bigint libraries
+
+Bigint support differs a lot between languages. Python has built-in
+arbitrary-precision integers, Java and Go ship bigint types in their standard
+libraries, and assembly and standard C have none. With external bigint
+libraries, the libraries' own arithmetic would dominate the comparison;
+assembly calling a library would mostly measure that library. Explicit digit
+buffers give every entry the same arithmetic work, including languages
+without native bigints. An idiomatic-bigint benchmark would be a useful
+separate comparison of language and library choices.
+
+### Why iterative Fibonacci
+
+Each iterative step advances the result. Naive recursive Fibonacci
+recomputes earlier terms over and over, which mostly measures function calls,
+branching, stack handling and compiler transformations. That is a different
+workload (see [drujensen/fib](https://github.com/drujensen/fib)). For index
+`n` the iterative algorithm does `n` additions on operands that grow with
+`n`: Θ(n²) digit work and Θ(n) digit storage.
+
+Decimal digits favor portability and comparability over raw speed. Fast
+doubling with an optimized bigint library is the right way to compute one
+large Fibonacci number quickly; it is not what this project measures.
+
+## The algorithm
+
+`F(0) = 0`, `F(1) = 1`, `F(k + 2) = F(k + 1) + F(k)`. Each implementation
+starts with `A = 0`, `B = 1` and repeats `n` times:
+
+```text
+C = A + B
+A = B
+B = C
+```
+
+After `k` iterations `A = F(k)` and `B = F(k + 1)`, so `A` is the result
+after `n` iterations.
+
+### Representation
+
+Each value is a growable array of base-10 digits, one byte per digit, least
+significant digit first. An addition walks the digits from low to high, adds
+the matching digits and the carry, stores the result digit and forwards the
+carry. Three buffers hold `A`, `B` and `C`; their roles rotate after every
+step instead of copying. Buffers start at 32 digits and double when a sum
+needs more room. Formatting reverses the digit order to print ordinary
+decimal text.
+
+### What every implementation shares
+
+- The algorithm above, three rotating little-endian base-10 buffers, 32-byte
+  initial capacity and doubling growth.
+- One digit per byte in storage, with each digit sum and carry computed in at
+  least 32 bits (as C's `unsigned` does). See the
+  [32-bit change](../CHANGELOG.md#32-bit-digit-sums-in-rust-go-swift-and-wasm)
+  for why this matters.
+- A uint64 index parsed from exactly one decimal argument. JavaScript uses
+  `BigInt` only for this index, never for Fibonacci values.
+- No external bigint libraries.
+
+Per-language buffer types:
+
+| Implementation | Digit buffer |
+| --- | --- |
+| Assembly, C | `malloc`ed byte buffers, freed by hand |
+| Rust | `Vec<u8>` with fallible reservation, safe indexing |
+| Go | `[]byte` |
+| Swift | `[UInt8]` (runtime overflow and bounds checks, copy-on-write) |
+| Objective-C | `NSMutableData` buffers (ARC), native byte loops |
+| Python | `bytearray` |
+| JavaScript | `Uint8Array` |
+| Java | `byte[]` |
+| Cython | typed C loops over `bytearray` memoryviews, `boundscheck=True` |
+| Wasm | Rust compiled to `wasm32-unknown-unknown`; buffers in linear memory |
+| Numba | NumPy `uint8` arrays, CPU nopython mode, bounds checks on |
+
+Matching the algorithm does not make the runtime work identical. ASM and C
+manage memory by hand; managed languages initialize buffers, keep their
+safety checks, and have their own allocation and GC behavior. Those costs are
+part of what is measured.
+
+## End-to-end CLI benchmark
+
+Driver: [`bench/benchmark.py`](../bench/benchmark.py), run by
+`make benchmark`.
+
+- Indices `1000`, `10000`, `50000` by default; 1 unmeasured warmup and 11
+  measured runs per implementation and index.
+- Every command's output is checked byte for byte against the first selected
+  implementation before timing. Correctness tests separately compare against
+  Python-integer oracles.
+- Invocation order rotates; run counts that are multiples of the number of
+  selected implementations balance positions.
+- Timed output goes to `/dev/null`. The record keeps medians, min/max and raw
+  samples.
+- **Each run is a fresh process.** JVM/V8 startup and any JIT warmup inside
+  that process are included; warmup processes do not pass JIT state to later
+  runs.
+- **Excluded:** compiling sources, `go run`, Java source-file launch, Cython
+  builds, compiling `fib_wasm.rs`.
+- **Included:** process startup, allocation, arithmetic, formatting, output
+  and harness overhead. For Wasm this includes starting Node and loading,
+  compiling and instantiating the prebuilt module.
+
+These are end-to-end CLI wall times, not isolated kernel speed.
+
+Options (`.venv/bin/python bench/benchmark.py --help`):
+
+- `--implementations` takes any non-repeated subset of the eleven names; only
+  the selected programs need to be built.
+- `--asm`, `--c`, `--rust`, `--go`, `--swift`, `--objc`, `--node`, `--java`
+  select executables or launchers; `--python` selects the interpreter;
+  `--wasm-module` selects the module.
+- `--timeout` (default 120 s per invocation), `--json` for a full record.
+
+With `--json`, the record holds raw samples, medians/min/max, commands,
+artifact hashes (including Cython extension/source and the exact Wasm module),
+runtime versions and settings, and pairwise ratios. Ratios divide the first
+named median by the second (`asm_over_c`); above 1 means the second was
+faster. Build flags are recorded when run through `make`, and are `null` for
+direct script runs.
+
+Reproduce the current record (about ten minutes on an Apple M4):
+
+```sh
+make -s benchmark BENCH_ARGS='--runs 11 --warmups 1 --json' > benchmarks/all-implementations-new.json
+```
+
+Quicker subsets that skip the slow pure-Python loop:
+
+```sh
+make benchmark BENCH_ARGS='--indices 1000 10000 --runs 11 --warmups 1'
+make benchmark BENCH_ARGS='--implementations asm c rust swift objc --runs 5 --warmups 1'
+make benchmark BENCH_ARGS='--implementations asm c rust node wasm --runs 5 --warmups 1'
+```
+
+## Warmed-kernel benchmark
+
+Driver: [`bench/arithmetic_benchmark.py`](../bench/arithmetic_benchmark.py),
+run by `make arithmetic-benchmark`. The full contract is in
+[`bench/arithmetic/PROTOCOL.md`](../bench/arithmetic/PROTOCOL.md).
+
+Each language has a long-lived worker in `bench/arithmetic/` that
+preallocates three buffers big enough for the result, then warms up and
+measures the kernel inside one process (one instance for Wasm). The timer
+covers only the `n` additions: digit loads and stores, carries, length
+changes and buffer rotation. Startup, allocation, buffer resets, result
+conversion, validation and output are outside the timer. Language overhead
+that is part of the kernel (bounds checks, ARC, boxing, GC, JIT) stays in.
+Each iteration is validated against an oracle after the clock stops.
+
+Not every worker shares its kernel with the CLI. Python, JavaScript and
+Cython call the same digit-state code as their CLIs; several others use
+benchmark-specific kernels. The assembly worker is a C harness around an
+assembly add routine, and the Objective-C worker includes the C worker, so
+its timed arithmetic is the C kernel.
+
+```sh
+make arithmetic-benchmark BENCH_ARGS='--runs 11 --warmups 1 --output benchmarks/arithmetic-only-new.json'
+```
+
+## Python version comparison
+
+Driver: [`bench/python_versions_benchmark.py`](../bench/python_versions_benchmark.py).
+Results: [`benchmarks/PYTHON-VERSIONS.md`](../benchmarks/PYTHON-VERSIONS.md).
+
+Identical source snapshots run on the latest stable patch release of each
+CPython from 3.9 to 3.15 (as of 2026-11-30), each with a separately compiled
+Cython 3.3.2 extension. Interpreters are isolated, native, GIL-enabled and
+managed by uv. Each command is checked against a Python-integer reference
+before its warmups; execution order is shuffled with a recorded seed.
+Environment setup and Cython compilation are outside timing.
+
+Defaults: indices `1000`, `10000`, `50000`, 5 measured runs and 1 warmup.
+Environments and extension builds are kept in `build/python-versions/`. The
+driver checkpoints to a `.partial.json`, publishes the final JSON only after
+every command succeeds, and refuses to overwrite an existing result. The full
+run takes about half an hour.
+
+```sh
+.venv/bin/python bench/python_versions_benchmark.py \
+  --output benchmarks/python-versions-new.json
+```
+
+## Python runtime variants
+
+Driver: [`bench/python_runtime_benchmark.py`](../bench/python_runtime_benchmark.py).
+Results: [`benchmarks/PYTHON-RUNTIMES.md`](../benchmarks/PYTHON-RUNTIMES.md).
+Setup: `make setup-accelerators` (see [BUILDING.md](BUILDING.md#optional-pypy-and-numba)).
+
+- **PyPy** runs the unchanged `src/python/fib.py`.
+- **Numba** (`src/python/fib_numba.py`) uses the same algorithm with
+  JIT-compiled CPU loops over NumPy `uint8` buffers, nopython mode, bounds
+  checks on, no parallel or GPU execution.
+
+Numba has three timing modes that measure different things:
+
+| Mode | What is timed |
+| --- | --- |
+| Fresh CLI | Imports, JIT compilation, execution. Disk cache off (the default). |
+| Disk-cached CLI | Imports, cache loading, execution (`FIB_NUMBA_CACHE=1`). |
+| Warmed kernel | Execution only; the exact signature is compiled before timing. |
+
+PyPy is likewise warmed inside its worker process. Defaults: indices `1000`,
+`10000`, `50000`, 5 measured samples, 1 CLI warmup and 3 worker warmups.
+
+```sh
+make cython
+.venv/bin/python bench/python_runtime_benchmark.py \
+  --output benchmarks/python-runtimes-new.json
+```
+
+## Saved records
+
+`benchmarks/*.json` records are never edited after they are written. Each
+keeps raw samples, run counts, interpreter paths, versions and artifact
+hashes. Compare rows only within one record; mixing rows from different
+records is not a fresh result. The [CHANGELOG](../CHANGELOG.md#historical-benchmark-records)
+lists every record.
+
+Charts in `docs/images/` are rendered from the saved records with
+`make charts` ([`tools/render_benchmark_chart.py`](../tools/render_benchmark_chart.py)).
