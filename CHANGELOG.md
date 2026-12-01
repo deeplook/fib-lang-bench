@@ -6,6 +6,59 @@ below names the record it produced.
 
 ## Unreleased
 
+### Comparability contract
+
+- [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md#comparability-contract) now
+  states what every implementation must keep identical (algorithm,
+  representation, rotation, growth, per-digit work, default safety checks,
+  normal optimizing builds), which source-level changes are allowed, which are
+  not, and that every tuning step is recorded here with before/after times.
+
+### Java: C2 split-if, and Python locals
+
+All within the contract. Full reruns:
+[`all-implementations-2026-12-01-tuned.json`](benchmarks/all-implementations-2026-12-01-tuned.json)
+and
+[`arithmetic-only-2026-12-01-tuned.json`](benchmarks/arithmetic-only-2026-12-01-tuned.json).
+F(50,000) medians:
+
+| Implementation | Before, ms | After, ms | Change | Warmed kernel, before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Java | 2114.139 | 1231.479 | -41.8% | 661.2 → 660.6 ms |
+| Python | 33092.674 | 27547.427 | -16.8% | 33064.8 → 27260.3 ms |
+| Cython | 1945.227 | 1637.970 | -15.8% | 1902.5 → 1594.9 ms |
+
+All other entries moved by at most 1.6%.
+
+- **Java.** The warmed-kernel worker ran a different shape from the CLI: the
+  three buffers in one `byte[][]` rotated by index, and conditional
+  expressions. Worker variants at F(50,000), warmed (C 538 ms):
+
+  | Buffer layout | Digit code | Java |
+  | --- | --- | ---: |
+  | `byte[][]`, rotating indices (worker) | conditional expressions | 661 ms |
+  | `byte[][]`, rotating indices | CLI's `if` statements | 1534 ms |
+  | three `byte[]`, swapped | conditional expressions | 1568 ms |
+  | three `byte[]`, swapped (old CLI) | CLI's `if` statements | 1515 ms |
+
+  All variants reach C2. Forcing conditional moves changes nothing;
+  `-XX:-SplitIfBlocks` slows the fast variant to 1604 ms, so C2's split-if
+  optimization makes the difference. The CLI now uses the worker's shape. A
+  bound in the buffer-growth loop, outside the digit loop, also matters:
+  `k < buffers.length` gave 2237 ms, the literal `k < 3` 940 ms (7 runs
+  each), so the literal stays, with a comment. The README's earlier claim that
+  about 70% of Java's CLI time was startup and JIT warmup compared the CLI
+  with faster worker code; it was wrong.
+- **Python.** `DigitFibonacci.step` binds the buffers and lengths to locals
+  instead of reading `self.*` per digit: CPython 1.348 → 1.081 s and PyPy
+  0.199 → 0.185 s at F(10,000) (5 runs). An explicit branch or an arithmetic
+  carry gained less.
+- **Cython.** The same with typed local memoryviews, bounds checks still on:
+  1945 → 1638 ms at F(50,000) (7 runs).
+- **Tests.** `conftest.py` lifts Python's int-to-str digit limit for the whole
+  session. The Cython contract test failed when run on its own, because its
+  F(50,000) reference has more than 4,300 digits.
+
 ### Housekeeping
 
 - MIT license ([`LICENSE`](LICENSE)), also declared in `pyproject.toml` and
@@ -294,11 +347,13 @@ Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 | `all-implementations-2026-12-01.json` | 2026-11-30 23:09 | All eleven, Python 3.15.2, 8-bit sums |
 | `all-implementations-2026-12-01-u32.json` | 2026-11-30 23:40 | All eleven, Python 3.15.2, 32-bit sums |
 | `arithmetic-only-2026-12-01.json` | 2026-12-01 07:15 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, old Swift/Go workers |
-| `arithmetic-only-2026-12-01-v2.json` | 2026-12-01 07:41 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, fixed Swift/Go workers (current) |
-| `all-implementations-2026-12-01-swift.json` | 2026-12-01 08:01 | All eleven, Python 3.15.2, Swift digit loop not inlined (current) |
+| `arithmetic-only-2026-12-01-v2.json` | 2026-12-01 07:41 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, fixed Swift/Go workers |
+| `all-implementations-2026-12-01-swift.json` | 2026-12-01 08:01 | All eleven, Python 3.15.2, Swift digit loop not inlined |
 | `lua.json` | 2026-12-01 08:21 | C, CPython, PyPy, Lua, LuaJIT |
 | `lua-arithmetic.json` | 2026-12-01 08:32 | Warmed-kernel workers for the same five |
 | `fortran.json` | 2026-12-01 09:19 | Assembly, C, Rust, Fortran |
 | `fortran-arithmetic.json` | 2026-12-01 09:20 | Warmed-kernel workers for the same four |
 | `ruby.json` | 2026-12-01 09:57 | C, CPython, PyPy, Lua, LuaJIT, Ruby, Ruby + YJIT, Ruby + ZJIT |
 | `ruby-arithmetic.json` | 2026-12-01 10:23 | Warmed-kernel workers for the same eight |
+| `all-implementations-2026-12-01-tuned.json` | 2026-12-01 11:45 | All eleven after the Java, Python and Cython changes (current) |
+| `arithmetic-only-2026-12-01-tuned.json` | 2026-12-01 11:54 | Warmed-kernel workers, same code (current) |

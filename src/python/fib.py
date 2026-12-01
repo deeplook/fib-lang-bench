@@ -59,15 +59,19 @@ class DigitFibonacci:
             self.a.extend(padding); self.b.extend(padding); self.total.extend(padding)
             self.capacity *= 2
             self.buffer_growths += 1
+        # Local names instead of self.* lookups on every digit: same work per
+        # digit, ~20% faster on CPython (see the CHANGELOG).
+        a, b, total = self.a, self.b, self.total
+        a_length, b_length = self.a_length, self.b_length
         carry = 0
         for i in range(length):
             value = carry
-            if i < self.a_length: value += self.a[i]
-            if i < self.b_length: value += self.b[i]
-            if value >= 10: self.total[i], carry = value - 10, 1
-            else: self.total[i], carry = value, 0
+            if i < a_length: value += a[i]
+            if i < b_length: value += b[i]
+            if value >= 10: total[i], carry = value - 10, 1
+            else: total[i], carry = value, 0
         if carry:
-            self.total[length] = carry
+            total[length] = carry
             length += 1
         self.a, self.b, self.total = self.b, self.total, self.a
         self.a_length, self.b_length = self.b_length, length

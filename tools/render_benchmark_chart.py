@@ -46,7 +46,7 @@ def toolchain_labels(record):
         'cython': 'Cython ' + build['cython_version'],
     }
 
-CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01-swift.json'
+CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01-tuned.json'
 LUA_RECORD = 'benchmarks/lua.json'
 FORTRAN_RECORD = 'benchmarks/fortran.json'
 RUBY_RECORD = 'benchmarks/ruby.json'

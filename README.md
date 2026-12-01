@@ -65,21 +65,23 @@ Input rules, limits and error handling: [USAGE.md](docs/USAGE.md).
 End-to-end CLI wall time, one session, Python 3.15.2, Apple M4, macOS 27.0.1.
 Median of 11 fresh-process runs after 1 warmup, in milliseconds; lower is
 faster. Raw samples, ranges, toolchain versions and hashes are in
-[`all-implementations-2026-12-01-swift.json`](benchmarks/all-implementations-2026-12-01-swift.json).
+[`all-implementations-2026-12-01-tuned.json`](benchmarks/all-implementations-2026-12-01-tuned.json).
 
 | Implementation | F(1,000) | F(10,000) | F(50,000) | vs ASM at 50,000 |
 | --- | ---: | ---: | ---: | ---: |
-| Assembly (ARM64) | 4.959 | 25.153 | 522.134 | 1.00x |
-| C | 4.099 | 25.513 | 538.884 | 1.03x |
-| Rust | 4.391 | 25.838 | 541.193 | 1.04x |
-| Objective-C | 6.494 | 29.438 | 548.246 | 1.05x |
-| Swift | 4.360 | 27.204 | 550.621 | 1.05x |
-| Go | 5.299 | 28.134 | 561.681 | 1.08x |
-| WebAssembly (Rust / Node.js) | 165.160 | 217.985 | 1497.998 | 2.87x |
-| Cython | 26.511 | 103.358 | 1945.227 | 3.73x |
-| Java | 72.474 | 155.301 | 2114.139 | 4.05x |
-| JavaScript (Node.js) | 161.696 | 249.409 | 2363.854 | 4.53x |
-| Python | 36.100 | 1314.280 | 33092.674 | 63.38x |
+| Assembly (ARM64) | 5.046 | 25.374 | 522.432 | 1.00x |
+| C | 4.024 | 25.783 | 541.703 | 1.04x |
+| Rust | 4.521 | 27.278 | 543.085 | 1.04x |
+| Objective-C | 6.886 | 30.005 | 548.169 | 1.05x |
+| Swift | 4.357 | 27.307 | 559.520 | 1.07x |
+| Go | 5.054 | 29.014 | 564.088 | 1.08x |
+| Java | 77.576 | 132.091 | 1231.479 | 2.36x |
+| WebAssembly (Rust / Node.js) | 164.401 | 221.057 | 1492.188 | 2.86x |
+| Cython | 26.238 | 92.310 | 1637.970 | 3.14x |
+| JavaScript (Node.js) | 167.567 | 256.401 | 2359.510 | 4.52x |
+| Python | 35.007 | 1113.177 | 27547.427 | 52.73x |
+
+Java's F(50,000) runs spread from 981 to 1383 ms; see the Java finding.
 
 F(1,000) has 209 digits, F(10,000) 2,090 and F(50,000) 10,450. At F(1,000)
 the times are mostly process startup.
@@ -150,12 +152,12 @@ More results:
 
 ## Findings
 
-**Hand-written assembly is a reference, not a ceiling.** It is 3% faster than
-C at F(50,000) (522.1 ms vs 538.9 ms), and 4% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
+**Hand-written assembly is a reference, not a ceiling.** It is 4% faster than
+C at F(50,000) (522.4 ms vs 541.7 ms), and 4–5% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
 Clang's output for the C loop is nearly as good as the hand-written loop.
 
 **All compiled languages finish within 8% of assembly.** C, Rust,
-Objective-C, Swift and Go land between 1.03x and 1.08x, with Rust and Swift
+Objective-C, Swift and Go land between 1.04x and 1.08x, with Rust and Swift
 keeping all their bounds and overflow checks.
 
 **The type of the digit sum mattered more than bounds checks.** Objective-C
@@ -190,30 +192,48 @@ in the carry chain. Moving the loop into an `@inline(never)` function removes
 the mask and brought the CLI from 644.7 to 550.6 ms (1.05x), checks still on.
 Details in the [CHANGELOG](CHANGELOG.md#swift-cli-digit-loop-in-a-non-inlined-function).
 
-**For Java and Wasm, startup costs more than the arithmetic.** In the CLI
-table Java takes 3.92x as long as C and Wasm 2.77x as long as native Rust.
-Once warmed, Java's kernel is only 1.23x C and Wasm's is 1.14x native Rust: about
-70% of Java's CLI time is JVM startup and JIT warmup, and nearly 60% of
-Wasm's is Node startup and module compilation. JavaScript is the exception:
-its warmed V8 kernel is as slow as its CLI (4.41x C), so its cost is in the
-loop itself.
+**Java's speed hinges on how HotSpot compiles one loop, and on unrelated
+code.** The original Java loop (three swapped arrays, `if` statements) took
+about 1.5 s even once warmed. Rewritten with the three buffers in one array
+rotated by index and conditional expressions, the same work runs at 661 ms
+(1.23x C): only that shape triggers C2's split-if optimization. The CLI
+dropped from 2114 to 1231 ms (2.27x C), though its runs now spread from 0.98
+to 1.38 s. Even code outside the digit loop decides: with
+`k < buffers.length` instead of `k < 3` in the buffer-growth loop, which runs
+about nine times per call, the CLI took 2.24 s instead of 0.94 s. About half
+of Java's CLI time at F(50,000) is the arithmetic, the rest startup and JIT
+warmup. Details in the [CHANGELOG](CHANGELOG.md#java-c2-split-if-and-python-locals).
+
+**For Wasm, startup costs more than the arithmetic.** Wasm's warmed kernel is
+1.15x native Rust, but its CLI takes 2.75x as long: nearly 60% of the CLI time
+is Node startup and module compilation. JavaScript is the opposite: its
+warmed V8 kernel is as slow as its CLI (4.42x C), so its cost is in the loop
+itself.
+
+**Small changes to how Python code is written still matter.** Binding the
+three buffers and their lengths to local variables instead of reading
+`self.a[i]` on every digit made pure Python 17% faster (33.1 → 27.5 s) and
+Cython 16% faster (1.95 → 1.64 s), with the same work per digit and Cython's
+bounds checks still on.
 
 **Cython is 17x faster than pure Python on 3.15.** At F(50,000) Cython takes
-1.95 s and pure Python 33.1 s. An earlier README showed Cython 22% slower on
+1.64 s and pure Python 27.5 s. An earlier README showed Cython 22% slower on
 3.15 than on 3.9.6; that was not a CPython regression. The same Cython source
-runs at 1.94 s on every CPython from 3.9 to 3.15. The old number came from a
+ran at 1.94 s on every CPython from 3.9 to 3.15 (before the local-variable
+change). The old number came from a
 different `.pyx` file and a different interpreter build. Pure Python itself is
 1.59x faster on 3.15 than on 3.9 (and fastest on 3.11 and 3.12).
 
 **Plain Lua is 3.1x faster than CPython; LuaJIT is 1.6x faster than PyPy.**
-Both Lua runtimes run one source file. PUC Lua 5.5 takes 10.5 s at F(50,000),
+Measured before the Python change above, so against the slower Python
+kernel. Both Lua runtimes run one source file. PUC Lua 5.5 takes 10.5 s at F(50,000),
 against CPython's 32.9 s. LuaJIT gains another 4.5x over plain Lua, a smaller
 step than PyPy's 9.0x over CPython because the Lua interpreter starts out
 faster, and lands at 2.32 s: 4.3x C, close to Node.js and Java. It also
 starts quickly: 6.1 ms at F(1,000) against PyPy's 43.7 ms.
 
 **Three interpreter/JIT pairs, three different gains.** In one session at
-F(50,000), PyPy runs the unchanged Python 9.0x faster than CPython, YJIT
+F(50,000), before the Python change above, PyPy runs the unchanged Python 9.0x faster than CPython, YJIT
 makes Ruby 5.0x faster than its interpreter, and LuaJIT is 4.5x faster than
 plain Lua. Plain Ruby is the slowest entry (1.30x CPython's time); with YJIT
 it lands between PyPy and plain Lua. The fastest JIT, LuaJIT, has the
@@ -230,7 +250,7 @@ into its own method made ZJIT 1.6x slower. Details in the
 [CHANGELOG](CHANGELOG.md#optional-ruby-entries-interpreter-yjit-zjit).
 
 **PyPy runs the unchanged Python 9.4x faster than CPython 3.15** (3.54 s vs
-33.2 s warmed), but still about 1.8–1.9x slower than Cython or Numba.
+33.2 s warmed, before the Python change above), but still about 1.8–1.9x slower than Cython or Numba.
 
 ## Warmed-kernel benchmark
 
@@ -245,23 +265,22 @@ make arithmetic-benchmark BENCH_ARGS='--runs 11 --warmups 1'
 ```
 
 Medians at F(50,000) from
-[`arithmetic-only-2026-12-01-v2.json`](benchmarks/arithmetic-only-2026-12-01-v2.json)
-(Python 3.15.2, 32-bit digit sums, 11 runs after 1 warmup), next to the CLI
-times above:
+[`arithmetic-only-2026-12-01-tuned.json`](benchmarks/arithmetic-only-2026-12-01-tuned.json)
+(Python 3.15.2, 11 runs after 1 warmup), next to the CLI times above:
 
 | Implementation | Warmed kernel, ms | CLI, ms | Kernel share of CLI time |
 | --- | ---: | ---: | ---: |
-| Assembly | 516.0 | 522.1 | 99% |
-| Rust | 537.5 | 541.2 | 99% |
-| Objective-C ¹ | 538.8 | 548.2 | 98% |
-| C | 539.2 | 538.9 | 100% |
-| Go | 549.2 | 561.7 | 98% |
-| Swift | 561.5 | 550.6 | 102% ² |
-| WebAssembly (Rust / Node.js) | 615.3 | 1498.0 | 41% |
-| Java | 661.2 | 2114.1 | 31% |
-| Cython | 1902.5 | 1945.2 | 98% |
-| JavaScript (Node.js) | 2380.1 | 2363.9 | 101% ² |
-| Python | 33064.8 | 33092.7 | 100% |
+| Assembly | 515.7 | 522.4 | 99% |
+| Rust | 537.4 | 543.1 | 99% |
+| Objective-C ¹ | 538.0 | 548.2 | 98% |
+| C | 539.0 | 541.7 | 100% |
+| Go | 548.5 | 564.1 | 97% |
+| Swift | 561.7 | 559.5 | 100% |
+| WebAssembly (Rust / Node.js) | 618.3 | 1492.2 | 41% |
+| Java | 660.6 | 1231.5 | 54% |
+| Cython | 1594.9 | 1638.0 | 97% |
+| JavaScript (Node.js) | 2383.0 | 2359.5 | 101% ² |
+| Python | 27260.3 | 27547.4 | 99% |
 
 ¹ The Objective-C worker runs the C kernel.
 ² Above 100%: the worker ran slightly slower than the CLI. They are separate
@@ -279,8 +298,11 @@ What this shows is summarized under [Findings](#findings).
   mostly measure startup. JIT state does not carry over between runs.
 - **Warmed-kernel workers are not all the CLI code.** Python, JavaScript and
   Cython share their kernel with the CLI. The others use benchmark-specific
-  kernels (the Swift and Go ones mirror their CLI loops), and the
+  kernels (the Swift, Go and Java ones mirror their CLI loops), and the
   Objective-C worker runs the C kernel.
+- **Some records predate the Python and Java changes.** The Python version and
+  runtime comparisons and the Lua, Fortran and Ruby sessions ran with the
+  earlier Python kernel; the chart takes PyPy and Numba from those records.
 - **Experiments are not records.** The GCC/LLVM comparisons in Findings come
   from separate experiment builds (7 runs each), not from the saved records.
 - **Ruby startup includes RubyGems.** Ruby loads RubyGems by default, about
@@ -292,6 +314,10 @@ What this shows is summarized under [Findings](#findings).
   of what is measured.
 - **Only the ARM64 assembly slice has been measured.** The x86-64 slice has
   not been benchmarked.
+- **Tuned within a contract.** Implementations may differ in how code is
+  written but not in the work it does; see the
+  [comparability contract](docs/METHODOLOGY.md#comparability-contract).
+  Some languages have been examined more closely than others.
 - **Descriptive, not statistical.** Medians and ranges are reported; there are
   no significance tests. Compare rows only within one saved record.
 

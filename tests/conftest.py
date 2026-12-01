@@ -10,6 +10,12 @@ import sys
 
 import pytest
 
+# Reference values for large indices (F(50,000) has 10,450 digits) exceed
+# Python's default int-to-str limit. Lift it for the whole session, instead of
+# relying on whichever test module happens to import code that does.
+if hasattr(sys, 'set_int_max_str_digits'):
+    sys.set_int_max_str_digits(0)
+
 from benchmark import RUBY_MODES, default_lua, default_pypy, default_ruby, executable_available, ruby_mode_available
 
 
