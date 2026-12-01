@@ -35,6 +35,24 @@ func doubledCapacity(_ capacity: Int) throws -> Int {
     return next
 }
 
+// One addition, digit by digit: sum = a + b over `length` digits; returns the
+// final carry. Sum in UInt32 like C's `unsigned`: a UInt8 sum adds a
+// wrap-around mask to the loop-carried carry chain and costs ~20%.
+// @inline(never) is deliberate: inlined into fibonacci(), LLVM keeps the carry
+// as a 1-bit boolean and re-masks it (`and #0x1`) on every digit, which costs
+// another ~19%. All bounds and overflow checks stay on either way.
+@inline(never)
+func addDigits(_ a: [UInt8], _ b: [UInt8], _ sum: inout [UInt8],
+               _ aLength: Int, _ bLength: Int, _ length: Int) -> UInt32 {
+    var carry: UInt32 = 0
+    for i in 0..<length {
+        let value = carry + (i < aLength ? UInt32(a[i]) : 0) + (i < bLength ? UInt32(b[i]) : 0)
+        carry = value >= 10 ? 1 : 0
+        sum[i] = UInt8(truncatingIfNeeded: value - (carry != 0 ? 10 : 0))
+    }
+    return carry
+}
+
 // Swift Array allocation exhaustion is fatal, not recoverable. The memory
 // diagnostic covers detected integer growth overflow, not actual allocator OOM.
 func fibonacci(_ index: UInt64) throws -> [UInt8] {
@@ -57,14 +75,7 @@ func fibonacci(_ index: UInt64) throws -> [UInt8] {
             sum.append(contentsOf: repeatElement(0, count: next - capacity))
             capacity = next
         }
-        // Sum in UInt32 like C's `unsigned`: a UInt8 sum adds a wrap-around
-        // mask to the loop-carried carry chain and costs ~20% (see README).
-        var carry: UInt32 = 0
-        for i in 0..<length {
-            let value = carry + (i < aLength ? UInt32(a[i]) : 0) + (i < bLength ? UInt32(b[i]) : 0)
-            carry = value >= 10 ? 1 : 0
-            sum[i] = UInt8(truncatingIfNeeded: value - (carry != 0 ? 10 : 0))
-        }
+        let carry = addDigits(a, b, &sum, aLength, bLength, length)
         if carry != 0 {
             sum[length] = 1
             length += 1

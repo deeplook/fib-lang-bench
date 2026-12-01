@@ -60,21 +60,21 @@ Input rules, limits and error handling: [USAGE.md](docs/USAGE.md).
 End-to-end CLI wall time, one session, Python 3.15.2, Apple M4, macOS 27.0.1.
 Median of 11 fresh-process runs after 1 warmup, in milliseconds; lower is
 faster. Raw samples, ranges, toolchain versions and hashes are in
-[`all-implementations-2026-12-01-u32.json`](benchmarks/all-implementations-2026-12-01-u32.json).
+[`all-implementations-2026-12-01-swift.json`](benchmarks/all-implementations-2026-12-01-swift.json).
 
 | Implementation | F(1,000) | F(10,000) | F(50,000) | vs ASM at 50,000 |
 | --- | ---: | ---: | ---: | ---: |
-| Assembly (ARM64) | 5.343 | 25.007 | 522.773 | 1.00x |
-| C | 4.195 | 25.565 | 539.168 | 1.03x |
-| Rust | 4.373 | 25.658 | 544.834 | 1.04x |
-| Objective-C | 6.769 | 30.984 | 548.335 | 1.05x |
-| Go | 5.316 | 27.825 | 560.174 | 1.07x |
-| Swift | 4.478 | 31.864 | 644.706 | 1.23x |
-| WebAssembly (Rust / Node.js) | 165.125 | 219.433 | 1495.243 | 2.86x |
-| Cython | 28.271 | 104.705 | 1950.558 | 3.73x |
-| Java | 74.507 | 146.765 | 2142.460 | 4.10x |
-| JavaScript (Node.js) | 161.442 | 271.571 | 2382.684 | 4.56x |
-| Python | 36.787 | 1348.661 | 33104.604 | 63.33x |
+| Assembly (ARM64) | 4.959 | 25.153 | 522.134 | 1.00x |
+| C | 4.099 | 25.513 | 538.884 | 1.03x |
+| Rust | 4.391 | 25.838 | 541.193 | 1.04x |
+| Objective-C | 6.494 | 29.438 | 548.246 | 1.05x |
+| Swift | 4.360 | 27.204 | 550.621 | 1.05x |
+| Go | 5.299 | 28.134 | 561.681 | 1.08x |
+| WebAssembly (Rust / Node.js) | 165.160 | 217.985 | 1497.998 | 2.87x |
+| Cython | 26.511 | 103.358 | 1945.227 | 3.73x |
+| Java | 72.474 | 155.301 | 2114.139 | 4.05x |
+| JavaScript (Node.js) | 161.696 | 249.409 | 2363.854 | 4.53x |
+| Python | 36.100 | 1314.280 | 33092.674 | 63.38x |
 
 F(1,000) has 209 digits, F(10,000) 2,090 and F(50,000) 10,450. At F(1,000)
 the times are mostly process startup.
@@ -90,16 +90,12 @@ More results:
 ## Findings
 
 **Hand-written assembly is a reference, not a ceiling.** It is 3% faster than
-C at F(50,000) (522.8 ms vs 539.2 ms), and 4% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
+C at F(50,000) (522.1 ms vs 538.9 ms), and 4% in the [warmed-kernel benchmark](#warmed-kernel-benchmark).
 Clang's output for the C loop is nearly as good as the hand-written loop.
 
-**The compiled languages finish within 7% of assembly, except the Swift CLI.**
-C, Rust, Objective-C and Go all land between 1.03x and 1.07x of assembly.
-Swift's CLI takes 1.23x. Its warmed kernel, with the same loop and all
-overflow and bounds checks still on, is only 1.04x C (561.5 vs 539.2 ms), so
-most of the CLI's extra time comes from something outside the warmed loop.
-An earlier test showed that `-Ounchecked` brings the CLI to C's speed, but
-which part of the CLI those checks slow down has not been pinned down.
+**All compiled languages finish within 8% of assembly.** C, Rust,
+Objective-C, Swift and Go land between 1.03x and 1.08x, with Rust and Swift
+keeping all their bounds and overflow checks.
 
 **The type of the digit sum mattered more than bounds checks.** Objective-C
 used to beat safe Rust (1.05x vs 1.28x) and Swift (1.53x). Removing Rust's
@@ -109,14 +105,23 @@ was that Rust, Go and Swift added digits in 8-bit types, which makes the
 compiler mask the sum with `and #0xff`. That puts a fifth dependent
 instruction into the four-instruction carry chain every digit waits on, and
 5/4 matches the ~1.25x gap. Computing the sum in 32 bits, as C does, brought
-Rust to 1.04x and Go to 1.07x. In the
+Rust and Go within 8% of assembly. In the
 [warmed-kernel benchmark](#warmed-kernel-benchmark), the 32-bit Rust kernel now
 takes the same time as C's (537.5 vs 539.2 ms), down from 654.8 ms with 8-bit
 sums. Details in the
 [CHANGELOG](CHANGELOG.md#32-bit-digit-sums-in-rust-go-swift-and-wasm).
 
+**Swift hit the same problem a second time, through inlining.** After the
+32-bit change Swift still took 1.23x, while its warmed kernel ran at 1.04x C.
+The checks were not the cause: they compile to the same instructions in both.
+When the digit loop is inlined into `fibonacci()`, LLVM keeps the carry as a
+1-bit boolean and re-masks it (`and #0x1`) on every digit, again a fifth step
+in the carry chain. Moving the loop into an `@inline(never)` function removes
+the mask and brought the CLI from 644.7 to 550.6 ms (1.05x), checks still on.
+Details in the [CHANGELOG](CHANGELOG.md#swift-cli-digit-loop-in-a-non-inlined-function).
+
 **For Java and Wasm, startup costs more than the arithmetic.** In the CLI
-table Java takes 3.97x as long as C and Wasm 2.74x as long as native Rust.
+table Java takes 3.92x as long as C and Wasm 2.77x as long as native Rust.
 Once warmed, Java's kernel is only 1.23x C and Wasm's is 1.14x native Rust: about
 70% of Java's CLI time is JVM startup and JIT warmup, and nearly 60% of
 Wasm's is Node startup and module compilation. JavaScript is the exception:
@@ -152,19 +157,21 @@ times above:
 
 | Implementation | Warmed kernel, ms | CLI, ms | Kernel share of CLI time |
 | --- | ---: | ---: | ---: |
-| Assembly | 516.0 | 522.8 | 99% |
-| Rust | 537.5 | 544.8 | 99% |
-| Objective-C ¹ | 538.8 | 548.3 | 98% |
-| C | 539.2 | 539.2 | 100% |
-| Go | 549.2 | 560.2 | 98% |
-| Swift | 561.5 | 644.7 | 87% |
-| WebAssembly (Rust / Node.js) | 615.3 | 1495.2 | 41% |
-| Java | 661.2 | 2142.5 | 31% |
-| Cython | 1902.5 | 1950.6 | 98% |
-| JavaScript (Node.js) | 2380.1 | 2382.7 | 100% |
-| Python | 33064.8 | 33104.6 | 100% |
+| Assembly | 516.0 | 522.1 | 99% |
+| Rust | 537.5 | 541.2 | 99% |
+| Objective-C ¹ | 538.8 | 548.2 | 98% |
+| C | 539.2 | 538.9 | 100% |
+| Go | 549.2 | 561.7 | 98% |
+| Swift | 561.5 | 550.6 | 102% ² |
+| WebAssembly (Rust / Node.js) | 615.3 | 1498.0 | 41% |
+| Java | 661.2 | 2114.1 | 31% |
+| Cython | 1902.5 | 1945.2 | 98% |
+| JavaScript (Node.js) | 2380.1 | 2363.9 | 101% ² |
+| Python | 33064.8 | 33092.7 | 100% |
 
 ¹ The Objective-C worker runs the C kernel.
+² Above 100%: the worker ran slightly slower than the CLI. They are separate
+programs and runs, so differences of a few percent are noise.
 
 What this shows is summarized under [Findings](#findings).
 

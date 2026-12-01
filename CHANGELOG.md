@@ -6,6 +6,22 @@ below names the record it produced.
 
 ## Unreleased
 
+### Swift CLI: digit loop in a non-inlined function
+
+After the 32-bit change the Swift CLI still took 1.23x assembly, and Phase 4
+had attributed this to Swift's runtime checks. That was wrong: the bounds and
+overflow checks compile to the same instructions in the slow CLI and the fast
+warmed-kernel worker. When the digit loop is inlined into `fibonacci()`, LLVM
+keeps the carry as a 1-bit boolean and re-masks it (`and w9, w9, #0x1`) on
+every digit, making the carry chain five dependent instructions instead of
+four. `-Ounchecked` only helped because it changes how LLVM shapes the loop.
+
+The digit loop now lives in `addDigits`, marked `@inline(never)`; the
+arithmetic and all checks are unchanged. Buffer growth, `swap` vs tuple
+rotation and warmup made no difference in experiments. F(50,000): 644.7 →
+550.6 ms (1.23x → 1.05x assembly); every other entry within ±1.3%. Record:
+[`all-implementations-2026-12-01-swift.json`](benchmarks/all-implementations-2026-12-01-swift.json).
+
 ### Swift and Go warmed-kernel workers match their CLIs
 
 The Swift and Go workers kept their three buffers in an array of arrays
@@ -149,6 +165,7 @@ Kept unchanged in `benchmarks/`, oldest first (start times in UTC):
 | `python-versions.json` | 2026-11-30 13:26 | CPython 3.9–3.15, identical source |
 | `python-runtimes.json` | 2026-11-30 15:03 | CPython, PyPy, Cython, Numba |
 | `all-implementations-2026-12-01.json` | 2026-11-30 23:09 | All eleven, Python 3.15.2, 8-bit sums |
-| `all-implementations-2026-12-01-u32.json` | 2026-11-30 23:40 | All eleven, Python 3.15.2, 32-bit sums (current) |
+| `all-implementations-2026-12-01-u32.json` | 2026-11-30 23:40 | All eleven, Python 3.15.2, 32-bit sums |
 | `arithmetic-only-2026-12-01.json` | 2026-12-01 07:15 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, old Swift/Go workers |
 | `arithmetic-only-2026-12-01-v2.json` | 2026-12-01 07:41 | Warmed-kernel workers, Python 3.15.2, 32-bit sums, fixed Swift/Go workers (current) |
+| `all-implementations-2026-12-01-swift.json` | 2026-12-01 08:01 | All eleven, Python 3.15.2, Swift digit loop not inlined (current) |

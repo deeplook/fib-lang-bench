@@ -20,7 +20,7 @@ LABELS = {
     'cython': 'Cython / 3.3.2', 'wasm': 'WebAssembly / Node.js',
 }
 
-CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01-u32.json'
+CROSS_LANGUAGE_RECORD = 'benchmarks/all-implementations-2026-12-01-swift.json'
 
 
 def main():
