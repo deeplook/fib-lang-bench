@@ -67,7 +67,6 @@ def main():
         color = '#1c536b'
         ax.hlines(i, .4, 40, color='#edf2f5', linewidth=1, zorder=0)
         ax.barh(i, values[name]-.4, left=.4, height=.42, color=color, zorder=3)
-        ax.plot(values[name], i, 'o', color=color, markersize=6, zorder=4)
         # Match the figure labels exactly to the plot's actual axis transform.
         y = fig.transFigure.inverted().transform(ax.transData.transform((1, i)))[1]
         fig.text(.05, y, labels[name], va='center', fontsize=15, color=ink,
